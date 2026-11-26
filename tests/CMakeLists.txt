@@ -15,6 +15,7 @@ add_executable(run_tests
     backtest_golden_test.cpp
     portfolio_accounting_test.cpp
     event_bus_stress_test.cpp
+    recorded_depth_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

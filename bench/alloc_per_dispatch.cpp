@@ -12,6 +12,7 @@
 #include <functional>
 #include <memory>
 #include <new>
+#include <string>
 
 #include "core/EventBus.h"
 #include "core/Log.h"
@@ -80,17 +81,21 @@ namespace
     }
 } // namespace
 
-int main()
+int main(int argc, char **argv)
 {
+    std::string label = "run";
+    for (int i = 1; i + 1 < argc; i += 2)
+        if (std::string(argv[i]) == "--label")
+            label = argv[i + 1];
     Log::init();
     spdlog::set_level(spdlog::level::warn);
     const long long n1 = 10'000, n2 = 100'000;
     measure(1000); // warm-up: first-touch costs (spdlog, thread-local storage, ...)
     const Counts c1 = measure(n1);
     const Counts c2 = measure(n2);
-    std::printf("ALLOCS instrumentation=%d n1=%lld publish=%lld dispatch=%lld n2=%lld publish=%lld dispatch=%lld "
+    std::printf("ALLOCS label=%s instrumentation=%d n1=%lld publish=%lld dispatch=%lld n2=%lld publish=%lld dispatch=%lld "
                 "per_publish=%.3f per_dispatch=%.3f\n",
-                HFT_ENABLE_INSTRUMENTATION, n1, c1.publish, c1.dispatch, n2, c2.publish, c2.dispatch,
+                label.c_str(), HFT_ENABLE_INSTRUMENTATION, n1, c1.publish, c1.dispatch, n2, c2.publish, c2.dispatch,
                 double(c2.publish - c1.publish) / double(n2 - n1), double(c2.dispatch - c1.dispatch) / double(n2 - n1));
     Log::shutdown();
     return 0;

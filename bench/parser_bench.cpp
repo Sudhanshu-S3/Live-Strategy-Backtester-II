@@ -124,6 +124,7 @@ int main(int argc, char **argv)
         else if (flag == "--variant") variant = value;
         else if (flag == "--per-message") per_message = value == "1";
         else if (flag == "--cpu") cpu = std::atoi(value.c_str());
+        else if (flag == "--label") continue; // accepted for bench/run_ab.sh; grouping uses the variant
         else { std::fprintf(stderr, "unknown flag %s\n", flag.c_str()); return 2; }
     }
     if (capture.empty() || (variant != "fast" && variant != "naive"))
