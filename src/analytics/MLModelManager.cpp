@@ -6,7 +6,7 @@ namespace hft_system
 {
 
     MLModelManager::MLModelManager(std::shared_ptr<EventBus> event_bus, std::string name, const MLConfig &config)
-        : Component(event_bus, std::move(name)), config_(config) {}
+        : Component(event_bus, std::move(name)), config_(config), rng_(config.seed) {}
 
     void MLModelManager::start()
     {
@@ -27,15 +27,15 @@ namespace hft_system
     // This is a placeholder for a real model inference call.
     double MLModelManager::get_trade_confidence(const std::string &symbol)
     {
-        if (!model_loaded_)
+        if (!config_.enabled || !model_loaded_)
         {
             return 1.0; // Default confidence if no model is loaded
         }
-        // Simulate a model prediction: return a random confidence between 0.5 and 1.0
-        std::random_device rd;
-        std::mt19937 gen(rd());
-        std::uniform_real_distribution<> distrib(0.5, 1.0);
-        return distrib(gen);
+        // Simulate a model prediction: a confidence between 0.5 and 1.0.
+        // Fix: draw from one generator seeded from the config. The old code seeded a new generator
+        // from std::random_device on every call, so position sizes (and every backtest result)
+        // changed from run to run.
+        return confidence_(rng_);
     }
 
 } // namespace hft_system

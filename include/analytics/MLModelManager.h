@@ -3,6 +3,7 @@
 
 #include "../core/Component.h"
 #include "../config/Config.h"
+#include <random>
 
 namespace hft_system
 {
@@ -21,6 +22,8 @@ namespace hft_system
     private:
         MLConfig config_;
         bool model_loaded_ = false;
+        std::mt19937_64 rng_;                               // seeded once from config_.seed
+        std::uniform_real_distribution<double> confidence_{0.5, 1.0};
     };
 
 } // namespace hft_system

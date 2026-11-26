@@ -1,0 +1,204 @@
+# Phase 5 BEFORE: golden/determinism test on tree 1f70375d5415 + this test (ML confidence = fresh std::random_device per call; data handler runs ahead of the dispatch thread; old portfolio accounting). 2026-10-19T22:40:55+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = BacktestGoldenTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from BacktestGoldenTest
+[ RUN      ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+run 1:
+pnl.total_pnl=-2964.8682773258333
+pnl.total_trades=3740
+report.final_equity=3021867.4932430191
+report.initial_equity=100000
+report.max_drawdown_pct=14.972126199025986
+report.profit_factor=0.72484853389672899
+report.sharpe_ratio=28.962771957772055
+report.sortino_ratio=43.416819475189044
+report.total_return_pct=2921.867493243019
+report.total_trades=3740
+report.win_rate_pct=30.588235294117649
+run 2:
+pnl.total_pnl=-3031.869211839803
+pnl.total_trades=3740
+report.final_equity=3092428.051187654
+report.initial_equity=100000
+report.max_drawdown_pct=13.398883112595941
+report.profit_factor=0.7270492351903699
+report.sharpe_ratio=29.931886524239395
+report.sortino_ratio=45.063211782771532
+report.total_return_pct=2992.4280511876541
+report.total_trades=3740
+report.win_rate_pct=34.545454545454547
+run 3:
+pnl.total_pnl=-3205.9733664973792
+pnl.total_trades=3740
+report.final_equity=3246483.2415529555
+report.initial_equity=100000
+report.max_drawdown_pct=11.322072643734053
+report.profit_factor=0.75201929486458152
+report.sharpe_ratio=28.708226910275211
+report.sortino_ratio=43.094115646003694
+report.total_return_pct=3146.4832415529559
+report.total_trades=3740
+report.win_rate_pct=33.743315508021396
+run 4:
+pnl.total_pnl=-2134.8432941714659
+pnl.total_trades=3740
+report.final_equity=3182616.4899493051
+report.initial_equity=100000
+report.max_drawdown_pct=16.816721452535823
+report.profit_factor=0.82099153076206877
+report.sharpe_ratio=28.517853399840497
+report.sortino_ratio=42.699633282294023
+report.total_return_pct=3082.6164899493051
+report.total_trades=3740
+report.win_rate_pct=32.727272727272727
+run 5:
+pnl.total_pnl=-3119.3250011461791
+pnl.total_trades=3740
+report.final_equity=3347000.7030384033
+report.initial_equity=100000
+report.max_drawdown_pct=15.655878722378318
+report.profit_factor=0.76040196216272982
+report.sharpe_ratio=29.110379616759264
+report.sortino_ratio=43.751603957471104
+report.total_return_pct=3247.0007030384031
+report.total_trades=3740
+report.win_rate_pct=28.395721925133689
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:94: Failure
+Expected equality of these values:
+  format(runs[i])
+    Which is: "pnl.total_pnl=-3031.869211839803\npnl.total_trades=3740\nreport.final_equity=3092428.051187654\nreport.initial_equity=100000\nreport.max_drawdown_pct=13.398883112595941\nreport.profit_factor=0.7270492351903699\nreport.sharpe_ratio=29.931886524239395\nreport.sortino_ratio=45.063211782771532\nreport.total_return_pct=2992.4280511876541\nreport.total_trades=3740\nreport.win_rate_pct=34.545454545454547\n"
+  format(runs[0])
+    Which is: "pnl.total_pnl=-2964.8682773258333\npnl.total_trades=3740\nreport.final_equity=3021867.4932430191\nreport.initial_equity=100000\nreport.max_drawdown_pct=14.972126199025986\nreport.profit_factor=0.72484853389672899\nreport.sharpe_ratio=28.962771957772055\nreport.sortino_ratio=43.416819475189044\nreport.total_return_pct=2921.867493243019\nreport.total_trades=3740\nreport.win_rate_pct=30.588235294117649\n"
+With diff:
+@@ -1,11 +1,11 @@
+-pnl.total_pnl=-3031.869211839803
++pnl.total_pnl=-2964.8682773258333
+ pnl.total_trades=3740
+-report.final_equity=3092428.051187654
++report.final_equity=3021867.4932430191
+ report.initial_equity=100000
+-report.max_drawdown_pct=13.398883112595941
+-report.profit_factor=0.7270492351903699
+-report.sharpe_ratio=29.931886524239395
+-report.sortino_ratio=45.063211782771532
+-report.total_return_pct=2992.4280511876541
++report.max_drawdown_pct=14.972126199025986
++report.profit_factor=0.72484853389672899
++report.sharpe_ratio=28.962771957772055
++report.sortino_ratio=43.416819475189044
++report.total_return_pct=2921.867493243019
+ report.total_trades=3740
+-report.win_rate_pct=34.545454545454547\n
++report.win_rate_pct=30.588235294117649\n
+
+run 2 differs from run 1
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:94: Failure
+Expected equality of these values:
+  format(runs[i])
+    Which is: "pnl.total_pnl=-3205.9733664973792\npnl.total_trades=3740\nreport.final_equity=3246483.2415529555\nreport.initial_equity=100000\nreport.max_drawdown_pct=11.322072643734053\nreport.profit_factor=0.75201929486458152\nreport.sharpe_ratio=28.708226910275211\nreport.sortino_ratio=43.094115646003694\nreport.total_return_pct=3146.4832415529559\nreport.total_trades=3740\nreport.win_rate_pct=33.743315508021396\n"
+  format(runs[0])
+    Which is: "pnl.total_pnl=-2964.8682773258333\npnl.total_trades=3740\nreport.final_equity=3021867.4932430191\nreport.initial_equity=100000\nreport.max_drawdown_pct=14.972126199025986\nreport.profit_factor=0.72484853389672899\nreport.sharpe_ratio=28.962771957772055\nreport.sortino_ratio=43.416819475189044\nreport.total_return_pct=2921.867493243019\nreport.total_trades=3740\nreport.win_rate_pct=30.588235294117649\n"
+With diff:
+@@ -1,11 +1,11 @@
+-pnl.total_pnl=-3205.9733664973792
++pnl.total_pnl=-2964.8682773258333
+ pnl.total_trades=3740
+-report.final_equity=3246483.2415529555
++report.final_equity=3021867.4932430191
+ report.initial_equity=100000
+-report.max_drawdown_pct=11.322072643734053
+-report.profit_factor=0.75201929486458152
+-report.sharpe_ratio=28.708226910275211
+-report.sortino_ratio=43.094115646003694
+-report.total_return_pct=3146.4832415529559
++report.max_drawdown_pct=14.972126199025986
++report.profit_factor=0.72484853389672899
++report.sharpe_ratio=28.962771957772055
++report.sortino_ratio=43.416819475189044
++report.total_return_pct=2921.867493243019
+ report.total_trades=3740
+-report.win_rate_pct=33.743315508021396\n
++report.win_rate_pct=30.588235294117649\n
+
+run 3 differs from run 1
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:94: Failure
+Expected equality of these values:
+  format(runs[i])
+    Which is: "pnl.total_pnl=-2134.8432941714659\npnl.total_trades=3740\nreport.final_equity=3182616.4899493051\nreport.initial_equity=100000\nreport.max_drawdown_pct=16.816721452535823\nreport.profit_factor=0.82099153076206877\nreport.sharpe_ratio=28.517853399840497\nreport.sortino_ratio=42.699633282294023\nreport.total_return_pct=3082.6164899493051\nreport.total_trades=3740\nreport.win_rate_pct=32.727272727272727\n"
+  format(runs[0])
+    Which is: "pnl.total_pnl=-2964.8682773258333\npnl.total_trades=3740\nreport.final_equity=3021867.4932430191\nreport.initial_equity=100000\nreport.max_drawdown_pct=14.972126199025986\nreport.profit_factor=0.72484853389672899\nreport.sharpe_ratio=28.962771957772055\nreport.sortino_ratio=43.416819475189044\nreport.total_return_pct=2921.867493243019\nreport.total_trades=3740\nreport.win_rate_pct=30.588235294117649\n"
+With diff:
+@@ -1,11 +1,11 @@
+-pnl.total_pnl=-2134.8432941714659
++pnl.total_pnl=-2964.8682773258333
+ pnl.total_trades=3740
+-report.final_equity=3182616.4899493051
++report.final_equity=3021867.4932430191
+ report.initial_equity=100000
+-report.max_drawdown_pct=16.816721452535823
+-report.profit_factor=0.82099153076206877
+-report.sharpe_ratio=28.517853399840497
+-report.sortino_ratio=42.699633282294023
+-report.total_return_pct=3082.6164899493051
++report.max_drawdown_pct=14.972126199025986
++report.profit_factor=0.72484853389672899
++report.sharpe_ratio=28.962771957772055
++report.sortino_ratio=43.416819475189044
++report.total_return_pct=2921.867493243019
+ report.total_trades=3740
+-report.win_rate_pct=32.727272727272727\n
++report.win_rate_pct=30.588235294117649\n
+
+run 4 differs from run 1
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:94: Failure
+Expected equality of these values:
+  format(runs[i])
+    Which is: "pnl.total_pnl=-3119.3250011461791\npnl.total_trades=3740\nreport.final_equity=3347000.7030384033\nreport.initial_equity=100000\nreport.max_drawdown_pct=15.655878722378318\nreport.profit_factor=0.76040196216272982\nreport.sharpe_ratio=29.110379616759264\nreport.sortino_ratio=43.751603957471104\nreport.total_return_pct=3247.0007030384031\nreport.total_trades=3740\nreport.win_rate_pct=28.395721925133689\n"
+  format(runs[0])
+    Which is: "pnl.total_pnl=-2964.8682773258333\npnl.total_trades=3740\nreport.final_equity=3021867.4932430191\nreport.initial_equity=100000\nreport.max_drawdown_pct=14.972126199025986\nreport.profit_factor=0.72484853389672899\nreport.sharpe_ratio=28.962771957772055\nreport.sortino_ratio=43.416819475189044\nreport.total_return_pct=2921.867493243019\nreport.total_trades=3740\nreport.win_rate_pct=30.588235294117649\n"
+With diff:
+@@ -1,11 +1,11 @@
+-pnl.total_pnl=-3119.3250011461791
++pnl.total_pnl=-2964.8682773258333
+ pnl.total_trades=3740
+-report.final_equity=3347000.7030384033
++report.final_equity=3021867.4932430191
+ report.initial_equity=100000
+-report.max_drawdown_pct=15.655878722378318
+-report.profit_factor=0.76040196216272982
+-report.sharpe_ratio=29.110379616759264
+-report.sortino_ratio=43.751603957471104
+-report.total_return_pct=3247.0007030384031
++report.max_drawdown_pct=14.972126199025986
++report.profit_factor=0.72484853389672899
++report.sharpe_ratio=28.962771957772055
++report.sortino_ratio=43.416819475189044
++report.total_return_pct=2921.867493243019
+ report.total_trades=3740
+-report.win_rate_pct=28.395721925133689\n
++report.win_rate_pct=30.588235294117649\n
+
+run 5 differs from run 1
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:109: Failure
+Value of: golden
+  Actual: false
+Expected: true
+missing /home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/data/golden_backtest.txt (create it with HFT_WRITE_GOLDEN=1)
+
+[  FAILED  ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (715 ms)
+[----------] 1 test from BacktestGoldenTest (715 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (715 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+
+ 1 FAILED TEST
+exit=1

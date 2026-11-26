@@ -158,6 +158,13 @@ namespace hft_system
             std::string_view model_path;
             ml_obj["model_path"].get_string().get(model_path);
             config.machine_learning.model_path = model_path;
+            // Optional: "enabled": false turns the placeholder model off; "seed" fixes its output.
+            bool enabled = true;
+            if (ml_obj["enabled"].get_bool().get(enabled) == simdjson::SUCCESS)
+                config.machine_learning.enabled = enabled;
+            uint64_t seed = 0;
+            if (ml_obj["seed"].get_uint64().get(seed) == simdjson::SUCCESS)
+                config.machine_learning.seed = seed;
         }
 
         return config;

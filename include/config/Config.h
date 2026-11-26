@@ -1,6 +1,7 @@
 #ifndef HFT_SYSTEM_CONFIG_H
 #define HFT_SYSTEM_CONFIG_H
 
+#include <cstdint>
 #include <string>
 #include <vector>
 #include <map>
@@ -86,6 +87,8 @@ namespace hft_system
     struct MLConfig
     {
         std::string model_path;
+        bool enabled = true;    // false: confidence is always 1.0
+        uint64_t seed = 42;     // seeds the placeholder model, so a backtest is reproducible
     };
 
     struct Config
