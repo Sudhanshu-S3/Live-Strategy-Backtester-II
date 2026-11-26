@@ -1,0 +1,40 @@
+## Environment (2026-10-19T23:58:33+05:30)
+source: base commit 5a5a9c5 + uncommitted tree A=142f5db6 B=8fc2439c (git write-tree of the checkpoint)
+kernel: 7.2.9-200.fc44.x86_64
+compiler: c++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)
+CMAKE_BUILD_TYPE:STRING=Release
+HFT_INSTRUMENTATION:BOOL=OFF
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600H with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      85%
+CPU max MHz:                             4280.9849
+CPU min MHz:                             412.6250
+L1d cache:                               192 KiB (6 instances)
+L2 cache:                                3 MiB (6 instances)
+L3 cache:                                16 MiB (1 instance)
+governor:      12 powersave 
+energy_performance_preference:      12 balance_performance 
+SMT: on   boost: 1
+isolated CPUs: ''   nohz_full: ''
+cmdline: BOOT_IMAGE=(hd0,gpt6)/vmlinuz-7.2.9-200.fc44.x86_64 root=UUID=304ef69c-fb3d-4bf9-ab6b-5b6a365b96b3 ro rootflags=subvol=root rhgb quiet
+load average: 1.38 1.27 1.27
+CPU CORE;   0    0;   1    0;   2    1;   3    1;   4    2;   5    2;   6    3;   7    3;   8    4;   9    4;  10    5;  11    5; 
+# Optional step: batch drain. A = tree 142f5db6 (all fixes, one lock per popped event), B = A + batch drain (binary built from tree 6e7fde9b, whose library sources are identical to tree 8fc2439c; only tests/event_bus_test.cpp differs). Release, HFT_INSTRUMENTATION=OFF, 1,000,000 events + 100,000 warm-up, producer CPU 2, consumer CPU 4, 7 alternating process runs. measured: AMD Ryzen 5 5600H, 2026-10-19
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994370 throughput_eps=100000 p50_ns=4117 p99_ns=7043 p999_ns=291849 max_ns=2576437 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994330 throughput_eps=100000 p50_ns=4207 p99_ns=6582 p999_ns=10179 max_ns=1895957 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994831 throughput_eps=100000 p50_ns=4097 p99_ns=5250 p999_ns=8766 max_ns=2534649 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994319 throughput_eps=100000 p50_ns=4178 p99_ns=7003 p999_ns=8536 max_ns=266792 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994430 throughput_eps=100000 p50_ns=4118 p99_ns=5169 p999_ns=14206 max_ns=2085304 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994389 throughput_eps=100000 p50_ns=4168 p99_ns=5480 p999_ns=986777 max_ns=2829143 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994440 throughput_eps=100000 p50_ns=4108 p99_ns=7163 p999_ns=17533 max_ns=1878314 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994269 throughput_eps=100000 p50_ns=4178 p99_ns=5380 p999_ns=10339 max_ns=2561430 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994430 throughput_eps=100000 p50_ns=4107 p99_ns=7203 p999_ns=12384 max_ns=1948526 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994270 throughput_eps=100000 p50_ns=4158 p99_ns=5360 p999_ns=9738 max_ns=1121260 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994590 throughput_eps=100000 p50_ns=4107 p99_ns=5370 p999_ns=402247 max_ns=2831216 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994330 throughput_eps=100000 p50_ns=4178 p99_ns=5330 p999_ns=22071 max_ns=1886971 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=tree15 mode=paced events=1000000 rate_target=100000 elapsed_ns=9999994410 throughput_eps=100000 p50_ns=4097 p99_ns=5290 p999_ns=30848 max_ns=2517046 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=batch_drain mode=paced events=1000000 rate_target=100000 elapsed_ns=10000013906 throughput_eps=100000 p50_ns=4178 p99_ns=5340 p999_ns=77806 max_ns=2012166 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000

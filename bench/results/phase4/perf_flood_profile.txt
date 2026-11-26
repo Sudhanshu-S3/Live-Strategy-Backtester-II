@@ -1,0 +1,41 @@
+# perf record -g of one flood run (final tree 8fc2439c library, build/bench). perf report --no-children --sort cpu,sym, top 40. The introsort entry is the latency sort AFTER the timed region. 2026-10-20T00:03:27+05:30
+    21.32%  [k] entry_SYSRETQ_unsafe_stack
+    10.88%  [.] 0x0000000000000a89
+     5.03%  [.] void std::__introsort_loop<__gnu_cxx::__normal_iterator<long*, std::vector<long, std::allocator<long> > >, long, std::less<void> >(__gnu_cxx::__normal_iterator<long*, std::vector<long, std::allocator<long> > >, __gnu_cxx::__normal_iterator<long*, std::vector<long, std::allocator<long> > >, long, std::less<void>) [clone .isra.0]
+     4.77%  [k] entry_SYSCALL_64
+     4.12%  [k] futex_wait_setup
+     3.20%  [k] do_syscall_64
+     3.11%  [k] futex_hash
+     3.05%  [k] __pi__text
+     2.66%  [k] native_queued_spin_lock_slowpath
+     2.57%  [.] _int_malloc
+     2.47%  [.] _int_free_chunk
+     2.41%  [k] futex_wake
+     2.30%  [.] __libc_malloc2
+     2.25%  [.] (anonymous namespace)::run_pass(hft_system::EventBus&, (anonymous namespace)::LatencyProbe&, (anonymous namespace)::Sink&, unsigned long, bool, double)
+     1.89%  [k] __x64_sys_futex
+     1.80%  [k] srso_alias_safe_ret
+     1.77%  [.] __lll_lock_wake_private
+     1.58%  [.] __lll_lock_wait_private
+     1.40%  [k] entry_SYSCALL_64_after_hwframe
+     1.16%  [k] do_futex
+     0.93%  [k] __futex_wait
+     0.89%  [k] srso_alias_return_thunk
+     0.82%  [.] unlink_chunk.isra.0
+     0.82%  [.] _int_free_merge_chunk
+     0.77%  [.] hft_system::EventBus::dispatch_loop()
+     0.64%  [k] futex_wait
+     0.64%  [k] syscall_return_via_sysret
+     0.58%  [.] operator new(unsigned long)
+     0.56%  [k] get_futex_key
+     0.52%  [.] hft_system::EventBus::dispatch_one(hft_system::Event const&)
+     0.48%  [k] _raw_spin_lock
+     0.46%  [k] __futex_hash
+     0.46%  [.] _int_free_create_chunk
+     0.43%  [.] pthread_mutex_lock@@GLIBC_2.2.5
+     0.40%  [.] __GI___pthread_mutex_unlock_usercnt
+     0.37%  [k] __irqentry_text_end
+     0.37%  [k] clear_highpages_kasan_tagged
+     0.36%  [.] hft_system::EventBus::publish(std::shared_ptr<hft_system::Event>)
+     0.33%  [k] x64_sys_call
+     0.30%  [.] (anonymous namespace)::LatencyProbe::on_market(hft_system::Event const&)

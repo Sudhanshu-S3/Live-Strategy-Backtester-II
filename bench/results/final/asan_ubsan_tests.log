@@ -1,0 +1,225 @@
+# Full test suite under -fsanitize=address,undefined (RelWithDebInfo), tree 8fc2439c (final library). 2026-10-20T00:05:34+05:30. ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+[==========] Running 33 tests from 17 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from ArchitectureTest
+[ RUN      ] ArchitectureTest.DataHandlerPublishesAndEventBusDispatches
+[       OK ] ArchitectureTest.DataHandlerPublishesAndEventBusDispatches (2 ms)
+[----------] 1 test from ArchitectureTest (2 ms total)
+
+[----------] 1 test from PortfolioManagerTest
+[ RUN      ] PortfolioManagerTest.ShouldProcessFillEventAndUpdateState
+[       OK ] PortfolioManagerTest.ShouldProcessFillEventAndUpdateState (0 ms)
+[----------] 1 test from PortfolioManagerTest (0 ms total)
+
+[----------] 1 test from StrategyManagerTest
+[ RUN      ] StrategyManagerTest.ShouldGenerateSignalEventOnMarketEvent
+[       OK ] StrategyManagerTest.ShouldGenerateSignalEventOnMarketEvent (0 ms)
+[----------] 1 test from StrategyManagerTest (0 ms total)
+
+[----------] 1 test from ExecutionHandlerTest
+[ RUN      ] ExecutionHandlerTest.ShouldGenerateFillEventOnOrderEvent
+[       OK ] ExecutionHandlerTest.ShouldGenerateFillEventOnOrderEvent (0 ms)
+[----------] 1 test from ExecutionHandlerTest (0 ms total)
+
+[----------] 1 test from IntegrationTest
+[ RUN      ] IntegrationTest.FullEndToEndLoop
+[       OK ] IntegrationTest.FullEndToEndLoop (3 ms)
+[----------] 1 test from IntegrationTest (3 ms total)
+
+[----------] 5 tests from DepthParserTest
+[ RUN      ] DepthParserTest.ParsesDocumentedDiffDepthExample
+[       OK ] DepthParserTest.ParsesDocumentedDiffDepthExample (1 ms)
+[ RUN      ] DepthParserTest.ReadsBothPriceAndQuantityOfEveryLevel
+[       OK ] DepthParserTest.ReadsBothPriceAndQuantityOfEveryLevel (0 ms)
+[ RUN      ] DepthParserTest.RecognisesSubscriptionAckAndOtherMessages
+[       OK ] DepthParserTest.RecognisesSubscriptionAckAndOtherMessages (0 ms)
+[ RUN      ] DepthParserTest.FastParserMatchesNaiveParser
+[       OK ] DepthParserTest.FastParserMatchesNaiveParser (0 ms)
+[ RUN      ] DepthParserTest.ParsesRestSnapshot
+[       OK ] DepthParserTest.ParsesRestSnapshot (0 ms)
+[----------] 5 tests from DepthParserTest (3 ms total)
+
+[----------] 1 test from CsvOhlcSignalTest
+[ RUN      ] CsvOhlcSignalTest.RealOhlcReachesStrategyAndProducesASignal
+[       OK ] CsvOhlcSignalTest.RealOhlcReachesStrategyAndProducesASignal (1 ms)
+[----------] 1 test from CsvOhlcSignalTest (1 ms total)
+
+[----------] 5 tests from EventBusTest
+[ RUN      ] EventBusTest.UnpinnedDispatchThreadInheritsTheCreatorsCpu
+[       OK ] EventBusTest.UnpinnedDispatchThreadInheritsTheCreatorsCpu (0 ms)
+[ RUN      ] EventBusTest.DispatchThreadIsPinnedToItsOwnCpu
+[       OK ] EventBusTest.DispatchThreadIsPinnedToItsOwnCpu (0 ms)
+[ RUN      ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop
+[       OK ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop (42 ms)
+[ RUN      ] EventBusTest.SubscribeAfterStartIsRejectedAndDispatchStillWorks
+[       OK ] EventBusTest.SubscribeAfterStartIsRejectedAndDispatchStillWorks (0 ms)
+[ RUN      ] EventBusTest.DeliversInPublishOrderIncludingFollowUpEvents
+[       OK ] EventBusTest.DeliversInPublishOrderIncludingFollowUpEvents (0 ms)
+[----------] 5 tests from EventBusTest (45 ms total)
+
+[----------] 1 test from CsvMissingFileTest
+[ RUN      ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened
+[       OK ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened (0 ms)
+[----------] 1 test from CsvMissingFileTest (0 ms total)
+
+[----------] 2 tests from LocalOrderBookTest
+[ RUN      ] LocalOrderBookTest.DiffsAppliedToSnapshotGiveExpectedBook
+[       OK ] LocalOrderBookTest.DiffsAppliedToSnapshotGiveExpectedBook (0 ms)
+[ RUN      ] LocalOrderBookTest.ZeroQuantityDeletesLevel
+[       OK ] LocalOrderBookTest.ZeroQuantityDeletesLevel (0 ms)
+[----------] 2 tests from LocalOrderBookTest (0 ms total)
+
+[----------] 6 tests from DepthSyncTest
+[ RUN      ] DepthSyncTest.BuffersUntilSnapshotThenAppliesTheStraddlingEvent
+[       OK ] DepthSyncTest.BuffersUntilSnapshotThenAppliesTheStraddlingEvent (0 ms)
+[ RUN      ] DepthSyncTest.SnapshotOlderThanFirstBufferedEventIsRefetched
+[       OK ] DepthSyncTest.SnapshotOlderThanFirstBufferedEventIsRefetched (0 ms)
+[ RUN      ] DepthSyncTest.SnapshotAheadOfTheStreamWaitsForTheNextEvent
+[       OK ] DepthSyncTest.SnapshotAheadOfTheStreamWaitsForTheNextEvent (0 ms)
+[ RUN      ] DepthSyncTest.SequenceGapTriggersResync
+[       OK ] DepthSyncTest.SequenceGapTriggersResync (0 ms)
+[ RUN      ] DepthSyncTest.CheckpointMatchesWhenSnapshotIsBehindOrAheadOfTheBook
+[       OK ] DepthSyncTest.CheckpointMatchesWhenSnapshotIsBehindOrAheadOfTheBook (0 ms)
+[ RUN      ] DepthSyncTest.CheckpointReportsAMismatch
+[       OK ] DepthSyncTest.CheckpointReportsAMismatch (0 ms)
+[----------] 6 tests from DepthSyncTest (1 ms total)
+
+[----------] 1 test from WebSocketDataHandlerTest
+[ RUN      ] WebSocketDataHandlerTest.PublishesTopOfTheRealBookAfterEachDiff
+[       OK ] WebSocketDataHandlerTest.PublishesTopOfTheRealBookAfterEachDiff (13 ms)
+[----------] 1 test from WebSocketDataHandlerTest (13 ms total)
+
+[----------] 1 test from PerformanceMonitorTest
+[ RUN      ] PerformanceMonitorTest.TimeFunctionRecordsOneSampleForEachCall
+[       OK ] PerformanceMonitorTest.TimeFunctionRecordsOneSampleForEachCall (0 ms)
+[----------] 1 test from PerformanceMonitorTest (0 ms total)
+
+[----------] 1 test from BacktestGoldenTest
+[ RUN      ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+run 1:
+pnl.cash=784140.62526627001
+pnl.commission=5975.4225418442074
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.open_positions=1
+pnl.realized_pnl=-1042.6903759515744
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+pnl.unrealized_pnl=7588.5301454722121
+report.final_equity=100570.41722767895
+report.initial_equity=100000
+report.max_drawdown_pct=19.993846467672132
+report.profit_factor=0.72661935691799429
+report.sharpe_ratio=0.56371391164842111
+report.sortino_ratio=0.81385899509076676
+report.total_return_pct=0.57041722767894321
+report.total_trades=3740
+report.win_rate_pct=48.18181818181818
+run 2:
+pnl.cash=784140.62526627001
+pnl.commission=5975.4225418442074
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.open_positions=1
+pnl.realized_pnl=-1042.6903759515744
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+pnl.unrealized_pnl=7588.5301454722121
+report.final_equity=100570.41722767895
+report.initial_equity=100000
+report.max_drawdown_pct=19.993846467672132
+report.profit_factor=0.72661935691799429
+report.sharpe_ratio=0.56371391164842111
+report.sortino_ratio=0.81385899509076676
+report.total_return_pct=0.57041722767894321
+report.total_trades=3740
+report.win_rate_pct=48.18181818181818
+run 3:
+pnl.cash=784140.62526627001
+pnl.commission=5975.4225418442074
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.open_positions=1
+pnl.realized_pnl=-1042.6903759515744
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+pnl.unrealized_pnl=7588.5301454722121
+report.final_equity=100570.41722767895
+report.initial_equity=100000
+report.max_drawdown_pct=19.993846467672132
+report.profit_factor=0.72661935691799429
+report.sharpe_ratio=0.56371391164842111
+report.sortino_ratio=0.81385899509076676
+report.total_return_pct=0.57041722767894321
+report.total_trades=3740
+report.win_rate_pct=48.18181818181818
+run 4:
+pnl.cash=784140.62526627001
+pnl.commission=5975.4225418442074
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.open_positions=1
+pnl.realized_pnl=-1042.6903759515744
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+pnl.unrealized_pnl=7588.5301454722121
+report.final_equity=100570.41722767895
+report.initial_equity=100000
+report.max_drawdown_pct=19.993846467672132
+report.profit_factor=0.72661935691799429
+report.sharpe_ratio=0.56371391164842111
+report.sortino_ratio=0.81385899509076676
+report.total_return_pct=0.57041722767894321
+report.total_trades=3740
+report.win_rate_pct=48.18181818181818
+run 5:
+pnl.cash=784140.62526627001
+pnl.commission=5975.4225418442074
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.open_positions=1
+pnl.realized_pnl=-1042.6903759515744
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+pnl.unrealized_pnl=7588.5301454722121
+report.final_equity=100570.41722767895
+report.initial_equity=100000
+report.max_drawdown_pct=19.993846467672132
+report.profit_factor=0.72661935691799429
+report.sharpe_ratio=0.56371391164842111
+report.sortino_ratio=0.81385899509076676
+report.total_return_pct=0.57041722767894321
+report.total_trades=3740
+report.win_rate_pct=48.18181818181818
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1904 ms)
+[----------] 1 test from BacktestGoldenTest (1904 ms total)
+
+[----------] 3 tests from PortfolioAccountingTest
+[ RUN      ] PortfolioAccountingTest.ShortPositionIsALiabilityNotAnAsset
+[       OK ] PortfolioAccountingTest.ShortPositionIsALiabilityNotAnAsset (0 ms)
+[ RUN      ] PortfolioAccountingTest.FlipClosesThenOpensTheRemainder
+[       OK ] PortfolioAccountingTest.FlipClosesThenOpensTheRemainder (0 ms)
+[ RUN      ] PortfolioAccountingTest.EquityIsMarkedToTheLatestPrice
+[       OK ] PortfolioAccountingTest.EquityIsMarkedToTheLatestPrice (0 ms)
+[----------] 3 tests from PortfolioAccountingTest (1 ms total)
+
+[----------] 1 test from EventBusStressTest
+[ RUN      ] EventBusStressTest.MillionEventsFromFourProducersDeliveredOnceAndInOrder
+[       OK ] EventBusStressTest.MillionEventsFromFourProducersDeliveredOnceAndInOrder (770 ms)
+[----------] 1 test from EventBusStressTest (770 ms total)
+
+[----------] 1 test from RecordedDepthTest
+[ RUN      ] RecordedDepthTest.RecordedStreamMatchesEveryRecordedRestCheckpoint
+[       OK ] RecordedDepthTest.RecordedStreamMatchesEveryRecordedRestCheckpoint (79 ms)
+[----------] 1 test from RecordedDepthTest (79 ms total)
+
+[----------] Global test environment tear-down
+[==========] 33 tests from 17 test suites ran. (2829 ms total)
+[  PASSED  ] 33 tests.
+exit=0

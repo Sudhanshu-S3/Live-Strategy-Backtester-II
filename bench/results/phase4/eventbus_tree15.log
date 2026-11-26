@@ -1,3 +1,4 @@
+# NOTE: tree 15 = everything except the batch drain. The final tree (16) EventBus numbers are the batch_drain rows in eventbus_batch_ab_*.log.
 ## Environment (2026-10-19T23:37:12+05:30)
 source: base commit 5a5a9c5 + uncommitted tree 142f5db6ddd87ac598a6405c62e8eb1dafbb1622 (git write-tree of the checkpoint)
 kernel: 7.2.9-200.fc44.x86_64

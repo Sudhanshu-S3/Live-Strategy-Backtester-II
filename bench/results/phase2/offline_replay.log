@@ -1,0 +1,15 @@
+# Offline replay of data/binance_depth_capture_20261019.jsonl (sha256 5b863cade9b9...) with tools/replay_capture, final tree. Reproduces the live run's counters and REST checkpoints without network. 2026-10-20T00:09:12+05:30
+frames=163183 parse_errors=0
+  symbol      received   applied bufdrp   gaps resyncs cross   cp_cmp cp_match  cp_mism cp_skip    book_checksum
+  ADAUSDT        13137     13128      9      0       0     0       40       40        0       0 0a7d8f14efdae913
+  BNBUSDT        17711     17684     27      0       0     0       40       40        0       0 19eb8a3c554e040e
+  BTCUSDT        24000     23990     10      0       0     0       40       40        0       0 27433ea4af1360d5
+  DOGEUSDT       15753     15751      2      0       0     0       40       40        0       0 fa7279a75f4c69ee
+  ETHUSDT        23795     23784     11      0       0     0       40       40        0       0 96b6de28ee16e970
+  LINKUSDT       14306     14296     10      0       0     0       40       40        0       0 1a2ea1d9df0b87f3
+  LTCUSDT        12676     12674      2      0       0     0       40       40        0       0 74104db6bf8f47bb
+  SOLUSDT        18755     18754      1      0       0     0       40       40        0       0 74a45dd4003f630c
+  TRXUSDT         5159      5152      7      0       0     0       40       40        0       0 4e37de39c893395b
+  XRPUSDT        17890     17879     11      0       0     0       40       40        0       0 023b3590bb12832d
+TOTAL checkpoints_compared=400 matched=400
+exit=0

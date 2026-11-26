@@ -1,0 +1,12 @@
+# Continuity of consecutive diffs per symbol in data/binance_depth_capture_20261019.jsonl: is U == previous u + 1 for every pair of consecutive depthUpdate frames of a symbol? (The brief's rule; Binance's docs only require U <= bookId+1 <= u.) 2026-10-20T00:21:15+05:30
+ADAUSDT   consecutive_pairs= 13136 U==prev_u+1:  13136 overlap: 0 gap: 0
+BNBUSDT   consecutive_pairs= 17710 U==prev_u+1:  17710 overlap: 0 gap: 0
+BTCUSDT   consecutive_pairs= 23999 U==prev_u+1:  23999 overlap: 0 gap: 0
+DOGEUSDT  consecutive_pairs= 15752 U==prev_u+1:  15752 overlap: 0 gap: 0
+ETHUSDT   consecutive_pairs= 23794 U==prev_u+1:  23794 overlap: 0 gap: 0
+LINKUSDT  consecutive_pairs= 14305 U==prev_u+1:  14305 overlap: 0 gap: 0
+LTCUSDT   consecutive_pairs= 12675 U==prev_u+1:  12675 overlap: 0 gap: 0
+SOLUSDT   consecutive_pairs= 18754 U==prev_u+1:  18754 overlap: 0 gap: 0
+TRXUSDT   consecutive_pairs=  5158 U==prev_u+1:   5158 overlap: 0 gap: 0
+XRPUSDT   consecutive_pairs= 17889 U==prev_u+1:  17889 overlap: 0 gap: 0
+ALL pairs=163172 exact=163172 overlap=0 gap=0

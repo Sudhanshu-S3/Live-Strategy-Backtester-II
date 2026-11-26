@@ -1,0 +1,56 @@
+# Clean build of the final tree 1e74fdee32fb exported with 'git archive' into an empty directory; no FetchContent overrides (spdlog, googletest, simdjson, cpr/curl downloaded from GitHub); 2026-10-20T00:14:56+05:30
+# (Phase 0's clean-clone check was on the Phase 0 tree; this repeats it for the final state.)
+-- Found OpenSSL: /usr/lib64/libcrypto.so (found version "3.5.9")
+-- Configuring done (153.0s)
+-- Generating done (0.1s)
+configure_exit=0
+[ 90%] Built target hft_system_core
+[ 93%] Built target eventbus_bench
+[ 95%] Built target alloc_per_dispatch
+[ 95%] Built target hft_system
+[ 96%] Built target replay_capture
+[ 96%] Built target parser_bench
+[100%] Built target live_book_verify
+[100%] Built target run_tests
+build_exit=0
+      Start 16: EventBusTest.DeliversInPublishOrderIncludingFollowUpEvents
+16/33 Test #16: EventBusTest.DeliversInPublishOrderIncludingFollowUpEvents .................   Passed    0.00 sec
+      Start 17: CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened
+17/33 Test #17: CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened ..............   Passed    0.00 sec
+      Start 18: LocalOrderBookTest.DiffsAppliedToSnapshotGiveExpectedBook
+18/33 Test #18: LocalOrderBookTest.DiffsAppliedToSnapshotGiveExpectedBook ..................   Passed    0.00 sec
+      Start 19: LocalOrderBookTest.ZeroQuantityDeletesLevel
+19/33 Test #19: LocalOrderBookTest.ZeroQuantityDeletesLevel ................................   Passed    0.00 sec
+      Start 20: DepthSyncTest.BuffersUntilSnapshotThenAppliesTheStraddlingEvent
+20/33 Test #20: DepthSyncTest.BuffersUntilSnapshotThenAppliesTheStraddlingEvent ............   Passed    0.00 sec
+      Start 21: DepthSyncTest.SnapshotOlderThanFirstBufferedEventIsRefetched
+21/33 Test #21: DepthSyncTest.SnapshotOlderThanFirstBufferedEventIsRefetched ...............   Passed    0.00 sec
+      Start 22: DepthSyncTest.SnapshotAheadOfTheStreamWaitsForTheNextEvent
+22/33 Test #22: DepthSyncTest.SnapshotAheadOfTheStreamWaitsForTheNextEvent .................   Passed    0.01 sec
+      Start 23: DepthSyncTest.SequenceGapTriggersResync
+23/33 Test #23: DepthSyncTest.SequenceGapTriggersResync ....................................   Passed    0.00 sec
+      Start 24: DepthSyncTest.CheckpointMatchesWhenSnapshotIsBehindOrAheadOfTheBook
+24/33 Test #24: DepthSyncTest.CheckpointMatchesWhenSnapshotIsBehindOrAheadOfTheBook ........   Passed    0.00 sec
+      Start 25: DepthSyncTest.CheckpointReportsAMismatch
+25/33 Test #25: DepthSyncTest.CheckpointReportsAMismatch ...................................   Passed    0.00 sec
+      Start 26: WebSocketDataHandlerTest.PublishesTopOfTheRealBookAfterEachDiff
+26/33 Test #26: WebSocketDataHandlerTest.PublishesTopOfTheRealBookAfterEachDiff ............   Passed    0.01 sec
+      Start 27: PerformanceMonitorTest.TimeFunctionRecordsOneSampleForEachCall
+27/33 Test #27: PerformanceMonitorTest.TimeFunctionRecordsOneSampleForEachCall .............   Passed    0.00 sec
+      Start 28: BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+28/33 Test #28: BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues ................   Passed    1.09 sec
+      Start 29: PortfolioAccountingTest.ShortPositionIsALiabilityNotAnAsset
+29/33 Test #29: PortfolioAccountingTest.ShortPositionIsALiabilityNotAnAsset ................   Passed    0.01 sec
+      Start 30: PortfolioAccountingTest.FlipClosesThenOpensTheRemainder
+30/33 Test #30: PortfolioAccountingTest.FlipClosesThenOpensTheRemainder ....................   Passed    0.00 sec
+      Start 31: PortfolioAccountingTest.EquityIsMarkedToTheLatestPrice
+31/33 Test #31: PortfolioAccountingTest.EquityIsMarkedToTheLatestPrice .....................   Passed    0.00 sec
+      Start 32: EventBusStressTest.MillionEventsFromFourProducersDeliveredOnceAndInOrder
+32/33 Test #32: EventBusStressTest.MillionEventsFromFourProducersDeliveredOnceAndInOrder ...   Passed    0.22 sec
+      Start 33: RecordedDepthTest.RecordedStreamMatchesEveryRecordedRestCheckpoint
+33/33 Test #33: RecordedDepthTest.RecordedStreamMatchesEveryRecordedRestCheckpoint .........   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 33
+
+Total Test time (real) =   1.49 sec
+ctest_exit=0

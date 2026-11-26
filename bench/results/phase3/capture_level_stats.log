@@ -1,0 +1,13 @@
+# Price levels (bids + asks) per depthUpdate in data/binance_depth_capture_20261019.jsonl. Computed by:
+#   python3 -I - CAPTURE <<< 'for each depthUpdate line: len(b)+len(a), grouped by symbol'
+ADAUSDT   msgs= 13137 mean_levels=   7.5 max_levels=48
+BNBUSDT   msgs= 17711 mean_levels=  11.8 max_levels=177
+BTCUSDT   msgs= 24000 mean_levels=  32.2 max_levels=1179
+DOGEUSDT  msgs= 15753 mean_levels=   5.3 max_levels=76
+ETHUSDT   msgs= 23795 mean_levels=  24.7 max_levels=571
+LINKUSDT  msgs= 14306 mean_levels=   5.9 max_levels=81
+LTCUSDT   msgs= 12676 mean_levels=   4.3 max_levels=96
+SOLUSDT   msgs= 18755 mean_levels=   6.1 max_levels=127
+TRXUSDT   msgs=  5159 mean_levels=   1.4 max_levels=25
+XRPUSDT   msgs= 17890 mean_levels=   5.5 max_levels=179
+ALL msgs=163182 mean_levels=12.9 p99_levels=132 max_levels=1179

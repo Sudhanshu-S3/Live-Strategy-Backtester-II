@@ -1,222 +1,97 @@
 # Live-Strategy-Backtester
 
-A modular C++ event‑driven trading/backtesting framework focused on clean abstractions, extensibility, and performance awareness.
+An event-driven C++20 backtester. Components (data, strategy, risk, simulated execution, portfolio,
+analytics) talk only through an `EventBus`. The same pipeline runs on historical CSV bars or on live
+Binance spot order books maintained from the WebSocket diff-depth stream. Fills are always simulated:
+nothing places real orders.
 
-## Performance Benchmarks
-- EventBus Dispatch: 324ns avg, 1.3µs p99
-- Portfolio Updates: 5.5µs avg
-- Order Processing: Sub-microsecond latency
-  
-## Performance & Benchmarks
+## Measured results
 
-The system’s internal processing latency and throughput are measured using a dedicated, core-pinned benchmark. **Note: These are internal CPU-cycle measurements** (Tick-to-Trade processing) and exclude network stack, NIC hardware buffers, and exchange matching engine latencies.
+All numbers come from runs whose raw logs are in [`bench/results/`](bench/results). The method,
+environment and how to reproduce each one are in [BENCHMARKS.md](BENCHMARKS.md). Environment: AMD Ryzen 5
+5600H laptop, `powersave` governor, no core isolation, GCC 16.2.1 `-O3 -march=native`; producer and
+consumer pinned to different physical cores; medians with min–max across process runs. Measured
+2026-10-19.
 
-**Methodology:**
-- **Build:** Release mode (`-O3 -march=native -DNDEBUG`)
-- **Environment:** Thread pinned to an isolated core (`pthread_setaffinity_np`) to reduce OS scheduler jitter.
-- **Execution:** 20 iterations (with the first 3 discarded as cache warmups).
-- **Workload:** Full end-to-end backtest loop using historic CSV data, EventBus routing, and the `ORDER_BOOK_IMBALANCE` strategy.
+| What | Result | Log |
+|---|---|---|
+| Live order books, 10 symbols, 40 min | 163,092 diffs applied; **400/400** REST checkpoints matched (top 20 levels, exact); 0 gaps, 0 crossed books | [live_verification.log](bench/results/phase2/live_verification.log) |
+| Offline replay of that capture | reproduces every counter and all 400 checkpoints | [offline_replay.log](bench/results/phase2/offline_replay.log) |
+| Depth parse + book apply, 163k recorded messages | 3,524 → **1,657 ns/message** (2.13×), identical final books | [parser_bench.log](bench/results/phase3/parser_bench.log) |
+| EventBus heap allocations per dispatch | 3 → **0** (5 → 0 with instrumentation on) | [alloc_ab.log](bench/results/phase4/alloc_ab.log) |
+| EventBus, 1M events at 1M/s offered: publish → handler p99 | 6.78 → **5.79 µs** with batch draining | [eventbus_batch_ab_paced_1m.log](bench/results/phase4/eventbus_batch_ab_paced_1m.log) |
+| EventBus saturated throughput | about 3.0M events/s, **unchanged** by either optimization (bound by allocator and futex contention, see BENCHMARKS.md §1c) | [eventbus_batch_ab_flood.log](bench/results/phase4/eventbus_batch_ab_flood.log) |
+| Backtest determinism, 10,000 bars | 25/25 runs bit-identical; accounting invariant held after all 8,494 fills | [determinism_AFTER.log](bench/results/phase5/determinism_AFTER.log) |
 
-**Results (End-to-End System Processing):**
-- **Throughput:** ~477,000 events/sec (Processes 11-row batches in ~23 µs median).
-- **Per-Tick Processing Latency:** ~2.1 µs per market data tick (from ingestion to portfolio update).
-- **Percentiles (Total Run Time):** 
-  - **Median:** 23.03 µs
-  - **p95:** 133.93 µs *(Tail latency spike due to standard OS scheduler and `std::shared_ptr` allocations)*
-
-*Real-world tick-to-trade in production HFT requires kernel bypass (DPDK, Solarflare), lock-free SPSC queues, hugepages, and isolated cores (`isolcpus=`). This system is designed for modular backtesting and research.*
-
-## Features
-- Event‑driven architecture (market, signal, order, fill, news events)
-- Pluggable strategies (Strategy base + concrete implementations)
-- Risk & portfolio management layers
-- Multiple data sources (historical CSV, news, websocket stub)
-- Analytics: walk‑forward, optimization, Monte Carlo, regime detection, ML model manager
-- API server placeholder for external integration
-- Performance monitoring (timers, performance tests)
-- Config parsing & structured logging
-- Unit, integration, performance tests (CTest)
-
-## High‑Level Flow
-
-```mermaid
-%% TRADING SYSTEM ARCHITECTURE — LIGHT THEME (LEFT → RIGHT)
-%% Clean version (no emojis), enlarged Event Bus
-%% ------------------------------------------------------------
-
-%% Init (Light Theme)
-%%{init: {
-  "theme": "default",
-  "themeVariables": {
-    "fontFamily": "Inter, Arial",
-    "fontSize": "14px",
-    "clusterBkg": "#f9fafb",
-    "clusterBorder": "#e5e7eb",
-    "primaryColor": "#f0f4ff",
-    "primaryBorderColor": "#2563eb",
-    "primaryTextColor": "#111827"
-  }
-}}%%
-
-%% Layout config
-%%{config: {
-  "flowchart": {
-    "curve": "basis",
-    "nodeSpacing": 70,
-    "rankSpacing": 70
-  }
-}}%%
-
-flowchart LR
-
-%% ================================
-%% Phase 6 — User Interface
-%% ================================
-subgraph PH6["Phase 6: User Interface"]
-    UI["Web Frontend<br/>React / Vue + D3.js"]
-end
-
-%% ================================
-%% Phase 5 — API / Reporting
-%% ================================
-subgraph PH5["Phase 5: API & Reporting Layer"]
-    API["API Gateway<br/>REST / WebSockets"]
-end
-
-%% ================================
-%% Phase 4 — Analytics / ML
-%% ================================
-subgraph PH4["Phase 4: Advanced Analytics & ML"]
-    ML["ML Model Manager<br/>Prediction Engine"]
-    MR["Market Regime Detector<br/>Bull / Bear / Volatility"]
-end
-
-%% ================================
-%% Phase 3 — Core Trading Engine
-%% ================================
-subgraph PH3["Phase 3: Core Application"]
-    SM["Strategy Manager<br/>Executes trading logic"]
-    PM["Portfolio Manager<br/>Tracks Positions & P&L"]
-    RM["Risk Manager<br/>Enforces limits"]
-end
-
-%% ================================
-%% Phase 2 — Data & Execution
-%% ================================
-subgraph PH2["Phase 2: Data & Execution Services"]
-    DH["Live Price Data Handler<br/>WebSockets + simdjson"]
-    NH["News / Sentiment Handler<br/>NLP + APIs"]
-    EH["Execution Handler<br/>Simulated fills & latency"]
-    HB["Historical DB<br/>FlatBuffers / HDF5"]
-end
-
-%% ================================
-%% Phase X — Event Bus (Central Nervous System)
-%% Increased size via custom styling
-%% ================================
-subgraph CNS["Phase 1: Event Bus"]
-    EB(("Event Bus "))
-end
-
-
-%% FLOW CONNECTIONS (Left → Right)
-UI -->|REST / WebSockets| API
-API -->|Commands| SM
-API -->|Portfolio Query| PM
-API -->|ML Insights| ML
-
-SM -->|Order Request| EB
-EB -->|Risk Check| RM
-RM -->|Validated Order| EH
-EH -->|Fill Confirmation| EB
-EB -->|Update Portfolio| PM
-EB -->|Live Data Feed| SM
-
-DH -->|PriceTickEvent| EB
-NH -->|SentimentEvent| EB
-HB -->|HistoricalDataEvent| EB
-
-EB -->|Feature Stream| ML
-EB -->|Market Regime Data| MR
-ML -->|PredictionEvent| EB
-MR -->|RegimeChangeEvent| EB
-
-
-%% ================================
-%% Color coding / class styling
-%% ================================
-classDef ui fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#111827;
-classDef api fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#111827;
-classDef analytics fill:#ffedd5,stroke:#c2410c,stroke-width:2px,color:#111827;
-classDef core fill:#dcfce7,stroke:#15803d,stroke-width:2px,color:#111827;
-classDef data fill:#e0f2fe,stroke:#0369a1,stroke-width:2px,color:#111827;
-
-class UI ui;
-class API api;
-class ML,MR analytics;
-class SM,PM,RM core;
-class DH,NH,EH,HB data;
-
-%% Make the Event Bus larger + thicker border
-classDef eventbus fill:#fff3cd,stroke:#b45309,stroke-width:3px,color:#111827,font-size:18px;
-class EB eventbus;
-
-linkStyle default stroke:#6b7280,stroke-width:1.5px;
+## Architecture
 
 ```
+HistoricCSVDataHandler ─┐            ┌─► StrategyManager ──SIGNAL──► RiskManager ──ORDER──► ExecutionHandler
+WebSocketDataHandler ───┼─MARKET/────┤                                   ▲                       │ (simulated:
+  (DepthSync per symbol)│ ORDER_BOOK └─► RiskManager, PortfolioManager   │PORTFOLIO_UPDATE       │ slippage +
+                        ▼                    (marks)                      │                       │ commission)
+                    EventBus  ◄──────────────────── PortfolioManager ◄──FILL──────────────────────┘
+       (one dispatch thread; mutex + condition-variable FIFO queue, drained in batches;
+        subscriber table frozen at start(); each subscriber call isolated with try/catch)
+```
 
-DataHandler → EventBus → Strategy → RiskManager → PortfolioManager → ExecutionHandler → (fills back as events)
-Offline analytics modules (optimizer, walk‑forward, Monte Carlo, regime detection, ML) operate on stored data/results.
-
-## Directory Structure
-- include/, src/: Headers & implementations (mirrored)
-- core/: Application, EventBus, Portfolio, logging, common types
-- data/: Data handlers (historic, news, websocket)
-- strategy/: Base strategy + concrete strategies + manager
-- execution/: Execution handler abstraction
-- risk/: Risk manager
-- analytics/: Optimization, walk‑forward, Monte Carlo, regime detection, ML, aggregate analytics
-- utils/: Timing / performance helpers
-- config/: Config & parser
-- api/: API server stub
-- tests/: Unit, integration, performance tests, sample data
+- **EventBus** (`src/core/EventBus.cpp`): `publish()` is thread-safe. One dispatch thread delivers
+  events in publish order to the subscribers of each type. Subscribing happens before `start()`, which
+  lets dispatch read the table with no lock and no copy. `start(cpu)` pins the dispatch thread.
+  `wait_until_idle()` waits until every consequence of what has been published has been processed.
+- **Backtests** run in lockstep: the CSV handler waits for the bus to go idle after each bar, so a run
+  is reproducible bit for bit.
+- **Live order books** (`src/market/`, `src/data/WebSocketDataHandler.cpp`): this follows Binance's "How
+  to manage a local order book correctly". Buffer diffs, then take a REST snapshot; drop diffs with
+  `u <= lastUpdateId`; the first applied diff must satisfy `U <= lastUpdateId+1 <= u`; a later diff with
+  `U > bookId+1` is a gap, which discards the book and resyncs; quantity 0 deletes a level. Each side is a
+  sorted `std::map`. TLS certificates and host names are verified. The connection reconnects with backoff.
+  An `OrderBookEvent` carries the top N levels of the real book.
+- **Portfolio**: signed positions, flips, mark-to-market equity, and a check after every fill that
+  `cash + Σ position × mark` equals `initial + realized + unrealized − commission`.
 
 ## Build
+
+Needs a C++20 compiler, CMake ≥ 3.20, Boost ≥ 1.74 (Beast/Asio headers, `system`, `thread`) and OpenSSL.
+spdlog, GoogleTest, simdjson and cpr are fetched by CMake.
+
 ```bash
-mkdir -p build
-cd build
-cmake ..
-make -j$(nproc)
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 ```
 
-## Run (example)
+Options: `-DHFT_INSTRUMENTATION=OFF` compiles the timing instrumentation out (benchmarks use this);
+`-DHFT_SANITIZER=thread` (or `address,undefined`) builds everything with a sanitizer.
+
+## Run
+
 ```bash
-./build/bin/hft_system
-./build/bin/run_tests        
+build/bin/hft_system                      # backtest from config.json, prints the report and exits
+build/bin/hft_system my_live_config.json  # "run_mode": "LIVE": live Binance book -> strategy -> simulated fills (Ctrl+C stops)
+build/bin/live_book_verify --symbols BTCUSDT,ETHUSDT --seconds 600 --capture data/cap.jsonl   # book checker
+build/bin/replay_capture data/cap.jsonl  # replay a capture offline
+./bench.sh                                # benchmarks -> bench/results/local/
 ```
 
 ## Tests
-```bash
-cd build
-ctest --output-on-failure
-```
 
-## Key Principles
-Single Responsibility, Separation of Concerns, Dependency Inversion, Strategy & Observer patterns (via EventBus), modular extensibility, testability, performance awareness.
+33 GoogleTest cases in `tests/`. They cover: the parser (golden Binance payloads, and naive vs fast
+equality); the book and sync procedure (snapshot + diffs, zero-quantity deletes, stale and straddling
+events, gap → resync, checkpoint match/mismatch); a replay of a recorded live excerpt; EventBus (race
+window at stop, CPU pinning, frozen table, FIFO with follow-up events, a 1M-event 4-producer stress
+test); CSV → strategy with real OHLC; a missing CSV not hanging; portfolio accounting; and a 10,000-bar
+golden backtest. The full suite also passes under ASan+UBSan.
 
-## Core Data Structures
-- std::vector: Collections (strategies, Monte Carlo paths)
-- std::unordered_map: Symbol → position, config key → value
-- std::queue/deque: Event dispatch buffering
-- Smart pointers (unique_ptr/shared_ptr): Polymorphic ownership
-- std::chrono: Timing, performance metrics
-- Enums & variant event types (in Event system)
+## Limitations
 
-## Extending
-1. Add a new Strategy: create header/source inheriting Strategy, register in StrategyManager.
-2. Add a data source: subclass DataHandler, publish events to EventBus.
-3. Add analytics module: implement component, integrate via Analytics orchestrator.
-4. Add risk rule: extend RiskManager logic or modularize into rule set.
+- Execution is simulated (fixed slippage and commission). No exchange orders exist anywhere in the code.
+- `OrderBookImbalanceStrategy` and the "ML" confidence (a seeded random number) are placeholders. The
+  backtest's P&L and Sharpe say nothing about trading skill; Sharpe is computed on an equity curve
+  sampled at fills.
+- Optimizer, walk-forward, Monte Carlo, the regime detector, the news handler and the API server exist as
+  code but are not wired into `Application`.
+- ThreadSanitizer has not been run (`libtsan` was not installed on the measurement machine).
 
 ## Disclaimer
 For educational / research use.

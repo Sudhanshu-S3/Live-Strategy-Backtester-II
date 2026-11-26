@@ -1,0 +1,2 @@
+build=t15 ALLOCS label=run instrumentation=0 n1=10000 publish=10318 dispatch=1 n2=100000 publish=103134 dispatch=1 per_publish=1.031 per_dispatch=0.000
+build=t16 ALLOCS label=run instrumentation=0 n1=10000 publish=10318 dispatch=3 n2=100000 publish=103134 dispatch=3 per_publish=1.031 per_dispatch=0.000
