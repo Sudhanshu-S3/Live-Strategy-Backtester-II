@@ -1,0 +1,14 @@
+# Fix 4 after: SYSTEM published on open failure. 2026-10-19T21:55:32+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CsvMissingFileTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CsvMissingFileTest
+[ RUN      ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened
+[       OK ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened (0 ms)
+[----------] 1 test from CsvMissingFileTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (0 ms total)
+[  PASSED  ] 1 test.
+exit=0

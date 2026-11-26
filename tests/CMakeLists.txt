@@ -10,6 +10,7 @@ add_executable(run_tests
     depth_parser_test.cpp
     csv_ohlc_signal_test.cpp
     event_bus_test.cpp
+    csv_missing_file_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

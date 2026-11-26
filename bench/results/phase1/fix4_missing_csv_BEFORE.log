@@ -1,0 +1,26 @@
+# Fix 4 regression test against the OLD CSV handler (returns on open failure without publishing SYSTEM), tree cf426ffd + this test. 2026-10-19T21:54:47+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CsvMissingFileTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CsvMissingFileTest
+[ RUN      ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_missing_file_test.cpp:37: Failure
+Expected equality of these values:
+  status
+    Which is: 4-byte object <01-00 00-00>
+  std::future_status::ready
+    Which is: 4-byte object <00-00 00-00>
+no SYSTEM event: Application would wait forever
+
+[  FAILED  ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened (2000 ms)
+[----------] 1 test from CsvMissingFileTest (2000 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2001 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CsvMissingFileTest.PublishesSystemEventWhenFileCannotBeOpened
+
+ 1 FAILED TEST
+exit=1

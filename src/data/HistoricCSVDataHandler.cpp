@@ -86,6 +86,9 @@ namespace hft_system
         if (!file.is_open())
         {
             Log::get_logger()->error("Failed to open file: {}", file_path_);
+            // Fix: still signal completion. Application::main_loop waits for SYSTEM, so returning
+            // without it made a backtest with a bad path hang forever (and ~Application in join()).
+            event_bus_->publish(std::make_shared<Event>(EventType::SYSTEM));
             return;
         }
 
