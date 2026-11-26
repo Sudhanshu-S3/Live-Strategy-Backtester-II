@@ -46,8 +46,14 @@ namespace hft_system
         if (!is_running_.load())
             return;
 
-        // Signal the dispatch loop to stop
-        is_running_.store(false);
+        // Signal the dispatch loop to stop.
+        // Fix: change the flag while holding queue_mutex_. Otherwise the dispatch thread can check
+        // the wait predicate (running, empty), then we store false and notify before it actually
+        // blocks, and the wakeup is lost: the thread sleeps forever and join() below hangs.
+        {
+            std::lock_guard<std::mutex> lock(queue_mutex_);
+            is_running_.store(false);
+        }
         queue_cond_.notify_all();
 
         if (dispatch_thread_.joinable())
@@ -61,20 +67,22 @@ namespace hft_system
     {
         Log::get_logger()->info("EventBus dispatch loop started.");
 
-        // This loop will continue as long as the bus is running OR there are still events to process.
-        while (is_running_.load() || !event_queue_.empty())
+        // Fix: the old loop condition was `while (is_running_ || !event_queue_.empty())`, which read
+        // the queue WITHOUT holding queue_mutex_ while publish() could be pushing to it from another
+        // thread (a data race, i.e. undefined behaviour). Now emptiness is only checked under the lock:
+        // wait until there is an event or we are stopping, and exit only when stopped AND drained.
+        for (;;)
         {
             std::shared_ptr<Event> event;
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
-                // Wait only if the bus is running and the queue is empty.
                 queue_cond_.wait(lock, [this]
                                  { return !is_running_.load() || !event_queue_.empty(); });
 
-                // If the queue is empty, the only reason we woke up is to shut down.
+                // Woken with an empty queue means stop() was called and everything is drained.
                 if (event_queue_.empty())
                 {
-                    continue;
+                    break;
                 }
 
                 // Move the event out of the queue while under the lock.

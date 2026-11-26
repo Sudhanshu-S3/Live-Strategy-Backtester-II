@@ -1,0 +1,69 @@
+# Fix 3 AFTER: same DRD command, dispatch loop now checks emptiness only under queue_mutex_. Full raw output follows.
+==304845== drd, a thread error detector
+==304845== Copyright (C) 2006-2026, and GNU GPL'd, by Bart Van Assche et al.
+==304845== Using Valgrind-3.27.1 and LibVEX; rerun with -h for copyright info
+==304845== Command: ./build/dbg/bin/run_tests --gtest_filter=EventBusTest.*
+==304845== 
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = EventBusTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from EventBusTest
+[ RUN      ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop
+[2026-10-19 21:53:29.152] [console] [info] Logging initialized.
+[2026-10-19 21:53:29.174] [console] [info] New subscriber for event type 0
+[2026-10-19 21:53:29.185] [console] [info] EventBus dispatch loop started.
+[2026-10-19 21:53:29.188] [console] [info] EventBus started.
+==304845== Thread 3:
+==304845== Probably a race condition: condition variable 0x591a2f0 has been signaled but the associated mutex 0x591a2c8 is not locked by the signalling thread.
+==304845==    at 0x485ADF3: pthread_cond_signal_intercept (drd_pthread_intercepts.c:1310)
+==304845==    by 0x485ADF3: pthread_cond_signal@* (drd_pthread_intercepts.c:1323)
+==304845==    by 0x53215BC: __gthread_cond_signal (gthr-default.h:905)
+==304845==    by 0x53215BC: notify_one (std_mutex.h:196)
+==304845==    by 0x53215BC: std::condition_variable::notify_one() (condition_variable.cc:47)
+==304845==    by 0x42DA95: operator() (event_bus_test.cpp:51)
+==304845==    by 0x42DA95: __invoke_impl<void, EventBusTest_StopWhilePublishingDrainsEverythingPublishedBeforeStop_Test::TestBody()::<lambda()> > (invoke.h:63)
+==304845==    by 0x42DA95: __invoke<EventBusTest_StopWhilePublishingDrainsEverythingPublishedBeforeStop_Test::TestBody()::<lambda()> > (invoke.h:98)
+==304845==    by 0x42DA95: _M_invoke<0> (std_thread.h:303)
+==304845==    by 0x42DA95: operator() (std_thread.h:310)
+==304845==    by 0x42DA95: std::thread::_State_impl<std::thread::_Invoker<std::tuple<EventBusTest_StopWhilePublishingDrainsEverythingPublishedBeforeStop_Test::TestBody()::{lambda()#1}> > >::_M_run() (std_thread.h:255)
+==304845==    by 0x532B475: execute_native_thread_routine (thread.cc:105)
+==304845==    by 0x484BD16: vgDrd_thread_wrapper (drd_pthread_intercepts.c:519)
+==304845==    by 0x5742C41: start_thread (pthread_create.c:454)
+==304845==    by 0x57C63D3: clone (clone.S:100)
+==304845== cond 0x591a2f0 was first observed at:
+==304845==    at 0x48581F9: pthread_cond_wait_intercept (drd_pthread_intercepts.c:1224)
+==304845==    by 0x48581F9: pthread_cond_wait@* (drd_pthread_intercepts.c:1232)
+==304845==    by 0x532159F: __gthread_cond_wait (gthr-default.h:911)
+==304845==    by 0x532159F: wait (std_mutex.h:174)
+==304845==    by 0x532159F: std::condition_variable::wait(std::unique_lock<std::mutex>&) (condition_variable.cc:41)
+==304845==    by 0x4897E22: wait<hft_system::EventBus::dispatch_loop()::<lambda()> > (condition_variable:107)
+==304845==    by 0x4897E22: hft_system::EventBus::dispatch_loop() (EventBus.cpp:73)
+==304845==    by 0x532B475: execute_native_thread_routine (thread.cc:105)
+==304845==    by 0x484BD16: vgDrd_thread_wrapper (drd_pthread_intercepts.c:519)
+==304845==    by 0x5742C41: start_thread (pthread_create.c:454)
+==304845==    by 0x57C63D3: clone (clone.S:100)
+==304845== mutex 0x591a2c8 was first observed at:
+==304845==    at 0x485246F: pthread_mutex_lock_intercept (drd_pthread_intercepts.c:1004)
+==304845==    by 0x485246F: pthread_mutex_lock@* (drd_pthread_intercepts.c:1017)
+==304845==    by 0x4897CAC: __gthread_mutex_lock (gthr-default.h:795)
+==304845==    by 0x4897CAC: lock (std_mutex.h:116)
+==304845==    by 0x4897CAC: lock (unique_lock.h:144)
+==304845==    by 0x4897CAC: unique_lock (unique_lock.h:75)
+==304845==    by 0x4897CAC: hft_system::EventBus::dispatch_loop() (EventBus.cpp:72)
+==304845==    by 0x532B475: execute_native_thread_routine (thread.cc:105)
+==304845==    by 0x484BD16: vgDrd_thread_wrapper (drd_pthread_intercepts.c:519)
+==304845==    by 0x5742C41: start_thread (pthread_create.c:454)
+==304845==    by 0x57C63D3: clone (clone.S:100)
+==304845== 
+[2026-10-19 21:53:32.790] [console] [info] EventBus dispatch loop finished.
+[2026-10-19 21:53:32.798] [console] [info] EventBus stopped.
+[       OK ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop (3663 ms)
+[----------] 1 test from EventBusTest (3665 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (3676 ms total)
+[  PASSED  ] 1 test.
+==304845== 
+==304845== For lists of detected and suppressed errors, rerun with: -s
+==304845== ERROR SUMMARY: 2418 errors from 1 contexts (suppressed: 28 from 8)
