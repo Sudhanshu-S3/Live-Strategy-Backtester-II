@@ -119,9 +119,9 @@ namespace hft_system
         // the queue WITHOUT holding queue_mutex_ while publish() could be pushing to it from another
         // thread (a data race, i.e. undefined behaviour). Now emptiness is only checked under the lock:
         // wait until there is an event or we are stopping, and exit only when stopped AND drained.
+        std::queue<std::shared_ptr<Event>> batch;
         for (;;)
         {
-            std::shared_ptr<Event> event;
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
                 if (event_queue_.empty())
@@ -141,45 +141,51 @@ namespace hft_system
                 }
                 dispatcher_idle_ = false; // busy until it comes back here with an empty queue
 
-                // Move the event out of the queue while under the lock.
-                event = std::move(event_queue_.front());
-                event_queue_.pop();
+                // Optimization (batch drain): take every queued event with one lock acquisition (an O(1)
+                // swap) instead of locking once per event, so the producer and this thread fight over
+                // queue_mutex_ far less often. Delivery order is unchanged: an event published while
+                // this batch runs (e.g. a handler's follow-up SIGNAL) was published after every event
+                // in the batch, so it is dispatched after them either way.
+                batch.swap(event_queue_);
             }
 
-            // Dispatch the event outside the lock.
-            if (event)
-            {
-                // Optimization: no per-event copy of the subscriber vector (1 allocation, plus 1 per
-                // std::function whose callable is larger than its inline buffer, e.g. std::bind of a
-                // member function) and no subscriber mutex. subscribe() is rejected while running,
-                // so the table cannot change under us and a const reference is safe.
-                const std::vector<Subscriber> &subscribers_to_notify = subscribers_[static_cast<size_t>(event->type)];
-
-#if HFT_ENABLE_INSTRUMENTATION
-                Timer event_timer; // unnamed: no string is built per event
-#endif
-
-                for (const auto &subscriber : subscribers_to_notify)
-                {
-                    try
-                    {
-                        subscriber(*event);
-                    }
-                    catch (const std::exception &e)
-                    {
-                        Log::get_logger()->error("Exception in subscriber: {}", e.what());
-                    }
-                }
-
-#if HFT_ENABLE_INSTRUMENTATION
-                // Record the timing metric under a name built once (was: "EventBus_dispatch_" + type
-                // concatenated twice per event, 2 allocations).
-                PerformanceMonitor::get_instance().record_metric(
-                    dispatch_metric_name(event->type), event_timer.elapsed_nanoseconds());
-#endif
-            }
+            // Dispatch outside the lock, in FIFO order.
+            for (; !batch.empty(); batch.pop())
+                dispatch_one(*batch.front());
         }
         Log::get_logger()->info("EventBus dispatch loop finished.");
+    }
+
+    void EventBus::dispatch_one(const Event &event)
+    {
+        // Optimization: no per-event copy of the subscriber vector (1 allocation, plus 1 per
+        // std::function whose callable is larger than its inline buffer, e.g. std::bind of a
+        // member function) and no subscriber mutex. subscribe() is rejected while running,
+        // so the table cannot change under us and a const reference is safe.
+        const std::vector<Subscriber> &subscribers_to_notify = subscribers_[static_cast<size_t>(event.type)];
+
+#if HFT_ENABLE_INSTRUMENTATION
+        Timer event_timer; // unnamed: no string is built per event
+#endif
+
+        for (const auto &subscriber : subscribers_to_notify)
+        {
+            try
+            {
+                subscriber(event);
+            }
+            catch (const std::exception &e)
+            {
+                Log::get_logger()->error("Exception in subscriber: {}", e.what());
+            }
+        }
+
+#if HFT_ENABLE_INSTRUMENTATION
+        // Record the timing metric under a name built once (was: "EventBus_dispatch_" + type
+        // concatenated twice per event, 2 allocations).
+        PerformanceMonitor::get_instance().record_metric(
+            dispatch_metric_name(event.type), event_timer.elapsed_nanoseconds());
+#endif
     }
 
 } // namespace hft_system

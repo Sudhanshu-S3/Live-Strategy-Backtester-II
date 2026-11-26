@@ -123,3 +123,27 @@ TEST_F(EventBusTest, SubscribeAfterStartIsRejectedAndDispatchStillWorks)
     bus->stop();
     EXPECT_NO_THROW(bus->subscribe(EventType::SIGNAL, [](const Event &) {})); // allowed again once stopped
 }
+
+// Global FIFO order: events already queued are delivered before a follow-up event that a handler
+// publishes while handling an earlier one (Strategy -> Risk -> ... rely on this ordering).
+TEST_F(EventBusTest, DeliversInPublishOrderIncludingFollowUpEvents)
+{
+    auto bus = std::make_shared<EventBus>();
+    std::vector<std::string> order; // only touched by the dispatch thread
+    bus->subscribe(EventType::MARKET, [&](const Event &e)
+                   {
+        const auto &m = static_cast<const MarketEvent &>(e);
+        order.push_back(m.symbol);
+        if (m.symbol == "M1")
+            bus->publish(std::make_shared<SignalEvent>("S1", OrderDirection::BUY)); });
+    bus->subscribe(EventType::SIGNAL, [&](const Event &e)
+                   { order.push_back(static_cast<const SignalEvent &>(e).symbol); });
+    bus->publish(std::make_shared<MarketEvent>("M1", 1.0)); // queued before start
+    bus->publish(std::make_shared<MarketEvent>("M2", 1.0));
+    bus->start();
+    bus->wait_until_idle(); // M3 is published after S1, so it must come after S1
+    bus->publish(std::make_shared<MarketEvent>("M3", 1.0));
+    bus->wait_until_idle();
+    bus->stop();
+    EXPECT_EQ(order, (std::vector<std::string>{"M1", "M2", "S1", "M3"}));
+}

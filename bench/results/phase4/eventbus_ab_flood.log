@@ -1,0 +1,40 @@
+## Environment (2026-10-19T23:34:15+05:30)
+source: base commit 5a5a9c5 + uncommitted tree before=13fd92bccd792f952563e10ac0ebb65aaf5d51e3 after=1f70375d54152af68528e3cd29e5952735a4f692 (git write-tree of the checkpoint)
+kernel: 7.2.9-200.fc44.x86_64
+compiler: c++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)
+CMAKE_BUILD_TYPE:STRING=Release
+HFT_INSTRUMENTATION:BOOL=OFF
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600H with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      88%
+CPU max MHz:                             4280.9849
+CPU min MHz:                             412.6250
+L1d cache:                               192 KiB (6 instances)
+L2 cache:                                3 MiB (6 instances)
+L3 cache:                                16 MiB (1 instance)
+governor:      12 powersave 
+energy_performance_preference:      12 balance_performance 
+SMT: on   boost: 1
+isolated CPUs: ''   nohz_full: ''
+cmdline: BOOT_IMAGE=(hd0,gpt6)/vmlinuz-7.2.9-200.fc44.x86_64 root=UUID=304ef69c-fb3d-4bf9-ab6b-5b6a365b96b3 ro rootflags=subvol=root rhgb quiet
+load average: 0.63 0.60 1.04
+CPU CORE;   0    0;   1    0;   2    1;   3    1;   4    2;   5    2;   6    3;   7    3;   8    4;   9    4;  10    5;  11    5; 
+# EventBus A/B, flood. before = tree 13fd92bccd79 (pre-optimization), after = tree 1f70375d5415. Release -O3 -march=native -DNDEBUG, HFT_INSTRUMENTATION=OFF. 1,000,000 events + 100,000 warm-up per process; producer CPU 2, consumer CPU 4 (different physical cores). 7 alternating process runs per side. measured: AMD Ryzen 5 5600H, 2026-10-19
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=313543687 throughput_eps=3189348 p50_ns=115288552 p99_ns=180185559 p999_ns=181339628 max_ns=181484258 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=352224027 throughput_eps=2839102 p50_ns=23373844 p99_ns=44118067 p999_ns=44497864 max_ns=44547519 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=336306696 throughput_eps=2973476 p50_ns=95048997 p99_ns=164015718 p999_ns=165018574 max_ns=165118918 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=367207699 throughput_eps=2723254 p50_ns=22321312 p99_ns=54098574 p999_ns=54983851 max_ns=55118893 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=312881253 throughput_eps=3196101 p50_ns=118246328 p99_ns=184123618 p999_ns=185201268 max_ns=185308826 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=305119469 throughput_eps=3277405 p50_ns=68075673 p99_ns=143760113 p999_ns=144728591 max_ns=144810950 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=324464569 throughput_eps=3082001 p50_ns=120307005 p99_ns=186488464 p999_ns=187703240 max_ns=187809727 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=341583190 throughput_eps=2927545 p50_ns=43324638 p99_ns=109825617 p999_ns=110771321 max_ns=110846477 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=361666421 throughput_eps=2764979 p50_ns=113095970 p99_ns=175961807 p999_ns=177190130 max_ns=177543154 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=319112869 throughput_eps=3133687 p50_ns=78637387 p99_ns=146186699 p999_ns=147589319 max_ns=147683843 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=347653804 throughput_eps=2876425 p50_ns=128781251 p99_ns=181868915 p999_ns=182757909 max_ns=182844196 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=347058850 throughput_eps=2881356 p50_ns=56984581 p99_ns=122173375 p999_ns=123136663 max_ns=123253951 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=flood events=1000000 rate_target=0 elapsed_ns=322905796 throughput_eps=3096878 p50_ns=110098496 p99_ns=177299482 p999_ns=178298830 max_ns=178432009 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=flood events=1000000 rate_target=0 elapsed_ns=295234557 throughput_eps=3387137 p50_ns=68311060 p99_ns=136248834 p999_ns=137977337 max_ns=138123570 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000

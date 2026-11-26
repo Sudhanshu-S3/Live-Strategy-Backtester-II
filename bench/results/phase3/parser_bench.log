@@ -1,0 +1,51 @@
+## Environment (2026-10-19T23:38:41+05:30)
+source: base commit 5a5a9c5 + uncommitted tree 142f5db6ddd87ac598a6405c62e8eb1dafbb1622 (git write-tree of the checkpoint)
+kernel: 7.2.9-200.fc44.x86_64
+compiler: c++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)
+CMAKE_BUILD_TYPE:STRING=Release
+HFT_INSTRUMENTATION:BOOL=OFF
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600H with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      73%
+CPU max MHz:                             4280.9849
+CPU min MHz:                             412.6250
+L1d cache:                               192 KiB (6 instances)
+L2 cache:                                3 MiB (6 instances)
+L3 cache:                                16 MiB (1 instance)
+governor:      12 powersave 
+energy_performance_preference:      12 balance_performance 
+SMT: on   boost: 1
+isolated CPUs: ''   nohz_full: ''
+cmdline: BOOT_IMAGE=(hd0,gpt6)/vmlinuz-7.2.9-200.fc44.x86_64 root=UUID=304ef69c-fb3d-4bf9-ab6b-5b6a365b96b3 ro rootflags=subvol=root rhgb quiet
+load average: 1.83 1.42 1.29
+CPU CORE;   0    0;   1    0;   2    1;   3    1;   4    2;   5    2;   6    3;   7    3;   8    4;   9    4;  10    5;  11    5; 
+# Parser benchmark: naive vs fast parser, parse + book apply of every frame in binance_depth_capture_20261019.jsonl (163603 lines, sha256 5b863cade9b91ef4...). Pinned to CPU 2. Messages preloaded in memory; 1 warm-up replay + 1 timed replay per process; 7 alternating process runs per variant.
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=575086266 ns_per_frame=3524.2 frames_per_s=283754 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=266062156 ns_per_frame=1630.5 frames_per_s=613327 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=583719203 ns_per_frame=3577.1 frames_per_s=279557 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=277194385 ns_per_frame=1698.7 frames_per_s=588695 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=579554867 ns_per_frame=3551.6 frames_per_s=281566 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=263091856 ns_per_frame=1612.3 frames_per_s=620251 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=560796889 ns_per_frame=3436.6 frames_per_s=290984 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=265750046 ns_per_frame=1628.5 frames_per_s=614047 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=575061397 ns_per_frame=3524.0 frames_per_s=283766 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=270353702 ns_per_frame=1656.8 frames_per_s=603591 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=585277422 ns_per_frame=3586.6 frames_per_s=278813 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=277031402 ns_per_frame=1697.7 frames_per_s=589042 book_checksum=5239509b3cc68103
+PARSE variant=naive per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=575016540 ns_per_frame=3523.8 frames_per_s=283788 book_checksum=5239509b3cc68103
+PARSE variant=fast per_message=0 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=277369431 ns_per_frame=1699.7 frames_per_s=588324 book_checksum=5239509b3cc68103
+# per-message timing passes (two clock reads per frame; used only for the percentiles)
+PARSE variant=naive per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=583796424 ns_per_frame=3577.6 frames_per_s=279520 book_checksum=5239509b3cc68103 p50_ns=1754 p99_ns=30678 p999_ns=82335 max_ns=262414
+PARSE variant=fast per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=284344644 ns_per_frame=1742.5 frames_per_s=573892 book_checksum=5239509b3cc68103 p50_ns=812 p99_ns=15860 p999_ns=43792 max_ns=238890
+PARSE variant=naive per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=573226487 ns_per_frame=3512.8 frames_per_s=284675 book_checksum=5239509b3cc68103 p50_ns=1723 p99_ns=30097 p999_ns=79169 max_ns=259888
+PARSE variant=fast per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=280835846 ns_per_frame=1721.0 frames_per_s=581062 book_checksum=5239509b3cc68103 p50_ns=811 p99_ns=15469 p999_ns=43642 max_ns=153479
+PARSE variant=naive per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=583241820 ns_per_frame=3574.2 frames_per_s=279786 book_checksum=5239509b3cc68103 p50_ns=1743 p99_ns=31028 p999_ns=80962 max_ns=250321
+PARSE variant=fast per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=282948144 ns_per_frame=1733.9 frames_per_s=576724 book_checksum=5239509b3cc68103 p50_ns=812 p99_ns=15439 p999_ns=44173 max_ns=180680
+PARSE variant=naive per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=588164202 ns_per_frame=3604.3 frames_per_s=277445 book_checksum=5239509b3cc68103 p50_ns=1764 p99_ns=30948 p999_ns=81894 max_ns=264918
+PARSE variant=fast per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=283377755 ns_per_frame=1736.6 frames_per_s=575850 book_checksum=5239509b3cc68103 p50_ns=812 p99_ns=15670 p999_ns=44945 max_ns=154731
+PARSE variant=naive per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=595348035 ns_per_frame=3648.3 frames_per_s=274097 book_checksum=5239509b3cc68103 p50_ns=1793 p99_ns=31199 p999_ns=83087 max_ns=263465
+PARSE variant=fast per_message=1 frames=163183 depth_updates=163182 applied=163081 parse_errors=0 gaps=0 elapsed_ns=290272159 ns_per_frame=1778.8 frames_per_s=562172 book_checksum=5239509b3cc68103 p50_ns=841 p99_ns=15890 p999_ns=45095 max_ns=177864

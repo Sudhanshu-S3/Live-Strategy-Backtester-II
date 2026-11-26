@@ -76,6 +76,7 @@ private:
      * It waits for events and dispatches them to subscribers.
      */
     void dispatch_loop();
+    void dispatch_one(const Event &event); // calls every subscriber of event.type
 
     // Subscribers per event type, indexed by static_cast<size_t>(EventType). Written only while the
     // bus is stopped (under subscribers_mutex_), read without a lock by the dispatch thread.

@@ -1,0 +1,40 @@
+## Environment (2026-10-19T23:36:56+05:30)
+source: base commit 5a5a9c5 + uncommitted tree before=13fd92bccd792f952563e10ac0ebb65aaf5d51e3 after=1f70375d54152af68528e3cd29e5952735a4f692 (git write-tree of the checkpoint)
+kernel: 7.2.9-200.fc44.x86_64
+compiler: c++ (GCC) 16.2.1 20260819 (Red Hat 16.2.1-2)
+CMAKE_BUILD_TYPE:STRING=Release
+HFT_INSTRUMENTATION:BOOL=OFF
+CPU(s):                                  12
+Model name:                              AMD Ryzen 5 5600H with Radeon Graphics
+Thread(s) per core:                      2
+Core(s) per socket:                      6
+Socket(s):                               1
+Frequency boost:                         enabled
+CPU(s) scaling MHz:                      64%
+CPU max MHz:                             4280.9849
+CPU min MHz:                             412.6250
+L1d cache:                               192 KiB (6 instances)
+L2 cache:                                3 MiB (6 instances)
+L3 cache:                                16 MiB (1 instance)
+governor:      12 powersave 
+energy_performance_preference:      12 balance_performance 
+SMT: on   boost: 1
+isolated CPUs: ''   nohz_full: ''
+cmdline: BOOT_IMAGE=(hd0,gpt6)/vmlinuz-7.2.9-200.fc44.x86_64 root=UUID=304ef69c-fb3d-4bf9-ab6b-5b6a365b96b3 ro rootflags=subvol=root rhgb quiet
+load average: 1.92 1.25 1.22
+CPU CORE;   0    0;   1    0;   2    1;   3    1;   4    2;   5    2;   6    3;   7    3;   8    4;   9    4;  10    5;  11    5; 
+# EventBus A/B, paced_1m. before = tree 13fd92bccd79 (pre-optimization), after = tree 1f70375d5415. Release -O3 -march=native -DNDEBUG, HFT_INSTRUMENTATION=OFF. 1,000,000 events + 100,000 warm-up per process; producer CPU 2, consumer CPU 4 (different physical cores). 7 alternating process runs per side. measured: AMD Ryzen 5 5600H, 2026-10-19
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000003426 throughput_eps=999997 p50_ns=2645 p99_ns=7224 p999_ns=12684 max_ns=28844 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000002874 throughput_eps=999997 p50_ns=2625 p99_ns=5961 p999_ns=10330 max_ns=150914 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000002895 throughput_eps=999997 p50_ns=2625 p99_ns=7684 p999_ns=15249 max_ns=102603 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000000149 throughput_eps=1000000 p50_ns=2535 p99_ns=6412 p999_ns=11923 max_ns=29145 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000002073 throughput_eps=999998 p50_ns=2615 p99_ns=6462 p999_ns=11382 max_ns=62708 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000002313 throughput_eps=999998 p50_ns=2605 p99_ns=6652 p999_ns=11772 max_ns=29406 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000005229 throughput_eps=999995 p50_ns=2665 p99_ns=7234 p999_ns=12473 max_ns=28574 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000001822 throughput_eps=999998 p50_ns=2605 p99_ns=6412 p999_ns=12353 max_ns=34675 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000000731 throughput_eps=999999 p50_ns=2655 p99_ns=7103 p999_ns=12303 max_ns=34244 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000001422 throughput_eps=999999 p50_ns=2575 p99_ns=6112 p999_ns=11011 max_ns=27242 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000003355 throughput_eps=999997 p50_ns=2615 p99_ns=6753 p999_ns=12043 max_ns=28503 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=999999949 throughput_eps=1000000 p50_ns=2605 p99_ns=6311 p999_ns=11572 max_ns=50044 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=before mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000000560 throughput_eps=999999 p50_ns=2625 p99_ns=6963 p999_ns=12684 max_ns=92184 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
+RESULT label=after mode=paced events=1000000 rate_target=1000000 elapsed_ns=1000000881 throughput_eps=999999 p50_ns=2595 p99_ns=6572 p999_ns=11622 max_ns=26089 producer_cpu=2 consumer_cpu=4 instrumentation=0 warmup=100000
