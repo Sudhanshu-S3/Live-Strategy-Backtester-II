@@ -1,0 +1,26 @@
+{
+  "_comment": "ALL VALUES BELOW ARE UNVERIFIED PLACEHOLDERS. TODO(verify) every one against Groww's own charges page before any live or dry_run order is sized. The CostModel is rate-agnostic; these numbers are the part a human has to confirm. Percentages and money are quoted strings so they parse exactly as integers, never as doubles.",
+
+  "brokerage_delivery_percent": "0.1",
+
+  "_comment_brokerage_cap": "Indian delivery brokerage is commonly quoted as a percentage OR a flat rupee figure per order, whichever is lower. Remove this key entirely to make brokerage a pure percentage. TODO(verify) whether Groww caps it, and at what.",
+  "brokerage_max_per_order": "20.00",
+
+  "_comment_stt": "Securities Transaction Tax, delivery equity: charged on BOTH buy and sell.",
+  "stt_percent": "0.1",
+
+  "_comment_exchange": "NSE exchange transaction charge on turnover.",
+  "exchange_txn_percent": "0.00297",
+
+  "_comment_sebi": "SEBI turnover fee.",
+  "sebi_fee_percent": "0.0001",
+
+  "_comment_stamp": "Stamp duty, BUY side only.",
+  "stamp_duty_percent": "0.015",
+
+  "_comment_gst": "GST, applied to (brokerage + exchange transaction charge + SEBI fee).",
+  "gst_percent": "18",
+
+  "_comment_dp": "Depository participant charge, flat per scrip, SELL side only.",
+  "dp_charge_per_sell_scrip": "13.50"
+}

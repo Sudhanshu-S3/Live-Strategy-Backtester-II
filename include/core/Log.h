@@ -2,8 +2,9 @@
 #ifndef HFT_SYSTEM_LOG_H
 #define HFT_SYSTEM_LOG_H
 
-#include "spdlog/spdlog.h"
 #include <memory>
+
+#include "spdlog/spdlog.h"
 
 namespace hft_system
 {
@@ -13,7 +14,8 @@ namespace hft_system
     public:
         static void init();
         static void shutdown();
-        static std::shared_ptr<spdlog::logger> &get_logger()
+
+        static std::shared_ptr<spdlog::logger>& get_logger()
         {
             return logger_;
         }
@@ -22,5 +24,5 @@ namespace hft_system
         static std::shared_ptr<spdlog::logger> logger_;
     };
 
-} // namespace hft_system
-#endif // HFT_SYSTEM_LOG_H
+}  // namespace hft_system
+#endif  // HFT_SYSTEM_LOG_H

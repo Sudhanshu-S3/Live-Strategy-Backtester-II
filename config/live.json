@@ -1,0 +1,50 @@
+{
+  "_comment": "Live delivery bot config. Money and percentages are QUOTED STRINGS on purpose, so they parse exactly to integer paise instead of going through a double. See docs/groww-api.md and plan.md.",
+
+  "mode": "paper",
+
+  "instrument": {
+    "_comment_symbol": "Groww's `trading_symbol`. Must be one liquid NSE equity cheap enough that the capital cap buys a sane number of shares.",
+    "trading_symbol": "WIPRO",
+    "tick_size": "0.01"
+  },
+
+  "risk": {
+    "capital_cap": "1000.00",
+    "drawdown_floor": "800.00",
+    "max_order_notional": "1000.00",
+    "price_band_percent": "1.0",
+    "max_ltp_age_seconds": 60
+  },
+
+  "strategy": {
+    "sma_length": 50
+  },
+
+  "market_hours": {
+    "open": "09:15",
+    "close": "15:30"
+  },
+
+  "paths": {
+    "state_dir": "state",
+    "token_file": "state/token.json",
+    "holiday_file": "config/holidays.txt",
+    "database": "state/bot.sqlite3"
+  },
+
+  "execution": {
+    "poll_interval_seconds": 5,
+    "order_timeout_seconds": 120,
+    "min_order_interval_ms": 1000
+  },
+
+  "paper": {
+    "slippage_percent": "0.05",
+    "starting_cash": "1000.00"
+  },
+
+  "live": {
+    "enabled": false
+  }
+}

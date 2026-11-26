@@ -29,20 +29,20 @@ namespace hft_system
     // Represents a full snapshot of the order book at a point in time.
     struct OrderBook
     {
-        std::string symbol;
-        long long timestamp = 0;
+        std::string                 symbol;
+        long long                   timestamp = 0;
         std::vector<OrderBookLevel> bids;
         std::vector<OrderBookLevel> asks;
     };
 
     struct Trade
     {
-        std::string symbol;
+        std::string    symbol;
         OrderDirection direction;
-        double entry_price;
-        double exit_price;
-        double quantity; // Changed from int to double
-        double pnl;
+        double         entry_price;
+        double         exit_price;
+        double         quantity;  // Changed from int to double
+        double         pnl;
     };
-} // namespace hft_system
-#endif // HFT_SYSTEM_DATATYPES_H
+}  // namespace hft_system
+#endif  // HFT_SYSTEM_DATATYPES_H

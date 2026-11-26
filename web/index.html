@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backtester Runs</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Backtester</span>
+    <span id="connection" class="connection" hidden role="status"></span>
+    <button id="theme-toggle" class="ghost" type="button">Theme: auto</button>
+  </header>
+
+  <div class="layout">
+    <nav class="sidebar" aria-label="Runs">
+      <h2 class="section-label">Runs</h2>
+      <ul id="run-list" class="run-list"></ul>
+      <p id="run-list-empty" class="muted small" hidden>
+        No runs yet. <code>./build/bin/hft_system</code> and <code>./build/bin/bot</code>
+        each write one to <code>runs/</code>.
+      </p>
+    </nav>
+
+    <main>
+      <section id="empty" class="empty" hidden>
+        <h1>No run selected</h1>
+        <p class="muted">Run a backtest or a live session; it appears on the left and opens here.</p>
+      </section>
+
+      <section id="run" hidden>
+        <div class="run-head">
+          <div>
+            <h1 id="run-title"></h1>
+            <p id="run-subtitle" class="muted"></p>
+          </div>
+          <span id="run-status" class="status"></span>
+        </div>
+        <p id="run-note" class="note" hidden></p>
+
+        <div id="kpis" class="kpis"></div>
+
+        <div class="filters">
+          <label>Bars shown
+            <select id="window">
+              <option value="all">All</option>
+              <option value="500">Last 500</option>
+              <option value="200">Last 200</option>
+              <option value="75">Last 75</option>
+            </select>
+          </label>
+          <label id="warm-up-wrap"><input type="checkbox" id="show-warm-up"> Show warm-up history</label>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Price and what the strategy did</h2>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div id="price-chart" class="chart" tabindex="0"></div>
+          <div id="equity-head" class="card-head sub">
+            <h2>Equity</h2>
+            <span id="equity-note" class="muted small"></span>
+          </div>
+          <div id="equity-chart" class="chart" tabindex="0"></div>
+          <p class="muted small hint">Hover, or focus a chart and use the arrow keys, to read any bar.</p>
+        </div>
+
+        <div class="card">
+          <h2>Trades</h2>
+          <div class="table-wrap"><table id="trades"></table></div>
+        </div>
+
+        <div class="card">
+          <h2>Signals, orders and fills <span class="muted small">newest first</span></h2>
+          <div class="table-wrap"><table id="events"></table></div>
+        </div>
+
+        <details class="card">
+          <summary><h2>Bars shown, as a table</h2></summary>
+          <div class="table-wrap tall"><table id="bars"></table></div>
+        </details>
+
+        <div class="card">
+          <h2>Run details</h2>
+          <dl id="details" class="details"></dl>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
