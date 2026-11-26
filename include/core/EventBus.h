@@ -43,8 +43,10 @@ public:
 
     /**
      * @brief Starts the event bus's processing thread.
+     * @param dispatch_cpu If >= 0, the dispatch thread pins itself to this CPU.
+     *        If -1 (default), it inherits the affinity of the thread calling start().
      */
-    void start();
+    void start(int dispatch_cpu = -1);
 
     /**
      * @brief Stops the event bus's processing thread gracefully.

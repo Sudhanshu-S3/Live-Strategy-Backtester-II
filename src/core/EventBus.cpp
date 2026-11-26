@@ -2,6 +2,7 @@
 #include "../../include/core/Log.h"
 #include "../../include/utils/Timer.h"
 #include "../../include/utils/PerformanceMonitor.h"
+#include "../../include/utils/CpuAffinity.h"
 
 namespace hft_system
 {
@@ -32,12 +33,19 @@ namespace hft_system
         queue_cond_.notify_one();
     }
 
-    void EventBus::start()
+    void EventBus::start(int dispatch_cpu)
     {
         if (is_running_.load())
             return;
         is_running_.store(true);
-        dispatch_thread_ = std::thread(&EventBus::dispatch_loop, this);
+        dispatch_thread_ = std::thread([this, dispatch_cpu]
+                                       {
+            // Fix: pin the dispatch (consumer) thread explicitly. Without this it inherits the
+            // affinity of whoever called start(), so a benchmark that pinned its producer first
+            // ended up with producer and consumer time-sharing the same CPU.
+            if (dispatch_cpu >= 0 && !pin_current_thread_to_cpu(dispatch_cpu))
+                Log::get_logger()->warn("EventBus: could not pin dispatch thread to CPU {}", dispatch_cpu);
+            dispatch_loop(); });
         Log::get_logger()->info("EventBus started.");
     }
 

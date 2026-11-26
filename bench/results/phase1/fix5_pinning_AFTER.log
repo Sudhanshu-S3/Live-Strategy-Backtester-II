@@ -1,0 +1,18 @@
+# Fix 5 after: EventBus::start(dispatch_cpu) pins the dispatch thread from inside it; producer pinned separately. 2026-10-19T21:59:05+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = EventBusTest.*
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from EventBusTest
+[ RUN      ] EventBusTest.UnpinnedDispatchThreadInheritsTheCreatorsCpu
+[       OK ] EventBusTest.UnpinnedDispatchThreadInheritsTheCreatorsCpu (0 ms)
+[ RUN      ] EventBusTest.DispatchThreadIsPinnedToItsOwnCpu
+[       OK ] EventBusTest.DispatchThreadIsPinnedToItsOwnCpu (0 ms)
+[ RUN      ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop
+[       OK ] EventBusTest.StopWhilePublishingDrainsEverythingPublishedBeforeStop (19 ms)
+[----------] 3 tests from EventBusTest (20 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (20 ms total)
+[  PASSED  ] 3 tests.
+exit=0

@@ -5,9 +5,13 @@
 #include <thread>
 #include <vector>
 
+#include <future>
+#include <unistd.h>
+
 #include "core/EventBus.h"
 #include "core/Log.h"
 #include "events/Event.h"
+#include "utils/CpuAffinity.h"
 
 using namespace hft_system;
 using namespace std::chrono_literals;
@@ -18,6 +22,46 @@ protected:
     void SetUp() override { Log::init(); }
     void TearDown() override { Log::shutdown(); }
 };
+
+// Runs `producer_body` on a fresh thread pinned to `producer_cpu` (so the gtest main thread's
+// affinity is left alone) and returns the CPUs the dispatch thread was allowed to run on.
+static std::vector<int> dispatch_thread_cpus(int producer_cpu, int dispatch_cpu, std::vector<int> *producer_cpus)
+{
+    std::promise<std::vector<int>> seen;
+    auto bus = std::make_shared<EventBus>();
+    bus->subscribe(EventType::MARKET, [&](const Event &)
+                   { seen.set_value(current_thread_allowed_cpus()); });
+    std::thread producer([&]
+                         {
+        pin_current_thread_to_cpu(producer_cpu);
+        *producer_cpus = current_thread_allowed_cpus();
+        bus->start(dispatch_cpu); // the dispatch thread is created by the pinned producer
+        bus->publish(std::make_shared<MarketEvent>("SYM", 1.0)); });
+    producer.join();
+    auto cpus = seen.get_future().get();
+    bus->stop();
+    return cpus;
+}
+
+// This is why the old benchmark measured a single core: pin the producer, then spawn the
+// consumer, and the consumer inherits the producer's one-CPU mask.
+TEST_F(EventBusTest, UnpinnedDispatchThreadInheritsTheCreatorsCpu)
+{
+    if (sysconf(_SC_NPROCESSORS_ONLN) < 5)
+        GTEST_SKIP() << "needs CPUs 2 and 4";
+    std::vector<int> producer;
+    EXPECT_EQ(dispatch_thread_cpus(2, /*dispatch_cpu=*/-1, &producer), std::vector<int>{2});
+    EXPECT_EQ(producer, std::vector<int>{2});
+}
+
+TEST_F(EventBusTest, DispatchThreadIsPinnedToItsOwnCpu)
+{
+    if (sysconf(_SC_NPROCESSORS_ONLN) < 5)
+        GTEST_SKIP() << "needs CPUs 2 and 4";
+    std::vector<int> producer;
+    EXPECT_EQ(dispatch_thread_cpus(2, /*dispatch_cpu=*/4, &producer), std::vector<int>{4});
+    EXPECT_EQ(producer, std::vector<int>{2});
+}
 
 // Publishers keep publishing while stop() runs. This is the window in which the old dispatch loop
 // read event_queue_.empty() without holding queue_mutex_ (a data race; run this test under a race

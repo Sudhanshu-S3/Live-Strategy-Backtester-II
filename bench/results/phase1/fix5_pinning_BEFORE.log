@@ -1,0 +1,24 @@
+# Fix 5 BEFORE: old PerformanceTest run exactly as bench.sh runs it (taskset -c 2). Every 50 ms, list each thread's Cpus_allowed_list from /proc. 2026-10-19T21:56:06+05:30
+-- sample 1
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+-- sample 2
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+tid=306354 comm=run_tests Cpus_allowed_list:	2
+tid=306355 comm=run_tests Cpus_allowed_list:	2
+-- sample 3
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+tid=306378 comm=run_tests Cpus_allowed_list:	2
+tid=306379 comm=run_tests Cpus_allowed_list:	2
+-- sample 4
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+tid=306397 comm=run_tests Cpus_allowed_list:	2
+tid=306398 comm=run_tests Cpus_allowed_list:	2
+-- sample 5
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+tid=306416 comm=run_tests Cpus_allowed_list:	2
+tid=306417 comm=run_tests Cpus_allowed_list:	2
+-- sample 6
+tid=306342 comm=run_tests Cpus_allowed_list:	2
+tid=306435 comm=run_tests Cpus_allowed_list:	2
+tid=306436 comm=run_tests Cpus_allowed_list:	2
+test exit=0
