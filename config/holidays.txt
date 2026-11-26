@@ -1,0 +1,13 @@
+# NSE trading holidays, one IST date per line as YYYY-MM-DD.
+#
+# THIS FILE IS EMPTY OF DATES AND MUST BE FILLED IN from the NSE holiday calendar
+# before the bot is trusted on a real trading day. It is deliberately not guessed:
+# an invented holiday list is worse than none, because it would look authoritative.
+#
+# The file must EXIST even when empty. A missing file is treated as "we do not know
+# whether today is a holiday", and the bot refuses to trade rather than assume.
+#
+# Weekends are handled in code and do not need listing here.
+#
+# Example:
+# 2026-01-26   # Republic Day

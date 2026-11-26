@@ -29,10 +29,8 @@ namespace hft_system
         }
         else
         {
-            // lockstep = true: each bar is fully processed before the next one, so a backtest gives
-            // the same result on every run.
             data_handler_ = std::make_shared<HistoricCSVDataHandler>(
-                event_bus_, config_.data.symbol, config_.data.file_path, /*lockstep=*/true);
+                event_bus_, config_.data.symbol, config_.data.file_path);
         }
     }
 
