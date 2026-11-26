@@ -1,12 +1,12 @@
 #ifndef HFT_SYSTEM_LIVE_IBROKER_H
 #define HFT_SYSTEM_LIVE_IBROKER_H
 
+#include <string>
+#include <vector>
+
 #include "../core/Clock.h"
 #include "../core/Result.h"
 #include "BrokerTypes.h"
-
-#include <string>
-#include <vector>
 
 namespace hft_system::live
 {
@@ -23,13 +23,14 @@ namespace hft_system::live
         // The latest traded price, with the time it was observed. The timestamp is
         // required: a limit price derived from an LTP of unknown age is the sort of
         // uncertainty constraint 7 says to refuse outright.
-        virtual Result<Ltp> get_ltp(const std::string &trading_symbol) = 0;
+        virtual Result<Ltp> get_ltp(const std::string& trading_symbol) = 0;
 
         // Completed daily bars, inclusive of both dates. Only completed bars, ever: the
         // strategy uses the previous completed close, so a partial bar for today has no
         // representation here and cannot leak into a signal.
-        virtual Result<std::vector<Bar>> get_daily_bars(const std::string &trading_symbol,
-                                                        IstDate from, IstDate to) = 0;
+        virtual Result<std::vector<Bar>> get_daily_bars(const std::string& trading_symbol,
+                                                        IstDate            from,
+                                                        IstDate            to) = 0;
     };
 
     // The seam between the bot and a broker.
@@ -78,16 +79,16 @@ namespace hft_system::live
         // A TIMEOUT or NETWORK failure here does NOT mean the order was not placed:
         // is_outcome_unknown() is true for those, and the caller must reconcile against
         // the broker rather than assume a clean slate.
-        virtual Result<std::string> place_limit_order(const PlaceLimitOrderRequest &request) = 0;
+        virtual Result<std::string> place_limit_order(const PlaceLimitOrderRequest& request) = 0;
 
         // Cancels an order by the broker's id. Cancelling an already-terminal order is not
         // an error worth halting over; implementations report it as such rather than
         // failing, so the kill switch can cancel unconditionally.
-        virtual Status cancel_order(const std::string &broker_order_id) = 0;
+        virtual Status cancel_order(const std::string& broker_order_id) = 0;
 
-        virtual Result<BrokerOrder> get_order_status(const std::string &broker_order_id) = 0;
+        virtual Result<BrokerOrder> get_order_status(const std::string& broker_order_id) = 0;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_IBROKER_H
+#endif  // HFT_SYSTEM_LIVE_IBROKER_H

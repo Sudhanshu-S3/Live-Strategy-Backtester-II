@@ -7,12 +7,12 @@
 #include <condition_variable>
 #include <cstddef>
 #include <functional>
-=======
+    =======
 #include <atomic>
 #include <condition_variable>
 #include <functional>
 #include <map>
->>>>>>> signal-engine
+    >>>>>>> signal-engine
 #include <memory>
 #include <mutex>
 #include <queue>
@@ -21,7 +21,7 @@
 
 #include "../events/Event.h"
 
-namespace hft_system
+    namespace hft_system
 {
 
 <<<<<<< HEAD

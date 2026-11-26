@@ -1,13 +1,13 @@
 #ifndef HFT_SYSTEM_LIVE_BROKERTYPES_H
 #define HFT_SYSTEM_LIVE_BROKERTYPES_H
 
-#include "../core/Clock.h"
-#include "../core/Money.h"
-#include "../core/Result.h"
-
 #include <cstdint>
 #include <string>
 #include <vector>
+
+#include "../core/Clock.h"
+#include "../core/Money.h"
+#include "../core/Result.h"
 
 namespace hft_system::live
 {
@@ -20,7 +20,7 @@ namespace hft_system::live
         SELL
     };
 
-    const char *to_string(Side side);
+    const char* to_string(Side side);
 
     // --- The fixed trading context ---------------------------------------------
     //
@@ -49,7 +49,7 @@ namespace hft_system::live
 
     enum class Product
     {
-        CNC // delivery
+        CNC  // delivery
     };
 
     enum class OrderType
@@ -62,26 +62,26 @@ namespace hft_system::live
         DAY
     };
 
-    const char *to_string(Exchange exchange);
-    const char *to_string(Segment segment);
-    const char *to_string(Product product);
-    const char *to_string(OrderType type);
-    const char *to_string(Validity validity);
+    const char* to_string(Exchange exchange);
+    const char* to_string(Segment segment);
+    const char* to_string(Product product);
+    const char* to_string(OrderType type);
+    const char* to_string(Validity validity);
 
     // --- Order lifecycle --------------------------------------------------------
 
     enum class OrderState
     {
-        PENDING,          // accepted by the broker, not yet working at the exchange
-        OPEN,             // working, nothing filled
-        PARTIALLY_FILLED, // some quantity filled, the rest still working
-        FILLED,           // fully filled
-        CANCELLED,        // cancelled, possibly after a partial fill
-        REJECTED,         // the broker or exchange refused it
-        UNKNOWN           // the broker reported a state we do not recognise: treat as unsafe
+        PENDING,           // accepted by the broker, not yet working at the exchange
+        OPEN,              // working, nothing filled
+        PARTIALLY_FILLED,  // some quantity filled, the rest still working
+        FILLED,            // fully filled
+        CANCELLED,         // cancelled, possibly after a partial fill
+        REJECTED,          // the broker or exchange refused it
+        UNKNOWN            // the broker reported a state we do not recognise: treat as unsafe
     };
 
-    const char *to_string(OrderState state);
+    const char* to_string(OrderState state);
 
     // True once the order can no longer change: nothing more will fill.
     bool is_terminal(OrderState state);
@@ -112,14 +112,17 @@ namespace hft_system::live
         Paise average_price;
 
         // Everything the account holds of this scrip, settled or not.
-        std::int64_t total_quantity() const { return quantity + t1_quantity; }
+        std::int64_t total_quantity() const
+        {
+            return quantity + t1_quantity;
+        }
     };
 
     struct PositionSnapshot
     {
-        std::string trading_symbol;
+        std::string  trading_symbol;
         std::int64_t quantity = 0;
-        Paise average_price;
+        Paise        average_price;
     };
 
     // A last traded price together with when it was observed.
@@ -131,19 +134,19 @@ namespace hft_system::live
     struct Ltp
     {
         std::string trading_symbol;
-        Paise price;
-        Instant as_of;
+        Paise       price;
+        Instant     as_of;
     };
 
     // One completed daily bar. Only completed bars are ever used for signals, so there is
     // no partial-bar representation here by design.
     struct Bar
     {
-        IstDate date;
-        Paise open;
-        Paise high;
-        Paise low;
-        Paise close;
+        IstDate      date;
+        Paise        open;
+        Paise        high;
+        Paise        low;
+        Paise        close;
         std::int64_t volume = 0;
     };
 
@@ -157,10 +160,10 @@ namespace hft_system::live
     // intraday order or an F&O order from this type. That is the point.
     struct PlaceLimitOrderRequest
     {
-        std::string trading_symbol;
-        Side side = Side::BUY;
+        std::string  trading_symbol;
+        Side         side     = Side::BUY;
         std::int64_t quantity = 0;
-        Paise limit_price;
+        Paise        limit_price;
 
         // The deterministic idempotency tag, sent in the broker's client reference field.
         // Groww's `order_reference_id` is 8-20 characters and alphanumeric only, so this
@@ -169,11 +172,11 @@ namespace hft_system::live
 
         // The fixed context, exposed as constants so that request-building code reads
         // explicitly rather than relying on the broker layer to remember.
-        static constexpr Exchange kExchange = Exchange::NSE;
-        static constexpr Segment kSegment = Segment::CASH;
-        static constexpr Product kProduct = Product::CNC;
+        static constexpr Exchange  kExchange  = Exchange::NSE;
+        static constexpr Segment   kSegment   = Segment::CASH;
+        static constexpr Product   kProduct   = Product::CNC;
         static constexpr OrderType kOrderType = OrderType::LIMIT;
-        static constexpr Validity kValidity = Validity::DAY;
+        static constexpr Validity  kValidity  = Validity::DAY;
     };
 
     // Groww's constraint on the client reference field.
@@ -195,30 +198,35 @@ namespace hft_system::live
     //
     // Deterministic for a given date, side and symbol, which is what makes the
     // "search today's orders for this tag before placing" check sound.
-    std::string make_order_reference(IstDate date, Side side, std::string_view trading_symbol);
+    std::string make_order_reference(IstDate          date,
+                                     Side             side,
+                                     std::string_view trading_symbol);
 
     // What the broker reports back about an order.
     struct BrokerOrder
     {
         std::string broker_order_id;
-        std::string order_reference_id; // our tag, echoed back where the broker supports it
+        std::string order_reference_id;  // our tag, echoed back where the broker supports it
 
         std::string trading_symbol;
-        Side side = Side::BUY;
+        Side        side = Side::BUY;
 
-        std::int64_t quantity = 0;        // as placed
-        std::int64_t filled_quantity = 0; // filled so far
-        Paise limit_price;
-        Paise average_fill_price; // meaningful only when filled_quantity > 0
+        std::int64_t quantity        = 0;  // as placed
+        std::int64_t filled_quantity = 0;  // filled so far
+        Paise        limit_price;
+        Paise        average_fill_price;   // meaningful only when filled_quantity > 0
 
         OrderState state = OrderState::UNKNOWN;
 
         // The broker's own message, kept for the decision log. Never contains a token.
         std::string status_message;
 
-        std::int64_t remaining_quantity() const { return quantity - filled_quantity; }
+        std::int64_t remaining_quantity() const
+        {
+            return quantity - filled_quantity;
+        }
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_BROKERTYPES_H
+#endif  // HFT_SYSTEM_LIVE_BROKERTYPES_H

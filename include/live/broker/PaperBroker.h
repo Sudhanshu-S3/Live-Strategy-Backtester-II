@@ -1,15 +1,15 @@
 #ifndef HFT_SYSTEM_LIVE_PAPERBROKER_H
 #define HFT_SYSTEM_LIVE_PAPERBROKER_H
 
-#include "../config/LiveConfig.h"
-#include "../core/Clock.h"
-#include "CostModel.h"
-#include "IBroker.h"
-
 #include <map>
 #include <memory>
 #include <string>
 #include <vector>
+
+#include "../config/LiveConfig.h"
+#include "../core/Clock.h"
+#include "CostModel.h"
+#include "IBroker.h"
 
 namespace hft_system::live
 {
@@ -34,24 +34,25 @@ namespace hft_system::live
     class PaperBroker : public IBroker
     {
     public:
-        PaperBroker(LiveConfig config,
+        PaperBroker(LiveConfig                         config,
                     std::shared_ptr<IMarketDataSource> market_data,
-                    std::shared_ptr<IClock> clock,
-                    std::string account_file);
+                    std::shared_ptr<IClock>            clock,
+                    std::string                        account_file);
 
         // --- IMarketDataSource, delegated straight through ---
-        Result<Ltp> get_ltp(const std::string &trading_symbol) override;
-        Result<std::vector<Bar>> get_daily_bars(const std::string &trading_symbol,
-                                               IstDate from, IstDate to) override;
+        Result<Ltp>              get_ltp(const std::string& trading_symbol) override;
+        Result<std::vector<Bar>> get_daily_bars(const std::string& trading_symbol,
+                                                IstDate            from,
+                                                IstDate            to) override;
 
         // --- IBroker ---
-        Result<Funds> get_funds() override;
-        Result<std::vector<Holding>> get_holdings() override;
+        Result<Funds>                         get_funds() override;
+        Result<std::vector<Holding>>          get_holdings() override;
         Result<std::vector<PositionSnapshot>> get_positions() override;
-        Result<std::vector<BrokerOrder>> get_orders_today() override;
-        Result<std::string> place_limit_order(const PlaceLimitOrderRequest &request) override;
-        Status cancel_order(const std::string &broker_order_id) override;
-        Result<BrokerOrder> get_order_status(const std::string &broker_order_id) override;
+        Result<std::vector<BrokerOrder>>      get_orders_today() override;
+        Result<std::string> place_limit_order(const PlaceLimitOrderRequest& request) override;
+        Status              cancel_order(const std::string& broker_order_id) override;
+        Result<BrokerOrder> get_order_status(const std::string& broker_order_id) override;
 
         // --- persistence ---
 
@@ -71,50 +72,63 @@ namespace hft_system::live
         // Caps how much of an order can fill in a single evaluation. Zero means no cap.
         // With a cap, a large order fills a little at a time across successive polls,
         // which is what produces a genuine PARTIALLY_FILLED state.
-        void set_max_fill_per_poll(std::int64_t quantity) { max_fill_per_poll_ = quantity; }
+        void set_max_fill_per_poll(std::int64_t quantity)
+        {
+            max_fill_per_poll_ = quantity;
+        }
 
         // Makes every subsequent place_limit_order fail with this error, to exercise the
         // rejection paths.
-        void set_forced_place_error(ErrorCode code, std::string message);
+        void set_forced_place_error(ErrorCode   code,
+                                    std::string message);
         void clear_forced_place_error();
 
         // Lets shares bought today be sold today, as an intraday square-off. Off by default:
         // the daily delivery bot must not be able to sell what has not settled. The session
         // bot turns it on, because a 5-minute strategy buys and sells within one session.
-        void set_allow_same_day_sell(bool allow) { allow_same_day_sell_ = allow; }
+        void set_allow_same_day_sell(bool allow)
+        {
+            allow_same_day_sell_ = allow;
+        }
 
         // What a sell may use right now: settled shares, plus today's when allowed.
-        std::int64_t sellable_quantity(const std::string &trading_symbol) const;
+        std::int64_t sellable_quantity(const std::string& trading_symbol) const;
 
         // Accessors for assertions in tests and for the run report.
-        Paise cash() const { return cash_; }
-        std::int64_t holding_quantity(const std::string &trading_symbol) const;
+        Paise cash() const
+        {
+            return cash_;
+        }
+
+        std::int64_t holding_quantity(const std::string& trading_symbol) const;
 
     private:
         // Evaluates a resting order against the current LTP, filling what it can.
-        void try_fill(BrokerOrder &order);
+        void try_fill(BrokerOrder& order);
 
         // Applies a fill to cash and holdings, charging the same fees as a live order.
-        void settle_fill(BrokerOrder &order, std::int64_t fill_quantity, Paise fill_price);
+        void settle_fill(BrokerOrder& order,
+                         std::int64_t fill_quantity,
+                         Paise        fill_price);
 
-        LiveConfig config_;
-        CostModel cost_model_;
+        LiveConfig                         config_;
+        CostModel                          cost_model_;
         std::shared_ptr<IMarketDataSource> market_data_;
-        std::shared_ptr<IClock> clock_;
-        std::string account_file_;
+        std::shared_ptr<IClock>            clock_;
+        std::string                        account_file_;
 
-        Paise cash_;
+        Paise                          cash_;
         std::map<std::string, Holding> holdings_;
-        std::vector<BrokerOrder> orders_;
-        IstDate orders_date_{}; // the IST date the current order book belongs to
-        int next_order_number_ = 1;
+        std::vector<BrokerOrder>       orders_;
+        IstDate orders_date_{};  // the IST date the current order book belongs to
+        int     next_order_number_ = 1;
 
-        std::int64_t max_fill_per_poll_ = 0;
-        bool force_place_error_ = false;
-        bool allow_same_day_sell_ = false;
-        Error forced_place_error_;
+        std::int64_t max_fill_per_poll_   = 0;
+        bool         force_place_error_   = false;
+        bool         allow_same_day_sell_ = false;
+        Error        forced_place_error_;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_PAPERBROKER_H
+#endif  // HFT_SYSTEM_LIVE_PAPERBROKER_H

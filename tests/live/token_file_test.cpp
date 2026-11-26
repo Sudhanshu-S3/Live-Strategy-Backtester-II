@@ -1,12 +1,11 @@
-#include "gtest/gtest.h"
-
-#include "live/ops/TokenFile.h"
-
 #include <sys/stat.h>
 
 #include <filesystem>
 #include <fstream>
 #include <string>
+
+#include "gtest/gtest.h"
+#include "live/ops/TokenFile.h"
 
 using namespace hft_system::live;
 
@@ -15,15 +14,20 @@ namespace
     class TempToken
     {
     public:
-        explicit TempToken(const std::string &name)
+        explicit TempToken(const std::string& name)
             : path_((std::filesystem::temp_directory_path() / name).string())
         {
             std::filesystem::remove(path_);
         }
-        ~TempToken() { std::filesystem::remove(path_); }
+
+        ~TempToken()
+        {
+            std::filesystem::remove(path_);
+        }
 
         // Writes the file with 0600, as the login script is required to.
-        void write(const std::string &contents, mode_t mode = 0600) const
+        void write(const std::string& contents,
+                   mode_t             mode = 0600) const
         {
             std::ofstream out(path_, std::ios::trunc);
             out << contents;
@@ -31,21 +35,29 @@ namespace
             ::chmod(path_.c_str(), mode);
         }
 
-        const std::string &path() const { return path_; }
+        const std::string& path() const
+        {
+            return path_;
+        }
 
     private:
         std::string path_;
     };
 
-    Instant ist(int y, int m, int d, int hh, int mm)
+    Instant ist(int y,
+                int m,
+                int d,
+                int hh,
+                int mm)
     {
         return instant_of_ist(IstDate{y, m, d}, IstTimeOfDay{hh, mm, 0});
     }
-} // namespace
+}  // namespace
 
 // --- the happy path ----------------------------------------------------------
 
-TEST(TokenFileTest, ReadsAValidTokenFile)
+TEST(TokenFileTest,
+     ReadsAValidTokenFile)
 {
     TempToken file("token_valid.json");
     file.write(R"({"access_token":"abc123","issued_at":"2026-09-28T06:30:00+05:30"})");
@@ -58,7 +70,8 @@ TEST(TokenFileTest, ReadsAValidTokenFile)
     EXPECT_EQ(format_ist(token.value().expires_at), "2026-09-29 06:00:00 IST");
 }
 
-TEST(TokenFileTest, AcceptsIsoWithoutAnOffsetAndWithASpace)
+TEST(TokenFileTest,
+     AcceptsIsoWithoutAnOffsetAndWithASpace)
 {
     TempToken a("token_no_offset.json");
     a.write(R"({"access_token":"abc","issued_at":"2026-09-28T06:30:00"})");
@@ -73,7 +86,8 @@ TEST(TokenFileTest, AcceptsIsoWithoutAnOffsetAndWithASpace)
 
 // Groww's token expires daily at 06:00, so expiry is derived rather than trusted from the
 // file: the first 06:00 IST strictly after it was issued.
-TEST(TokenFileTest, DerivesExpiryFromTheDailySixAmCutoff)
+TEST(TokenFileTest,
+     DerivesExpiryFromTheDailySixAmCutoff)
 {
     // Issued at 06:30 on the 28th -> expires 06:00 on the 29th.
     EXPECT_EQ(format_ist(TokenFile::expiry_after(ist(2026, 9, 28, 6, 30))),
@@ -88,7 +102,8 @@ TEST(TokenFileTest, DerivesExpiryFromTheDailySixAmCutoff)
               "2026-09-29 06:00:00 IST");
 }
 
-TEST(TokenFileTest, HandlesMonthAndYearBoundaries)
+TEST(TokenFileTest,
+     HandlesMonthAndYearBoundaries)
 {
     EXPECT_EQ(format_ist(TokenFile::expiry_after(ist(2026, 9, 30, 7, 0))),
               "2026-10-01 06:00:00 IST");
@@ -99,7 +114,8 @@ TEST(TokenFileTest, HandlesMonthAndYearBoundaries)
               "2024-02-29 06:00:00 IST");
 }
 
-TEST(TokenFileTest, RejectsAnExpiredToken)
+TEST(TokenFileTest,
+     RejectsAnExpiredToken)
 {
     TempToken file("token_expired.json");
     file.write(R"({"access_token":"abc","issued_at":"2026-09-27T06:30:00+05:30"})");
@@ -111,14 +127,15 @@ TEST(TokenFileTest, RejectsAnExpiredToken)
     EXPECT_NE(token.error().message.find("log in again"), std::string::npos);
 }
 
-TEST(TokenFileTest, AcceptsATokenRightUpToItsExpiry)
+TEST(TokenFileTest,
+     AcceptsATokenRightUpToItsExpiry)
 {
     TempToken file("token_edge.json");
     file.write(R"({"access_token":"abc","issued_at":"2026-09-27T06:30:00+05:30"})");
 
     // One second before the cutoff it is still good.
-    EXPECT_TRUE(TokenFile::read(file.path(), ist(2026, 9, 28, 5, 59) + std::chrono::seconds{59})
-                    .is_ok());
+    EXPECT_TRUE(
+        TokenFile::read(file.path(), ist(2026, 9, 28, 5, 59) + std::chrono::seconds{59}).is_ok());
     // Exactly at the cutoff it is not.
     EXPECT_TRUE(TokenFile::read(file.path(), ist(2026, 9, 28, 6, 0)).is_err());
 }
@@ -127,7 +144,8 @@ TEST(TokenFileTest, AcceptsATokenRightUpToItsExpiry)
 
 // Constraint 6: a missing token means place nothing and exit cleanly. It must never be
 // mistaken for a reason to log in.
-TEST(TokenFileTest, ReportsAMissingFileAsTokenMissing)
+TEST(TokenFileTest,
+     ReportsAMissingFileAsTokenMissing)
 {
     const std::string path =
         (std::filesystem::temp_directory_path() / "token_does_not_exist.json").string();
@@ -139,7 +157,8 @@ TEST(TokenFileTest, ReportsAMissingFileAsTokenMissing)
     EXPECT_NE(token.error().message.find("never logs in by itself"), std::string::npos);
 }
 
-TEST(TokenFileTest, RejectsMalformedContent)
+TEST(TokenFileTest,
+     RejectsMalformedContent)
 {
     TempToken not_json("token_not_json.json");
     not_json.write("this is not json");
@@ -162,7 +181,8 @@ TEST(TokenFileTest, RejectsMalformedContent)
               ErrorCode::TOKEN_UNREADABLE);
 }
 
-TEST(TokenFileTest, RejectsANonIstOffsetRatherThanGuessing)
+TEST(TokenFileTest,
+     RejectsANonIstOffsetRatherThanGuessing)
 {
     TempToken file("token_utc.json");
     file.write(R"({"access_token":"abc","issued_at":"2026-09-28T06:30:00+00:00"})");
@@ -175,7 +195,8 @@ TEST(TokenFileTest, RejectsANonIstOffsetRatherThanGuessing)
 
 // A token any user on the box can read is a credential leak waiting to happen, so the file's
 // mode is checked rather than assumed. scripts/login.sh writes it 0600.
-TEST(TokenFileTest, RefusesAWorldOrGroupReadableFile)
+TEST(TokenFileTest,
+     RefusesAWorldOrGroupReadableFile)
 {
     for (mode_t mode : {mode_t{0644}, mode_t{0640}, mode_t{0604}, mode_t{0666}})
     {
@@ -189,7 +210,8 @@ TEST(TokenFileTest, RefusesAWorldOrGroupReadableFile)
     }
 }
 
-TEST(TokenFileTest, AcceptsOwnerOnlyPermissions)
+TEST(TokenFileTest,
+     AcceptsOwnerOnlyPermissions)
 {
     for (mode_t mode : {mode_t{0600}, mode_t{0400}})
     {
@@ -204,19 +226,22 @@ TEST(TokenFileTest, AcceptsOwnerOnlyPermissions)
 
 // The token must never appear in a log line or an alert. The only permitted rendering shows
 // its first few characters and its length.
-TEST(AccessTokenTest, RedactsTheTokenValue)
+TEST(AccessTokenTest,
+     RedactsTheTokenValue)
 {
     AccessToken token;
     token.value = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.secret.parts";
 
     const std::string shown = token.redacted();
-    EXPECT_EQ(shown.find(token.value), std::string::npos) << "the full token leaked into: " << shown;
+    EXPECT_EQ(shown.find(token.value), std::string::npos)
+        << "the full token leaked into: " << shown;
     EXPECT_EQ(shown.find("secret"), std::string::npos);
     EXPECT_NE(shown.find("eyJh"), std::string::npos);
     EXPECT_NE(shown.find(std::to_string(token.value.size())), std::string::npos);
 }
 
-TEST(AccessTokenTest, RedactsShortAndEmptyValuesSafely)
+TEST(AccessTokenTest,
+     RedactsShortAndEmptyValuesSafely)
 {
     AccessToken empty;
     EXPECT_EQ(empty.redacted(), "(empty)");

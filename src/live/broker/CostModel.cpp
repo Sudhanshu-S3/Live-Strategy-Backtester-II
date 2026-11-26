@@ -24,20 +24,31 @@ namespace hft_system::live
 
     std::string CostBreakdown::describe() const
     {
-        return "turnover=" + turnover.to_string() +
-               " brokerage=" + brokerage.to_string() +
-               " stt=" + stt.to_string() +
-               " exchange=" + exchange_txn.to_string() +
-               " sebi=" + sebi_fee.to_string() +
-               " stamp=" + stamp_duty.to_string() +
-               " gst=" + gst.to_string() +
-               " dp=" + dp_charge.to_string() +
-               " total_charges=" + total_charges().to_string();
+        return "turnover=" +
+               turnover.to_string() +
+               " brokerage=" +
+               brokerage.to_string() +
+               " stt=" +
+               stt.to_string() +
+               " exchange=" +
+               exchange_txn.to_string() +
+               " sebi=" +
+               sebi_fee.to_string() +
+               " stamp=" +
+               stamp_duty.to_string() +
+               " gst=" +
+               gst.to_string() +
+               " dp=" +
+               dp_charge.to_string() +
+               " total_charges=" +
+               total_charges().to_string();
     }
 
     CostModel::CostModel(CostConfig config) : config_(std::move(config)) {}
 
-    Result<CostBreakdown> CostModel::compute(Side side, Paise price, std::int64_t quantity) const
+    Result<CostBreakdown> CostModel::compute(Side         side,
+                                             Paise        price,
+                                             std::int64_t quantity) const
     {
         if (quantity < 0)
         {
@@ -47,8 +58,8 @@ namespace hft_system::live
         }
         if (!price.is_positive())
         {
-            return Result<CostBreakdown>::fail(
-                ErrorCode::INVALID_REQUEST, "price must be positive, got " + price.to_string());
+            return Result<CostBreakdown>::fail(ErrorCode::INVALID_REQUEST,
+                                               "price must be positive, got " + price.to_string());
         }
 
         CostBreakdown out;
@@ -83,7 +94,7 @@ namespace hft_system::live
         out.stt = apply_rate(out.turnover, config_.stt_rate, kChargeRounding);
 
         out.exchange_txn = apply_rate(out.turnover, config_.exchange_txn_rate, kChargeRounding);
-        out.sebi_fee = apply_rate(out.turnover, config_.sebi_fee_rate, kChargeRounding);
+        out.sebi_fee     = apply_rate(out.turnover, config_.sebi_fee_rate, kChargeRounding);
 
         // Stamp duty is charged on purchases only.
         out.stamp_duty = (side == Side::BUY)
@@ -94,7 +105,7 @@ namespace hft_system::live
         // the exchange transaction charge plus the SEBI fee. It is NOT charged on STT or
         // on stamp duty, which are taxes in their own right.
         const Paise gst_base = out.brokerage + out.exchange_txn + out.sebi_fee;
-        out.gst = apply_rate(gst_base, config_.gst_rate, kChargeRounding);
+        out.gst              = apply_rate(gst_base, config_.gst_rate, kChargeRounding);
 
         // The depository charge is a flat fee per scrip on the sell side, regardless of
         // quantity, because it is levied for moving shares out of the demat account.
@@ -103,17 +114,19 @@ namespace hft_system::live
         return Result<CostBreakdown>::ok(out);
     }
 
-    Result<std::int64_t> CostModel::max_affordable_buy_quantity(Paise price, Paise budget) const
+    Result<std::int64_t> CostModel::max_affordable_buy_quantity(Paise price,
+                                                                Paise budget) const
     {
         if (!price.is_positive())
         {
-            return Result<std::int64_t>::fail(
-                ErrorCode::INVALID_REQUEST, "price must be positive, got " + price.to_string());
+            return Result<std::int64_t>::fail(ErrorCode::INVALID_REQUEST,
+                                              "price must be positive, got " + price.to_string());
         }
         if (budget.is_negative())
         {
             return Result<std::int64_t>::fail(
-                ErrorCode::INVALID_REQUEST, "budget must not be negative, got " + budget.to_string());
+                ErrorCode::INVALID_REQUEST,
+                "budget must not be negative, got " + budget.to_string());
         }
 
         // Ignoring charges, this many shares fit. Charges only ever reduce it, so it is a
@@ -127,7 +140,8 @@ namespace hft_system::live
         // net_debit_for_buy is monotonically non-decreasing in quantity: turnover grows
         // linearly and every charge is a non-decreasing function of turnover. So the
         // affordable quantities form a prefix, and binary search finds its end.
-        auto affordable = [&](std::int64_t quantity) -> bool {
+        auto affordable = [&](std::int64_t quantity) -> bool
+        {
             auto cost = compute(Side::BUY, price, quantity);
             if (cost.is_err())
             {
@@ -136,7 +150,7 @@ namespace hft_system::live
             return cost.value().net_debit_for_buy() <= budget;
         };
 
-        std::int64_t low = 0;             // always affordable: costs nothing
+        std::int64_t low  = 0;            // always affordable: costs nothing
         std::int64_t high = upper_bound;  // may or may not be affordable
 
         if (affordable(high))
@@ -161,4 +175,4 @@ namespace hft_system::live
         return Result<std::int64_t>::ok(low);
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

@@ -1,12 +1,12 @@
 #ifndef HFT_SYSTEM_LIVE_JSONWRITER_H
 #define HFT_SYSTEM_LIVE_JSONWRITER_H
 
-#include "Money.h"
-
 #include <cstdint>
 #include <string>
 #include <string_view>
 #include <vector>
+
+#include "Money.h"
 
 namespace hft_system::live
 {
@@ -34,50 +34,69 @@ namespace hft_system::live
     public:
         JsonWriter() = default;
 
-        JsonWriter &begin_object();
-        JsonWriter &end_object();
-        JsonWriter &begin_array();
-        JsonWriter &end_array();
+        JsonWriter& begin_object();
+        JsonWriter& end_object();
+        JsonWriter& begin_array();
+        JsonWriter& end_array();
 
         // Writes a key inside an object. The next call must write a value.
-        JsonWriter &key(std::string_view name);
+        JsonWriter& key(std::string_view name);
 
-        JsonWriter &value(std::string_view text);
+        JsonWriter& value(std::string_view text);
 
         // Needed as its own overload, not just as string_view. For a `const char *`,
         // conversion to bool is a standard conversion while conversion to string_view is
         // user-defined, and standard conversions win overload resolution: without this,
         // value("three") would silently write `true`.
-        JsonWriter &value(const char *text);
+        JsonWriter& value(const char* text);
 
-        JsonWriter &value(std::int64_t number);
-        JsonWriter &value(int number) { return value(static_cast<std::int64_t>(number)); }
-        JsonWriter &value(bool flag);
-        JsonWriter &null_value();
+        JsonWriter& value(std::int64_t number);
+
+        JsonWriter& value(int number)
+        {
+            return value(static_cast<std::int64_t>(number));
+        }
+
+        JsonWriter& value(bool flag);
+        JsonWriter& null_value();
 
         // Money, as an exact quoted decimal string such as "1002.46". Quoted rather than
         // bare so that whatever reads it back cannot turn it into a double either.
-        JsonWriter &value(Paise amount);
+        JsonWriter& value(Paise amount);
 
         // There is deliberately no way to write a float or a double. Prices and amounts
         // are Paise; anything else that looks like a real number in this system is a bug.
-        JsonWriter &value(double) = delete;
-        JsonWriter &value(float) = delete;
+        JsonWriter& value(double) = delete;
+        JsonWriter& value(float)  = delete;
 
         // key + value in one call.
-        JsonWriter &field(std::string_view name, std::string_view text);
-        JsonWriter &field(std::string_view name, const char *text);
-        JsonWriter &field(std::string_view name, std::int64_t number);
-        JsonWriter &field(std::string_view name, int number);
-        JsonWriter &field(std::string_view name, bool flag);
-        JsonWriter &field(std::string_view name, Paise amount);
-        JsonWriter &field(std::string_view, double) = delete;
-        JsonWriter &field(std::string_view, float) = delete;
+        JsonWriter& field(std::string_view name,
+                          std::string_view text);
+        JsonWriter& field(std::string_view name,
+                          const char*      text);
+        JsonWriter& field(std::string_view name,
+                          std::int64_t     number);
+        JsonWriter& field(std::string_view name,
+                          int              number);
+        JsonWriter& field(std::string_view name,
+                          bool             flag);
+        JsonWriter& field(std::string_view name,
+                          Paise            amount);
+        JsonWriter& field(std::string_view,
+                          double) = delete;
+        JsonWriter& field(std::string_view,
+                          float)  = delete;
 
         // True when every object and array opened has been closed.
-        bool is_complete() const { return stack_.empty(); }
+        bool is_complete() const
+        {
+            return stack_.empty();
+        }
 
-        const std::string &str() const { return out_; }
+        const std::string& str() const
+        {
+            return out_;
+        }
 
     private:
         enum class Container
@@ -90,12 +109,12 @@ namespace hft_system::live
         void separate();
         void write_escaped(std::string_view text);
 
-        std::string out_;
+        std::string            out_;
         std::vector<Container> stack_;
-        bool needs_comma_ = false;
-        bool after_key_ = false;
+        bool                   needs_comma_ = false;
+        bool                   after_key_   = false;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_JSONWRITER_H
+#endif  // HFT_SYSTEM_LIVE_JSONWRITER_H

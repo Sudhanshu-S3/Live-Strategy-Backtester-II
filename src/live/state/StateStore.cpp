@@ -15,10 +15,13 @@ namespace hft_system::live
         class Stmt
         {
         public:
-            Stmt(sqlite3 *db, const std::string &sql) : db_(db)
+            Stmt(sqlite3*           db,
+                 const std::string& sql)
+                : db_(db)
             {
                 rc_ = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt_, nullptr);
             }
+
             ~Stmt()
             {
                 if (stmt_ != nullptr)
@@ -26,40 +29,74 @@ namespace hft_system::live
                     sqlite3_finalize(stmt_);
                 }
             }
-            Stmt(const Stmt &) = delete;
-            Stmt &operator=(const Stmt &) = delete;
 
-            bool prepared() const { return rc_ == SQLITE_OK && stmt_ != nullptr; }
-            sqlite3_stmt *get() const { return stmt_; }
+            Stmt(const Stmt&)            = delete;
+            Stmt& operator=(const Stmt&) = delete;
 
-            std::string last_error() const { return sqlite3_errmsg(db_); }
+            bool prepared() const
+            {
+                return rc_ == SQLITE_OK && stmt_ != nullptr;
+            }
+
+            sqlite3_stmt* get() const
+            {
+                return stmt_;
+            }
+
+            std::string last_error() const
+            {
+                return sqlite3_errmsg(db_);
+            }
 
             // 1-based binding, as SQLite numbers parameters.
-            void bind(int index, std::int64_t value) { sqlite3_bind_int64(stmt_, index, value); }
-            void bind(int index, int value) { sqlite3_bind_int(stmt_, index, value); }
-            void bind(int index, const std::string &value)
+            void bind(int          index,
+                      std::int64_t value)
+            {
+                sqlite3_bind_int64(stmt_, index, value);
+            }
+
+            void bind(int index,
+                      int value)
+            {
+                sqlite3_bind_int(stmt_, index, value);
+            }
+
+            void bind(int                index,
+                      const std::string& value)
             {
                 sqlite3_bind_text(stmt_, index, value.c_str(), -1, SQLITE_TRANSIENT);
             }
+
             // Money always goes in as INTEGER paise. There is no REAL binding on purpose.
-            void bind(int index, Paise value) { sqlite3_bind_int64(stmt_, index, value.raw()); }
-            void bind(int index, bool value) { sqlite3_bind_int(stmt_, index, value ? 1 : 0); }
+            void bind(int   index,
+                      Paise value)
+            {
+                sqlite3_bind_int64(stmt_, index, value.raw());
+            }
+
+            void bind(int  index,
+                      bool value)
+            {
+                sqlite3_bind_int(stmt_, index, value ? 1 : 0);
+            }
 
         private:
-            sqlite3 *db_;
-            sqlite3_stmt *stmt_ = nullptr;
-            int rc_ = SQLITE_ERROR;
+            sqlite3*      db_;
+            sqlite3_stmt* stmt_ = nullptr;
+            int           rc_   = SQLITE_ERROR;
         };
 
-        std::string text_column(sqlite3_stmt *stmt, int index)
+        std::string text_column(sqlite3_stmt* stmt,
+                                int           index)
         {
-            const unsigned char *text = sqlite3_column_text(stmt, index);
-            return text == nullptr ? std::string() : std::string(reinterpret_cast<const char *>(text));
+            const unsigned char* text = sqlite3_column_text(stmt, index);
+            return text == nullptr ? std::string()
+                                   : std::string(reinterpret_cast<const char*>(text));
         }
 
         // Timestamps are stored as IST ISO-8601 with an explicit offset. Parsing back only
         // needs the date and time parts, since the offset is fixed.
-        Instant parse_stored_instant(const std::string &text)
+        Instant parse_stored_instant(const std::string& text)
         {
             if (text.size() < 19)
             {
@@ -74,14 +111,17 @@ namespace hft_system::live
             return instant_of_ist(date.value(), time.value());
         }
 
-        IstDate parse_stored_date(const std::string &text)
+        IstDate parse_stored_date(const std::string& text)
         {
             auto date = IstDate::parse(text);
             return date.is_ok() ? date.value() : IstDate{};
         }
-    } // namespace
+    }  // namespace
 
-    StateStore::~StateStore() { close(); }
+    StateStore::~StateStore()
+    {
+        close();
+    }
 
     void StateStore::close()
     {
@@ -92,9 +132,9 @@ namespace hft_system::live
         }
     }
 
-    Status StateStore::exec(const std::string &sql) const
+    Status StateStore::exec(const std::string& sql) const
     {
-        char *message = nullptr;
+        char* message = nullptr;
         if (sqlite3_exec(db_, sql.c_str(), nullptr, nullptr, &message) != SQLITE_OK)
         {
             const std::string detail = message == nullptr ? "unknown error" : message;
@@ -104,7 +144,7 @@ namespace hft_system::live
         return ok_status();
     }
 
-    Status StateStore::open(const std::string &path)
+    Status StateStore::open(const std::string& path)
     {
         close();
         if (sqlite3_open(path.c_str(), &db_) != SQLITE_OK)
@@ -118,9 +158,10 @@ namespace hft_system::live
         // Foreign keys are off by default in SQLite, which would let a fill reference a
         // non-existent order. WAL keeps a reader (a human with the sqlite3 CLI) from blocking
         // the bot mid-run.
-        auto pragmas = exec("PRAGMA foreign_keys = ON;"
-                            "PRAGMA journal_mode = WAL;"
-                            "PRAGMA synchronous = FULL;");
+        auto pragmas = exec(
+            "PRAGMA foreign_keys = ON;"
+            "PRAGMA journal_mode = WAL;"
+            "PRAGMA synchronous = FULL;");
         if (pragmas.is_err())
         {
             return pragmas;
@@ -208,7 +249,8 @@ namespace hft_system::live
         if (schema_version() == 0)
         {
             return exec("INSERT INTO schema_info (version) VALUES (" +
-                        std::to_string(kSchemaVersion) + ");");
+                        std::to_string(kSchemaVersion) +
+                        ");");
         }
         return ok_status();
     }
@@ -233,14 +275,15 @@ namespace hft_system::live
 
     // --- writing ---------------------------------------------------------------
 
-    Result<std::int64_t> StateStore::begin_run(const RunRecord &run)
+    Result<std::int64_t> StateStore::begin_run(const RunRecord& run)
     {
         if (db_ == nullptr)
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, "state store is not open");
         }
-        Stmt stmt(db_, "INSERT INTO runs (trading_date, started_at, mode, outcome, detail) "
-                       "VALUES (?, ?, ?, ?, ?);");
+        Stmt stmt(db_,
+                  "INSERT INTO runs (trading_date, started_at, mode, outcome, detail) "
+                  "VALUES (?, ?, ?, ?, ?);");
         if (!stmt.prepared())
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -257,8 +300,9 @@ namespace hft_system::live
         return Result<std::int64_t>::ok(sqlite3_last_insert_rowid(db_));
     }
 
-    Status StateStore::finish_run(std::int64_t run_id, const std::string &outcome,
-                                  const std::string &detail)
+    Status StateStore::finish_run(std::int64_t       run_id,
+                                  const std::string& outcome,
+                                  const std::string& detail)
     {
         Stmt stmt(db_, "UPDATE runs SET outcome = ?, detail = ? WHERE id = ?;");
         if (!stmt.prepared())
@@ -275,11 +319,12 @@ namespace hft_system::live
         return ok_status();
     }
 
-    Result<std::int64_t> StateStore::record_decision(const DecisionRecord &decision)
+    Result<std::int64_t> StateStore::record_decision(const DecisionRecord& decision)
     {
-        Stmt stmt(db_, "INSERT INTO decisions (run_id, trading_date, decided_at, trading_symbol, "
-                       "signal, previous_close, sma, sma_length, order_intended, order_allowed, "
-                       "reason, guard_verdicts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?);");
+        Stmt stmt(db_,
+                  "INSERT INTO decisions (run_id, trading_date, decided_at, trading_symbol, "
+                  "signal, previous_close, sma, sma_length, order_intended, order_allowed, "
+                  "reason, guard_verdicts) VALUES (?,?,?,?,?,?,?,?,?,?,?,?);");
         if (!stmt.prepared())
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -303,11 +348,12 @@ namespace hft_system::live
         return Result<std::int64_t>::ok(sqlite3_last_insert_rowid(db_));
     }
 
-    Result<std::int64_t> StateStore::record_order(const OrderRecord &order)
+    Result<std::int64_t> StateStore::record_order(const OrderRecord& order)
     {
-        Stmt stmt(db_, "INSERT INTO orders (run_id, trading_date, placed_at, order_reference_id, "
-                       "broker_order_id, trading_symbol, side, quantity, limit_price, state, "
-                       "status_message) VALUES (?,?,?,?,?,?,?,?,?,?,?);");
+        Stmt stmt(db_,
+                  "INSERT INTO orders (run_id, trading_date, placed_at, order_reference_id, "
+                  "broker_order_id, trading_symbol, side, quantity, limit_price, state, "
+                  "status_message) VALUES (?,?,?,?,?,?,?,?,?,?,?);");
         if (!stmt.prepared())
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -328,23 +374,25 @@ namespace hft_system::live
             // A UNIQUE violation here means this tag was already recorded, which is exactly the
             // duplicate the constraint exists to stop. It is reported as such rather than as a
             // generic failure.
-            const std::string message = stmt.last_error();
-            const bool duplicate = message.find("UNIQUE") != std::string::npos;
+            const std::string message   = stmt.last_error();
+            const bool        duplicate = message.find("UNIQUE") != std::string::npos;
             return Result<std::int64_t>::fail(
                 duplicate ? ErrorCode::GUARD_REJECTED : ErrorCode::INTERNAL,
-                duplicate ? "an order with reference '" + order.order_reference_id +
+                duplicate ? "an order with reference '" +
+                                order.order_reference_id +
                                 "' is already recorded; refusing to record a second one"
                           : message);
         }
         return Result<std::int64_t>::ok(sqlite3_last_insert_rowid(db_));
     }
 
-    Status StateStore::update_order_state(const std::string &order_reference_id,
-                                         const std::string &state,
-                                         const std::string &status_message)
+    Status StateStore::update_order_state(const std::string& order_reference_id,
+                                          const std::string& state,
+                                          const std::string& status_message)
     {
-        Stmt stmt(db_, "UPDATE orders SET state = ?, status_message = ? "
-                       "WHERE order_reference_id = ?;");
+        Stmt stmt(db_,
+                  "UPDATE orders SET state = ?, status_message = ? "
+                  "WHERE order_reference_id = ?;");
         if (!stmt.prepared())
         {
             return fail_status(ErrorCode::INTERNAL, stmt.last_error());
@@ -364,10 +412,11 @@ namespace hft_system::live
         return ok_status();
     }
 
-    Result<std::int64_t> StateStore::record_fill(const FillRecord &fill)
+    Result<std::int64_t> StateStore::record_fill(const FillRecord& fill)
     {
-        Stmt stmt(db_, "INSERT INTO fills (order_id, filled_at, quantity, price, charges) "
-                       "VALUES (?,?,?,?,?);");
+        Stmt stmt(db_,
+                  "INSERT INTO fills (order_id, filled_at, quantity, price, charges) "
+                  "VALUES (?,?,?,?,?);");
         if (!stmt.prepared())
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -384,10 +433,11 @@ namespace hft_system::live
         return Result<std::int64_t>::ok(sqlite3_last_insert_rowid(db_));
     }
 
-    Result<std::int64_t> StateStore::record_equity(const EquitySnapshot &snapshot)
+    Result<std::int64_t> StateStore::record_equity(const EquitySnapshot& snapshot)
     {
-        Stmt stmt(db_, "INSERT INTO equity_snapshots (run_id, taken_at, cash, holdings_value, "
-                       "equity) VALUES (?,?,?,?,?);");
+        Stmt stmt(db_,
+                  "INSERT INTO equity_snapshots (run_id, taken_at, cash, holdings_value, "
+                  "equity) VALUES (?,?,?,?,?);");
         if (!stmt.prepared())
         {
             return Result<std::int64_t>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -406,7 +456,7 @@ namespace hft_system::live
 
     // --- reading ---------------------------------------------------------------
 
-    Result<bool> StateStore::has_order_with_reference(const std::string &reference) const
+    Result<bool> StateStore::has_order_with_reference(const std::string& reference) const
     {
         Stmt stmt(db_, "SELECT 1 FROM orders WHERE order_reference_id = ? LIMIT 1;");
         if (!stmt.prepared())
@@ -428,34 +478,36 @@ namespace hft_system::live
 
     namespace
     {
-        OrderRecord read_order(sqlite3_stmt *stmt)
+        OrderRecord read_order(sqlite3_stmt* stmt)
         {
             OrderRecord order;
-            order.id = sqlite3_column_int64(stmt, 0);
-            order.run_id = sqlite3_column_int64(stmt, 1);
-            order.trading_date = parse_stored_date(text_column(stmt, 2));
-            order.placed_at = parse_stored_instant(text_column(stmt, 3));
+            order.id                 = sqlite3_column_int64(stmt, 0);
+            order.run_id             = sqlite3_column_int64(stmt, 1);
+            order.trading_date       = parse_stored_date(text_column(stmt, 2));
+            order.placed_at          = parse_stored_instant(text_column(stmt, 3));
             order.order_reference_id = text_column(stmt, 4);
-            order.broker_order_id = text_column(stmt, 5);
-            order.trading_symbol = text_column(stmt, 6);
-            order.side = text_column(stmt, 7);
-            order.quantity = sqlite3_column_int64(stmt, 8);
-            order.limit_price = Paise(sqlite3_column_int64(stmt, 9));
-            order.state = text_column(stmt, 10);
-            order.status_message = text_column(stmt, 11);
+            order.broker_order_id    = text_column(stmt, 5);
+            order.trading_symbol     = text_column(stmt, 6);
+            order.side               = text_column(stmt, 7);
+            order.quantity           = sqlite3_column_int64(stmt, 8);
+            order.limit_price        = Paise(sqlite3_column_int64(stmt, 9));
+            order.state              = text_column(stmt, 10);
+            order.status_message     = text_column(stmt, 11);
             return order;
         }
 
-        constexpr const char *kOrderColumns =
+        constexpr const char* kOrderColumns =
             "id, run_id, trading_date, placed_at, order_reference_id, broker_order_id, "
             "trading_symbol, side, quantity, limit_price, state, status_message";
-    } // namespace
+    }  // namespace
 
     Result<std::optional<OrderRecord>> StateStore::find_order_by_reference(
-        const std::string &reference) const
+        const std::string& reference) const
     {
-        Stmt stmt(db_, std::string("SELECT ") + kOrderColumns +
-                           " FROM orders WHERE order_reference_id = ? LIMIT 1;");
+        Stmt stmt(db_,
+                  std::string("SELECT ") +
+                      kOrderColumns +
+                      " FROM orders WHERE order_reference_id = ? LIMIT 1;");
         if (!stmt.prepared())
         {
             return Result<std::optional<OrderRecord>>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -470,8 +522,10 @@ namespace hft_system::live
 
     Result<std::vector<OrderRecord>> StateStore::orders_on(IstDate date) const
     {
-        Stmt stmt(db_, std::string("SELECT ") + kOrderColumns +
-                           " FROM orders WHERE trading_date = ? ORDER BY id;");
+        Stmt stmt(db_,
+                  std::string("SELECT ") +
+                      kOrderColumns +
+                      " FROM orders WHERE trading_date = ? ORDER BY id;");
         if (!stmt.prepared())
         {
             return Result<std::vector<OrderRecord>>::fail(ErrorCode::INTERNAL, stmt.last_error());
@@ -487,31 +541,33 @@ namespace hft_system::live
 
     Result<std::vector<DecisionRecord>> StateStore::decisions_on(IstDate date) const
     {
-        Stmt stmt(db_, "SELECT id, run_id, trading_date, decided_at, trading_symbol, signal, "
-                       "previous_close, sma, sma_length, order_intended, order_allowed, reason, "
-                       "guard_verdicts FROM decisions WHERE trading_date = ? ORDER BY id;");
+        Stmt stmt(db_,
+                  "SELECT id, run_id, trading_date, decided_at, trading_symbol, signal, "
+                  "previous_close, sma, sma_length, order_intended, order_allowed, reason, "
+                  "guard_verdicts FROM decisions WHERE trading_date = ? ORDER BY id;");
         if (!stmt.prepared())
         {
-            return Result<std::vector<DecisionRecord>>::fail(ErrorCode::INTERNAL, stmt.last_error());
+            return Result<std::vector<DecisionRecord>>::fail(ErrorCode::INTERNAL,
+                                                             stmt.last_error());
         }
         stmt.bind(1, date.to_string());
         std::vector<DecisionRecord> out;
         while (sqlite3_step(stmt.get()) == SQLITE_ROW)
         {
-            sqlite3_stmt *s = stmt.get();
+            sqlite3_stmt*  s = stmt.get();
             DecisionRecord d;
-            d.id = sqlite3_column_int64(s, 0);
-            d.run_id = sqlite3_column_int64(s, 1);
-            d.trading_date = parse_stored_date(text_column(s, 2));
-            d.decided_at = parse_stored_instant(text_column(s, 3));
+            d.id             = sqlite3_column_int64(s, 0);
+            d.run_id         = sqlite3_column_int64(s, 1);
+            d.trading_date   = parse_stored_date(text_column(s, 2));
+            d.decided_at     = parse_stored_instant(text_column(s, 3));
             d.trading_symbol = text_column(s, 4);
-            d.signal = text_column(s, 5);
+            d.signal         = text_column(s, 5);
             d.previous_close = Paise(sqlite3_column_int64(s, 6));
-            d.sma = Paise(sqlite3_column_int64(s, 7));
-            d.sma_length = sqlite3_column_int(s, 8);
+            d.sma            = Paise(sqlite3_column_int64(s, 7));
+            d.sma_length     = sqlite3_column_int(s, 8);
             d.order_intended = sqlite3_column_int(s, 9) != 0;
-            d.order_allowed = sqlite3_column_int(s, 10) != 0;
-            d.reason = text_column(s, 11);
+            d.order_allowed  = sqlite3_column_int(s, 10) != 0;
+            d.reason         = text_column(s, 11);
             d.guard_verdicts = text_column(s, 12);
             out.push_back(std::move(d));
         }
@@ -520,22 +576,23 @@ namespace hft_system::live
 
     Result<std::optional<RunRecord>> StateStore::last_finished_run() const
     {
-        Stmt stmt(db_, "SELECT id, trading_date, started_at, mode, outcome, detail FROM runs "
-                       "WHERE outcome != '' ORDER BY id DESC LIMIT 1;");
+        Stmt stmt(db_,
+                  "SELECT id, trading_date, started_at, mode, outcome, detail FROM runs "
+                  "WHERE outcome != '' ORDER BY id DESC LIMIT 1;");
         if (!stmt.prepared())
         {
             return Result<std::optional<RunRecord>>::fail(ErrorCode::INTERNAL, stmt.last_error());
         }
         if (sqlite3_step(stmt.get()) == SQLITE_ROW)
         {
-            sqlite3_stmt *s = stmt.get();
-            RunRecord run;
-            run.id = sqlite3_column_int64(s, 0);
+            sqlite3_stmt* s = stmt.get();
+            RunRecord     run;
+            run.id           = sqlite3_column_int64(s, 0);
             run.trading_date = parse_stored_date(text_column(s, 1));
-            run.started_at = parse_stored_instant(text_column(s, 2));
-            run.mode = text_column(s, 3);
-            run.outcome = text_column(s, 4);
-            run.detail = text_column(s, 5);
+            run.started_at   = parse_stored_instant(text_column(s, 2));
+            run.mode         = text_column(s, 3);
+            run.outcome      = text_column(s, 4);
+            run.detail       = text_column(s, 5);
             return Result<std::optional<RunRecord>>::ok(run);
         }
         return Result<std::optional<RunRecord>>::ok(std::nullopt);
@@ -543,8 +600,9 @@ namespace hft_system::live
 
     Result<std::optional<EquitySnapshot>> StateStore::latest_equity() const
     {
-        Stmt stmt(db_, "SELECT id, run_id, taken_at, cash, holdings_value, equity "
-                       "FROM equity_snapshots ORDER BY id DESC LIMIT 1;");
+        Stmt stmt(db_,
+                  "SELECT id, run_id, taken_at, cash, holdings_value, equity "
+                  "FROM equity_snapshots ORDER BY id DESC LIMIT 1;");
         if (!stmt.prepared())
         {
             return Result<std::optional<EquitySnapshot>>::fail(ErrorCode::INTERNAL,
@@ -552,26 +610,26 @@ namespace hft_system::live
         }
         if (sqlite3_step(stmt.get()) == SQLITE_ROW)
         {
-            sqlite3_stmt *s = stmt.get();
+            sqlite3_stmt*  s = stmt.get();
             EquitySnapshot snapshot;
-            snapshot.id = sqlite3_column_int64(s, 0);
-            snapshot.run_id = sqlite3_column_int64(s, 1);
-            snapshot.taken_at = parse_stored_instant(text_column(s, 2));
-            snapshot.cash = Paise(sqlite3_column_int64(s, 3));
+            snapshot.id             = sqlite3_column_int64(s, 0);
+            snapshot.run_id         = sqlite3_column_int64(s, 1);
+            snapshot.taken_at       = parse_stored_instant(text_column(s, 2));
+            snapshot.cash           = Paise(sqlite3_column_int64(s, 3));
             snapshot.holdings_value = Paise(sqlite3_column_int64(s, 4));
-            snapshot.equity = Paise(sqlite3_column_int64(s, 5));
+            snapshot.equity         = Paise(sqlite3_column_int64(s, 5));
             return Result<std::optional<EquitySnapshot>>::ok(snapshot);
         }
         return Result<std::optional<EquitySnapshot>>::ok(std::nullopt);
     }
 
-    Result<int> StateStore::count(const std::string &table) const
+    Result<int> StateStore::count(const std::string& table) const
     {
         // The table name cannot be a bound parameter, so it is checked against a fixed list
         // rather than interpolated. This is only ever called with literals from our own code,
         // but a SQL-building helper that accepts arbitrary text is a habit worth not forming.
-        static const std::vector<std::string> kTables = {"runs", "decisions", "orders", "fills",
-                                                         "equity_snapshots", "schema_info"};
+        static const std::vector<std::string> kTables = {
+            "runs", "decisions", "orders", "fills", "equity_snapshots", "schema_info"};
         if (std::find(kTables.begin(), kTables.end(), table) == kTables.end())
         {
             return Result<int>::fail(ErrorCode::INVALID_REQUEST, "unknown table '" + table + "'");
@@ -588,4 +646,4 @@ namespace hft_system::live
         return Result<int>::fail(ErrorCode::INTERNAL, stmt.last_error());
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

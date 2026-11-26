@@ -1,13 +1,12 @@
-#include "gtest/gtest.h"
-
-#include "live/broker/GrowwDataClient.h"
-#include "live/broker/GrowwEndpoints.h"
-
 #include <fstream>
 #include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
+
+#include "gtest/gtest.h"
+#include "live/broker/GrowwDataClient.h"
+#include "live/broker/GrowwEndpoints.h"
 
 using namespace hft_system::live;
 
@@ -17,18 +16,21 @@ namespace
     class FakeHttpClient : public IHttpClient
     {
     public:
-        void reply_with(long status, std::string body)
+        void reply_with(long        status,
+                        std::string body)
         {
             status_ = status;
-            body_ = std::move(body);
-        }
-        void fail_with(ErrorCode code, std::string message)
-        {
-            transport_error_ = Error(code, std::move(message));
-            fail_ = true;
+            body_   = std::move(body);
         }
 
-        Result<HttpResponse> get(const HttpRequest &request) override
+        void fail_with(ErrorCode   code,
+                       std::string message)
+        {
+            transport_error_ = Error(code, std::move(message));
+            fail_            = true;
+        }
+
+        Result<HttpResponse> get(const HttpRequest& request) override
         {
             last_request_ = request;
             ++calls_;
@@ -38,25 +40,32 @@ namespace
             }
             HttpResponse response;
             response.status_code = status_;
-            response.body = body_;
+            response.body        = body_;
             return Result<HttpResponse>::ok(response);
         }
 
-        const HttpRequest &last_request() const { return last_request_; }
-        int calls() const { return calls_; }
+        const HttpRequest& last_request() const
+        {
+            return last_request_;
+        }
+
+        int calls() const
+        {
+            return calls_;
+        }
 
     private:
-        long status_ = 200;
-        std::string body_ = "{}";
-        bool fail_ = false;
-        Error transport_error_;
+        long        status_ = 200;
+        std::string body_   = "{}";
+        bool        fail_   = false;
+        Error       transport_error_;
         HttpRequest last_request_;
-        int calls_ = 0;
+        int         calls_ = 0;
     };
 
     // The response shape exactly as documented: payload.candles is an array of arrays of
     // [timestamp, open, high, low, close, volume].
-    const char *kCandleFixture = R"({
+    const char* kCandleFixture = R"({
       "status": "SUCCESS",
       "payload": {
         "candles": [
@@ -69,7 +78,7 @@ namespace
       }
     })";
 
-    const char *kQuoteFixture = R"({
+    const char* kQuoteFixture = R"({
       "status": "SUCCESS",
       "payload": {
         "last_trade_time": 1633072800000,
@@ -77,25 +86,29 @@ namespace
       }
     })";
 
-    std::shared_ptr<FakeHttpClient> fake() { return std::make_shared<FakeHttpClient>(); }
-} // namespace
+    std::shared_ptr<FakeHttpClient> fake()
+    {
+        return std::make_shared<FakeHttpClient>();
+    }
+}  // namespace
 
 // --- candle parsing ----------------------------------------------------------
 
-TEST(GrowwCandleParseTest, ParsesTheDocumentedResponseShape)
+TEST(GrowwCandleParseTest,
+     ParsesTheDocumentedResponseShape)
 {
     auto bars = GrowwDataClient::parse_candles(kCandleFixture);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     ASSERT_EQ(bars.value().size(), 2u);
 
-    const Bar &first = bars.value()[0];
+    const Bar& first = bars.value()[0];
     EXPECT_EQ(first.open.to_string(), "150.10");
     EXPECT_EQ(first.high.to_string(), "155.00");
     EXPECT_EQ(first.low.to_string(), "145.00");
     EXPECT_EQ(first.close.to_string(), "152.40");
     EXPECT_EQ(first.volume, 10000);
 
-    const Bar &second = bars.value()[1];
+    const Bar& second = bars.value()[1];
     EXPECT_EQ(second.open.to_string(), "152.40");
     EXPECT_EQ(second.high.to_string(), "158.25");
     EXPECT_EQ(second.close.to_string(), "157.05");
@@ -104,7 +117,8 @@ TEST(GrowwCandleParseTest, ParsesTheDocumentedResponseShape)
 
 // The candle timestamp is epoch seconds; the bar's date is that instant read in IST, which is
 // the session it belongs to. 1633072800 is 2021-10-01 11:30 IST.
-TEST(GrowwCandleParseTest, ConvertsEpochSecondsToTheIstSessionDate)
+TEST(GrowwCandleParseTest,
+     ConvertsEpochSecondsToTheIstSessionDate)
 {
     auto bars = GrowwDataClient::parse_candles(kCandleFixture);
     ASSERT_TRUE(bars.is_ok());
@@ -116,13 +130,14 @@ TEST(GrowwCandleParseTest, ConvertsEpochSecondsToTheIstSessionDate)
 // Prices arrive as JSON floats. They must NOT be read as doubles: the raw token text is
 // parsed as an exact decimal. 0.07 and 0.29 are not exactly representable in binary floating
 // point, so a double-based parser would land a paisa out on at least one of these.
-TEST(GrowwCandleParseTest, ParsesPricesExactlyWithoutGoingThroughADouble)
+TEST(GrowwCandleParseTest,
+     ParsesPricesExactlyWithoutGoingThroughADouble)
 {
-    const char *body = R"({
+    const char* body = R"({
       "status": "SUCCESS",
       "payload": { "candles": [[1633072800, 0.07, 0.29, 8.11, 1234.56, 1]] }
     })";
-    auto bars = GrowwDataClient::parse_candles(body);
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     EXPECT_EQ(bars.value()[0].open.raw(), 7);
     EXPECT_EQ(bars.value()[0].high.raw(), 29);
@@ -130,13 +145,14 @@ TEST(GrowwCandleParseTest, ParsesPricesExactlyWithoutGoingThroughADouble)
     EXPECT_EQ(bars.value()[0].close.raw(), 123456);
 }
 
-TEST(GrowwCandleParseTest, AcceptsIntegerPricesAndRedundantTrailingZeros)
+TEST(GrowwCandleParseTest,
+     AcceptsIntegerPricesAndRedundantTrailingZeros)
 {
-    const char *body = R"({
+    const char* body = R"({
       "status": "SUCCESS",
       "payload": { "candles": [[1633072800, 150, 155.0, 145.00, 152.4000, 10]] }
     })";
-    auto bars = GrowwDataClient::parse_candles(body);
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     EXPECT_EQ(bars.value()[0].open.to_string(), "150.00");
     EXPECT_EQ(bars.value()[0].high.to_string(), "155.00");
@@ -145,39 +161,44 @@ TEST(GrowwCandleParseTest, AcceptsIntegerPricesAndRedundantTrailingZeros)
 }
 
 // Genuinely finer than a paisa is an error, not a silent rounding.
-TEST(GrowwCandleParseTest, RefusesSubPaisePrecision)
+TEST(GrowwCandleParseTest,
+     RefusesSubPaisePrecision)
 {
-    const char *body = R"({
+    const char* body = R"({
       "status": "SUCCESS",
       "payload": { "candles": [[1633072800, 150.123, 155.0, 145.0, 152.4, 10]] }
     })";
-    auto bars = GrowwDataClient::parse_candles(body);
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_err());
     EXPECT_EQ(bars.error().code, ErrorCode::PARSE);
 }
 
-TEST(GrowwCandleParseTest, RefusesExponentNotationForMoney)
+TEST(GrowwCandleParseTest,
+     RefusesExponentNotationForMoney)
 {
-    const char *body = R"({
+    const char* body = R"({
       "status": "SUCCESS",
       "payload": { "candles": [[1633072800, 1.501e2, 155.0, 145.0, 152.4, 10]] }
     })";
-    auto bars = GrowwDataClient::parse_candles(body);
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_err());
     EXPECT_NE(bars.error().message.find("exponent"), std::string::npos);
 }
 
-TEST(GrowwCandleParseTest, HandlesAnEmptyCandleList)
+TEST(GrowwCandleParseTest,
+     HandlesAnEmptyCandleList)
 {
-    const char *body = R"({"status": "SUCCESS", "payload": { "candles": [] }})";
-    auto bars = GrowwDataClient::parse_candles(body);
+    const char* body = R"({"status": "SUCCESS", "payload": { "candles": [] }})";
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_ok());
     EXPECT_TRUE(bars.value().empty());
 }
 
-TEST(GrowwCandleParseTest, RejectsACandleWithTooFewFields)
+TEST(GrowwCandleParseTest,
+     RejectsACandleWithTooFewFields)
 {
-    const char *too_few = R"({"status":"SUCCESS","payload":{"candles":[[1633072800, 150.1, 155.0]]}})";
+    const char* too_few =
+        R"({"status":"SUCCESS","payload":{"candles":[[1633072800, 150.1, 155.0]]}})";
     auto bars = GrowwDataClient::parse_candles(too_few);
     ASSERT_TRUE(bars.is_err());
     EXPECT_NE(bars.error().message.find("fields"), std::string::npos);
@@ -185,9 +206,10 @@ TEST(GrowwCandleParseTest, RejectsACandleWithTooFewFields)
 
 // Extra trailing elements are tolerated rather than rejected, because the live API really
 // does send seven: [timestamp, o, h, l, c, volume, null]. Only the first six are read.
-TEST(GrowwCandleParseTest, ToleratesExtraTrailingCandleFields)
+TEST(GrowwCandleParseTest,
+     ToleratesExtraTrailingCandleFields)
 {
-    const char *seven =
+    const char* seven =
         R"({"status":"SUCCESS","payload":{"candles":[[1633072800,150.1,155.0,145.0,152.4,10000,null]]}})";
     auto bars = GrowwDataClient::parse_candles(seven);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
@@ -197,32 +219,37 @@ TEST(GrowwCandleParseTest, ToleratesExtraTrailingCandleFields)
 }
 
 // If Groww renames the field, the error must say so plainly rather than be worked around.
-TEST(GrowwCandleParseTest, ReportsAMissingCandlesFieldClearly)
+TEST(GrowwCandleParseTest,
+     ReportsAMissingCandlesFieldClearly)
 {
-    const char *body = R"({"status": "SUCCESS", "payload": { "data": [] }})";
-    auto bars = GrowwDataClient::parse_candles(body);
+    const char* body = R"({"status": "SUCCESS", "payload": { "data": [] }})";
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_err());
     EXPECT_EQ(bars.error().code, ErrorCode::PARSE);
     EXPECT_NE(bars.error().message.find("payload.candles"), std::string::npos);
 }
 
-TEST(GrowwCandleParseTest, RejectsANonSuccessEnvelope)
+TEST(GrowwCandleParseTest,
+     RejectsANonSuccessEnvelope)
 {
-    const char *body = R"({"status": "FAILURE", "payload": {}})";
-    auto bars = GrowwDataClient::parse_candles(body);
+    const char* body = R"({"status": "FAILURE", "payload": {}})";
+    auto        bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_err());
     EXPECT_NE(bars.error().message.find("FAILURE"), std::string::npos);
 }
 
-TEST(GrowwCandleParseTest, RejectsMalformedJson)
+TEST(GrowwCandleParseTest,
+     RejectsMalformedJson)
 {
     EXPECT_TRUE(GrowwDataClient::parse_candles("not json").is_err());
     EXPECT_TRUE(GrowwDataClient::parse_candles("").is_err());
 }
 
-TEST(GrowwCandleParseTest, RejectsAFractionalVolumeOrTimestamp)
+TEST(GrowwCandleParseTest,
+     RejectsAFractionalVolumeOrTimestamp)
 {
-    const char *body = R"({"status":"SUCCESS","payload":{"candles":[[1633072800,1.0,2.0,3.0,4.0,1.5]]}})";
+    const char* body =
+        R"({"status":"SUCCESS","payload":{"candles":[[1633072800,1.0,2.0,3.0,4.0,1.5]]}})";
     auto bars = GrowwDataClient::parse_candles(body);
     ASSERT_TRUE(bars.is_err());
     EXPECT_NE(bars.error().message.find("volume"), std::string::npos);
@@ -230,13 +257,14 @@ TEST(GrowwCandleParseTest, RejectsAFractionalVolumeOrTimestamp)
 
 // --- exact-text candle parsing, for backtest export ---------------------------
 
-TEST(GrowwExactCandleParseTest, KeepsEachPriceAsTheTextSent)
+TEST(GrowwExactCandleParseTest,
+     KeepsEachPriceAsTheTextSent)
 {
     auto bars = GrowwDataClient::parse_candles_exact(kCandleFixture);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     ASSERT_EQ(bars.value().size(), 2u);
 
-    const DecimalBar &first = bars.value()[0];
+    const DecimalBar& first = bars.value()[0];
     EXPECT_EQ(first.date.to_string(), "2021-10-01");
     EXPECT_EQ(first.open, "150.1");
     EXPECT_EQ(first.high, "155.0");
@@ -248,9 +276,10 @@ TEST(GrowwExactCandleParseTest, KeepsEachPriceAsTheTextSent)
 
 // Split- and bonus-adjusted history is finer than a paisa. The export keeps it exactly; the
 // parse the bot decides on still refuses it, so the bot's guarantee is unchanged.
-TEST(GrowwExactCandleParseTest, KeepsAdjustedSubPaisaPricesThatTheStrictParseRefuses)
+TEST(GrowwExactCandleParseTest,
+     KeepsAdjustedSubPaisaPricesThatTheStrictParseRefuses)
 {
-    const char *body = R"({
+    const char* body = R"({
       "status": "SUCCESS",
       "payload": { "candles": [["2024-10-15T00:00:00", 205.5, 206.125, 204.075, 205.8375, 91000, null]] }
     })";
@@ -265,81 +294,95 @@ TEST(GrowwExactCandleParseTest, KeepsAdjustedSubPaisaPricesThatTheStrictParseRef
     EXPECT_EQ(strict.error().code, ErrorCode::PARSE);
 }
 
-TEST(GrowwExactCandleParseTest, RefusesAnythingThatIsNotAPlainDecimal)
+TEST(GrowwExactCandleParseTest,
+     RefusesAnythingThatIsNotAPlainDecimal)
 {
-    for (const char *price : {"1.501e2", "-5.0", "null", "\"150.1\""})
+    for (const char* price : {"1.501e2", "-5.0", "null", "\"150.1\""})
     {
-        const std::string body = std::string(R"({"status":"SUCCESS","payload":{"candles":[[1633072800,)") +
-                                 price + R"(,155.0,145.0,152.4,10]]}})";
+        const std::string body =
+            std::string(R"({"status":"SUCCESS","payload":{"candles":[[1633072800,)") +
+            price +
+            R"(,155.0,145.0,152.4,10]]}})";
         auto bars = GrowwDataClient::parse_candles_exact(body);
         EXPECT_TRUE(bars.is_err()) << price;
     }
 }
 
-TEST(GrowwExactCandleParseTest, SharesTheStrictParsesChecksOnEverythingButPrices)
+TEST(GrowwExactCandleParseTest,
+     SharesTheStrictParsesChecksOnEverythingButPrices)
 {
     EXPECT_TRUE(GrowwDataClient::parse_candles_exact("not json").is_err());
-    EXPECT_TRUE(GrowwDataClient::parse_candles_exact(R"({"status": "FAILURE", "payload": {}})").is_err());
+    EXPECT_TRUE(
+        GrowwDataClient::parse_candles_exact(R"({"status": "FAILURE", "payload": {}})").is_err());
     EXPECT_TRUE(GrowwDataClient::parse_candles_exact(
                     R"({"status":"SUCCESS","payload":{"candles":[[1633072800, 150.1, 155.0]]}})")
                     .is_err());
-    EXPECT_TRUE(GrowwDataClient::parse_candles_exact(
-                    R"({"status":"SUCCESS","payload":{"candles":[[1633072800,1.0,2.0,3.0,4.0,1.5]]}})")
-                    .is_err());
+    EXPECT_TRUE(
+        GrowwDataClient::parse_candles_exact(
+            R"({"status":"SUCCESS","payload":{"candles":[[1633072800,1.0,2.0,3.0,4.0,1.5]]}})")
+            .is_err());
 }
 
 // --- intraday candles ----------------------------------------------------------
 
 // The live API now sends epoch seconds (checked 2026-09-29). An intraday bar must keep its
 // time of day, not just its date.
-TEST(GrowwIntradayCandleTest, EpochTimestampsGiveTheCandlesExactStart)
+TEST(GrowwIntradayCandleTest,
+     EpochTimestampsGiveTheCandlesExactStart)
 {
-    const char *body = R"({"status":"SUCCESS","payload":{"candles":[[1790567100,164.02,164.39,163.51,163.75,469748]]}})";
+    const char* body =
+        R"({"status":"SUCCESS","payload":{"candles":[[1790567100,164.02,164.39,163.51,163.75,469748]]}})";
     auto bars = GrowwDataClient::parse_candles_exact(body);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     EXPECT_EQ(bars.value()[0].start, instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{9, 15, 0}));
     EXPECT_EQ(bars.value()[0].date.to_string(), "2026-09-28");
 }
 
-TEST(GrowwIntradayCandleTest, IsoTimestampsGiveTheCandlesExactStart)
+TEST(GrowwIntradayCandleTest,
+     IsoTimestampsGiveTheCandlesExactStart)
 {
-    const char *body =
+    const char* body =
         R"({"status":"SUCCESS","payload":{"candles":[["2026-09-25T15:25:00",164.0,164.1,163.9,164.02,106412,null]]}})";
     auto bars = GrowwDataClient::parse_candles_exact(body);
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     EXPECT_EQ(bars.value()[0].start, instant_of_ist(IstDate{2026, 9, 25}, IstTimeOfDay{15, 25, 0}));
 }
 
-TEST(GrowwIntradayCandleTest, RejectsATimestampThatIsNotADateTime)
+TEST(GrowwIntradayCandleTest,
+     RejectsATimestampThatIsNotADateTime)
 {
-    const char *body = R"({"status":"SUCCESS","payload":{"candles":[["2026-09-25X15:25:00",1,1,1,1,1]]}})";
+    const char* body =
+        R"({"status":"SUCCESS","payload":{"candles":[["2026-09-25X15:25:00",1,1,1,1,1]]}})";
     EXPECT_TRUE(GrowwDataClient::parse_candles_exact(body).is_err());
 }
 
-TEST(GrowwIntradayCandleTest, BuildsAnIntradayUrlFromInstants)
+TEST(GrowwIntradayCandleTest,
+     BuildsAnIntradayUrlFromInstants)
 {
-    GrowwDataClient client(fake(), "token");
-    const Instant start = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{9, 15, 0});
-    const Instant end = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{9, 31, 0});
-    const std::string url = client.build_candles_url("WIPRO", start, end, 5);
+    GrowwDataClient   client(fake(), "token");
+    const Instant     start = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{9, 15, 0});
+    const Instant     end   = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{9, 31, 0});
+    const std::string url   = client.build_candles_url("WIPRO", start, end, 5);
     EXPECT_NE(url.find("start_time=1790567100"), std::string::npos) << url;
     EXPECT_NE(url.find("end_time=1790568060"), std::string::npos) << url;
     EXPECT_NE(url.find("interval_in_minutes=5"), std::string::npos) << url;
 }
 
-TEST(GrowwIntradayCandleTest, RefusesAnUndocumentedIntervalWithoutCalling)
+TEST(GrowwIntradayCandleTest,
+     RefusesAnUndocumentedIntervalWithoutCalling)
 {
-    auto http = fake();
+    auto            http = fake();
     GrowwDataClient client(http, "token");
-    const Instant now = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{10, 0, 0});
-    auto bars = client.get_candles_exact("WIPRO", now - std::chrono::hours{1}, now, 7);
+    const Instant   now  = instant_of_ist(IstDate{2026, 9, 28}, IstTimeOfDay{10, 0, 0});
+    auto            bars = client.get_candles_exact("WIPRO", now - std::chrono::hours{1}, now, 7);
     ASSERT_TRUE(bars.is_err());
     EXPECT_EQ(http->calls(), 0);
 }
 
 // --- quote parsing -----------------------------------------------------------
 
-TEST(GrowwQuoteParseTest, ParsesPriceAndTimestamp)
+TEST(GrowwQuoteParseTest,
+     ParsesPriceAndTimestamp)
 {
     auto ltp = GrowwDataClient::parse_quote(kQuoteFixture, "RELIANCE");
     ASSERT_TRUE(ltp.is_ok()) << ltp.error().describe();
@@ -352,30 +395,33 @@ TEST(GrowwQuoteParseTest, ParsesPriceAndTimestamp)
 
 // Without a timestamp the age of the price is unknown, and constraint 7 forbids acting on
 // data of unknown age. This is why /live-data/ltp is unusable and /live-data/quote is used.
-TEST(GrowwQuoteParseTest, RefusesAQuoteWithNoTimestamp)
+TEST(GrowwQuoteParseTest,
+     RefusesAQuoteWithNoTimestamp)
 {
-    const char *body = R"({"status":"SUCCESS","payload":{"last_price":149.5}})";
-    auto ltp = GrowwDataClient::parse_quote(body, "RELIANCE");
+    const char* body = R"({"status":"SUCCESS","payload":{"last_price":149.5}})";
+    auto        ltp  = GrowwDataClient::parse_quote(body, "RELIANCE");
     ASSERT_TRUE(ltp.is_err());
     EXPECT_EQ(ltp.error().code, ErrorCode::PARSE);
     EXPECT_NE(ltp.error().message.find("last_trade_time"), std::string::npos);
 }
 
-TEST(GrowwQuoteParseTest, RefusesAMissingOrNonsensePrice)
+TEST(GrowwQuoteParseTest,
+     RefusesAMissingOrNonsensePrice)
 {
-    const char *no_price = R"({"status":"SUCCESS","payload":{"last_trade_time":1633072800000}})";
+    const char* no_price = R"({"status":"SUCCESS","payload":{"last_trade_time":1633072800000}})";
     EXPECT_TRUE(GrowwDataClient::parse_quote(no_price, "X").is_err());
 
-    const char *zero_price =
+    const char* zero_price =
         R"({"status":"SUCCESS","payload":{"last_trade_time":1633072800000,"last_price":0}})";
     auto zero = GrowwDataClient::parse_quote(zero_price, "X");
     ASSERT_TRUE(zero.is_err());
     EXPECT_NE(zero.error().message.find("traded price"), std::string::npos);
 }
 
-TEST(GrowwQuoteParseTest, ParsesTheQuotePriceExactly)
+TEST(GrowwQuoteParseTest,
+     ParsesTheQuotePriceExactly)
 {
-    const char *body =
+    const char* body =
         R"({"status":"SUCCESS","payload":{"last_trade_time":1633072800000,"last_price":2334.2}})";
     auto ltp = GrowwDataClient::parse_quote(body, "RELIANCE");
     ASSERT_TRUE(ltp.is_ok());
@@ -384,9 +430,10 @@ TEST(GrowwQuoteParseTest, ParsesTheQuotePriceExactly)
 
 // --- URL construction --------------------------------------------------------
 
-TEST(GrowwUrlTest, BuildsTheCandleRangeUrlFromTheEndpointsHeader)
+TEST(GrowwUrlTest,
+     BuildsTheCandleRangeUrlFromTheEndpointsHeader)
 {
-    GrowwDataClient client(fake(), "token");
+    GrowwDataClient   client(fake(), "token");
     const std::string url =
         client.build_candles_url("RELIANCE", IstDate{2026, 9, 1}, IstDate{2026, 9, 28});
 
@@ -403,9 +450,10 @@ TEST(GrowwUrlTest, BuildsTheCandleRangeUrlFromTheEndpointsHeader)
     EXPECT_NE(url.find("end_time=1790620199"), std::string::npos);
 }
 
-TEST(GrowwUrlTest, BuildsTheQuoteUrlNotTheLtpUrl)
+TEST(GrowwUrlTest,
+     BuildsTheQuoteUrlNotTheLtpUrl)
 {
-    GrowwDataClient client(fake(), "token");
+    GrowwDataClient   client(fake(), "token");
     const std::string url = client.build_quote_url("RELIANCE");
     EXPECT_NE(url.find("/live-data/quote"), std::string::npos);
     EXPECT_EQ(url.find("/live-data/ltp"), std::string::npos);
@@ -413,9 +461,10 @@ TEST(GrowwUrlTest, BuildsTheQuoteUrlNotTheLtpUrl)
 }
 
 // A symbol containing '&' must not be able to break out of its query parameter.
-TEST(GrowwUrlTest, PercentEncodesSymbols)
+TEST(GrowwUrlTest,
+     PercentEncodesSymbols)
 {
-    GrowwDataClient client(fake(), "token");
+    GrowwDataClient   client(fake(), "token");
     const std::string url = client.build_quote_url("M&M");
     EXPECT_NE(url.find("trading_symbol=M%26M"), std::string::npos);
     EXPECT_EQ(url.find("trading_symbol=M&M"), std::string::npos);
@@ -423,7 +472,8 @@ TEST(GrowwUrlTest, PercentEncodesSymbols)
 
 // --- request wiring ----------------------------------------------------------
 
-TEST(GrowwRequestTest, SendsTheDocumentedHeaders)
+TEST(GrowwRequestTest,
+     SendsTheDocumentedHeaders)
 {
     auto http = fake();
     http->reply_with(200, kQuoteFixture);
@@ -432,7 +482,7 @@ TEST(GrowwRequestTest, SendsTheDocumentedHeaders)
     ASSERT_TRUE(client.get_ltp("RELIANCE").is_ok());
 
     bool saw_auth = false, saw_version = false, saw_accept = false;
-    for (const HttpHeader &header : http->last_request().headers)
+    for (const HttpHeader& header : http->last_request().headers)
     {
         if (header.name == "Authorization")
         {
@@ -455,34 +505,38 @@ TEST(GrowwRequestTest, SendsTheDocumentedHeaders)
     EXPECT_TRUE(saw_accept);
 }
 
-TEST(GrowwRequestTest, RefusesToCallWithoutAToken)
+TEST(GrowwRequestTest,
+     RefusesToCallWithoutAToken)
 {
-    auto http = fake();
+    auto            http = fake();
     GrowwDataClient client(http, "");
-    auto result = client.get_ltp("RELIANCE");
+    auto            result = client.get_ltp("RELIANCE");
     ASSERT_TRUE(result.is_err());
     EXPECT_EQ(result.error().code, ErrorCode::TOKEN_MISSING);
-    EXPECT_EQ(http->calls(), 0); // and made no request at all
+    EXPECT_EQ(http->calls(), 0);  // and made no request at all
 }
 
-TEST(GrowwRequestTest, MapsAuthFailuresOntoAuthRejected)
+TEST(GrowwRequestTest,
+     MapsAuthFailuresOntoAuthRejected)
 {
     for (long status : {401L, 403L})
     {
         auto http = fake();
         http->reply_with(status, R"({"status":"FAILURE"})");
         GrowwDataClient client(http, "expired");
-        auto result = client.get_ltp("RELIANCE");
+        auto            result = client.get_ltp("RELIANCE");
         ASSERT_TRUE(result.is_err()) << status;
         EXPECT_EQ(result.error().code, ErrorCode::AUTH_REJECTED);
     }
 }
 
-TEST(GrowwRequestTest, MapsRateLimitingAndOtherStatuses)
+TEST(GrowwRequestTest,
+     MapsRateLimitingAndOtherStatuses)
 {
     auto rate_limited = fake();
     rate_limited->reply_with(429, "{}");
-    EXPECT_EQ(GrowwDataClient(rate_limited, "t").get_ltp("X").error().code, ErrorCode::RATE_LIMITED);
+    EXPECT_EQ(GrowwDataClient(rate_limited, "t").get_ltp("X").error().code,
+              ErrorCode::RATE_LIMITED);
 
     auto server_error = fake();
     server_error->reply_with(500, "{}");
@@ -491,7 +545,8 @@ TEST(GrowwRequestTest, MapsRateLimitingAndOtherStatuses)
 
 // A timeout must surface as a timeout, because is_outcome_unknown() treats it as "we do not
 // know what happened" rather than "nothing happened".
-TEST(GrowwRequestTest, PropagatesTransportFailures)
+TEST(GrowwRequestTest,
+     PropagatesTransportFailures)
 {
     auto http = fake();
     http->fail_with(ErrorCode::TIMEOUT, "simulated timeout");
@@ -501,7 +556,8 @@ TEST(GrowwRequestTest, PropagatesTransportFailures)
     EXPECT_TRUE(is_outcome_unknown(result.error().code));
 }
 
-TEST(GrowwRequestTest, FetchesBarsEndToEndThroughTheFakeTransport)
+TEST(GrowwRequestTest,
+     FetchesBarsEndToEndThroughTheFakeTransport)
 {
     auto http = fake();
     http->reply_with(200, kCandleFixture);
@@ -517,7 +573,8 @@ TEST(GrowwRequestTest, FetchesBarsEndToEndThroughTheFakeTransport)
 
 // Every path and wire value is pinned here, so an accidental edit to GrowwEndpoints.h shows
 // up as a test failure rather than as a wrong request at runtime.
-TEST(GrowwEndpointsTest, MatchesTheDocumentedValues)
+TEST(GrowwEndpointsTest,
+     MatchesTheDocumentedValues)
 {
     EXPECT_EQ(groww::kBaseUrl, "https://api.groww.in/v1");
     EXPECT_EQ(groww::kPathHistoricalCandleRange, "/historical/candle/range");
@@ -545,7 +602,7 @@ TEST(GrowwEndpointsTest, MatchesTheDocumentedValues)
 
 namespace
 {
-    std::string read_real_fixture(const std::string &name)
+    std::string read_real_fixture(const std::string& name)
     {
         const std::string path =
             std::string(PROJECT_SOURCE_DIR) + "/tests/live/fixtures/real/" + name;
@@ -555,12 +612,13 @@ namespace
         buffer << file.rdbuf();
         return buffer.str();
     }
-} // namespace
+}  // namespace
 
 // The docs say last_trade_time is epoch milliseconds and show 13 digits. The real API sends
 // ten digits: epoch SECONDS. Read as milliseconds this is 1970-01-21, which would make the
 // price look 56 years stale and the stale-LTP guard refuse to ever trade.
-TEST(GrowwRealResponseTest, ReadsTheQuoteTimestampAsSecondsNotMilliseconds)
+TEST(GrowwRealResponseTest,
+     ReadsTheQuoteTimestampAsSecondsNotMilliseconds)
 {
     auto ltp = GrowwDataClient::parse_quote(read_real_fixture("quote.json"), "RELIANCE");
     ASSERT_TRUE(ltp.is_ok()) << ltp.error().describe();
@@ -569,9 +627,10 @@ TEST(GrowwRealResponseTest, ReadsTheQuoteTimestampAsSecondsNotMilliseconds)
 }
 
 // The documented form still works, so both are handled.
-TEST(GrowwRealResponseTest, StillAcceptsTheDocumentedMillisecondTimestamp)
+TEST(GrowwRealResponseTest,
+     StillAcceptsTheDocumentedMillisecondTimestamp)
 {
-    const char *body =
+    const char* body =
         R"({"status":"SUCCESS","payload":{"last_trade_time":1790332190000,"last_price":1226.0}})";
     auto ltp = GrowwDataClient::parse_quote(body, "RELIANCE");
     ASSERT_TRUE(ltp.is_ok());
@@ -580,14 +639,15 @@ TEST(GrowwRealResponseTest, StillAcceptsTheDocumentedMillisecondTimestamp)
 
 // The real candles have seven elements with a trailing null, and an ISO-8601 string
 // timestamp rather than epoch seconds. The docs say six elements and epoch seconds.
-TEST(GrowwRealResponseTest, ParsesRealCandlesWithIsoTimestampsAndASeventhField)
+TEST(GrowwRealResponseTest,
+     ParsesRealCandlesWithIsoTimestampsAndASeventhField)
 {
     auto bars = GrowwDataClient::parse_candles(read_real_fixture("candles_5minute.json"));
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
     ASSERT_EQ(bars.value().size(), 74u);
 
     // First candle: ["2026-09-25T09:15:00", 163.16, 163.16, 161.76, 161.76, 744635, null]
-    const Bar &first = bars.value().front();
+    const Bar& first = bars.value().front();
     EXPECT_EQ(first.date.to_string(), "2026-09-25");
     EXPECT_EQ(first.open.to_string(), "163.16");
     EXPECT_EQ(first.high.to_string(), "163.16");
@@ -595,7 +655,7 @@ TEST(GrowwRealResponseTest, ParsesRealCandlesWithIsoTimestampsAndASeventhField)
     EXPECT_EQ(first.close.to_string(), "161.76");
     EXPECT_EQ(first.volume, 744635);
 
-    const Bar &last = bars.value().back();
+    const Bar& last = bars.value().back();
     EXPECT_EQ(last.date.to_string(), "2026-09-25");
     EXPECT_EQ(last.close.to_string(), "164.02");
     EXPECT_EQ(last.volume, 106412);
@@ -603,11 +663,12 @@ TEST(GrowwRealResponseTest, ParsesRealCandlesWithIsoTimestampsAndASeventhField)
 
 // Every price in a whole real trading session must convert exactly. If any single one of
 // them needed sub-paisa precision, or tripped the exponent guard, this fails.
-TEST(GrowwRealResponseTest, ConvertsEveryPriceInARealSessionExactly)
+TEST(GrowwRealResponseTest,
+     ConvertsEveryPriceInARealSessionExactly)
 {
     auto bars = GrowwDataClient::parse_candles(read_real_fixture("candles_5minute.json"));
     ASSERT_TRUE(bars.is_ok()) << bars.error().describe();
-    for (const Bar &bar : bars.value())
+    for (const Bar& bar : bars.value())
     {
         EXPECT_TRUE(bar.open.is_positive()) << bar.date.to_string();
         EXPECT_TRUE(bar.close.is_positive());
@@ -619,19 +680,20 @@ TEST(GrowwRealResponseTest, ConvertsEveryPriceInARealSessionExactly)
 
 // On a real response the export parse and the decision parse must agree on every bar: the
 // exported text is the same number the bot would have used, not an approximation of it.
-TEST(GrowwRealResponseTest, TheExactParseAgreesWithTheStrictParseOnRealCandles)
+TEST(GrowwRealResponseTest,
+     TheExactParseAgreesWithTheStrictParseOnRealCandles)
 {
-    const std::string body = read_real_fixture("candles_5minute.json");
-    auto strict = GrowwDataClient::parse_candles(body);
-    auto exact = GrowwDataClient::parse_candles_exact(body);
+    const std::string body   = read_real_fixture("candles_5minute.json");
+    auto              strict = GrowwDataClient::parse_candles(body);
+    auto              exact  = GrowwDataClient::parse_candles_exact(body);
     ASSERT_TRUE(strict.is_ok()) << strict.error().describe();
     ASSERT_TRUE(exact.is_ok()) << exact.error().describe();
     ASSERT_EQ(exact.value().size(), strict.value().size());
 
     for (std::size_t i = 0; i < strict.value().size(); ++i)
     {
-        const Bar &s = strict.value()[i];
-        const DecimalBar &e = exact.value()[i];
+        const Bar&        s = strict.value()[i];
+        const DecimalBar& e = exact.value()[i];
         EXPECT_EQ(e.date, s.date);
         EXPECT_EQ(e.volume, s.volume);
         EXPECT_EQ(Paise::parse_rupees(e.open).value().raw(), s.open.raw()) << i;
@@ -643,7 +705,8 @@ TEST(GrowwRealResponseTest, TheExactParseAgreesWithTheStrictParseOnRealCandles)
 
 // The docs render quote's "ohlc" as a string; the real response has it as a nested object.
 // We read neither, but the envelope check must not be confused by it.
-TEST(GrowwRealResponseTest, IgnoresTheExtraQuoteFieldsIncludingNulls)
+TEST(GrowwRealResponseTest,
+     IgnoresTheExtraQuoteFieldsIncludingNulls)
 {
     // The real quote carries nulls (average_price, bid_price, market_cap) and a depth book.
     auto ltp = GrowwDataClient::parse_quote(read_real_fixture("quote.json"), "RELIANCE");

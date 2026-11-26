@@ -1,40 +1,44 @@
 #ifndef HFT_SYSTEM_SIGNALENGINE_H
 #define HFT_SYSTEM_SIGNALENGINE_H
 
-#include "../config/Config.h"
-#include "Strategy.h"
 #include <memory>
 #include <string>
 #include <vector>
 
-namespace hft_system {
+#include "../config/Config.h"
+#include "Strategy.h"
 
-struct Signal {
-    std::string symbol;
-    OrderDirection side;
-};
+namespace hft_system
+{
 
-// The backtester's signal side, for anything outside the engine that trades: hand it each
-// completed bar, and it answers with what the strategies say. That is all it does. It sizes
-// nothing, places nothing, tracks nothing and holds no money: those are the bot's job.
-//
-// The strategies are the same classes, built the same way, as in a backtest, so a signal here
-// is the signal the backtester would have given on the same bars.
-class SignalEngine {
-public:
-    // Throws std::invalid_argument for an unknown strategy name or bad parameters.
-    explicit SignalEngine(const std::vector<StrategyConfig>& strategies);
+    struct Signal
+    {
+        std::string    symbol;
+        OrderDirection side;
+    };
 
-    // A bar from before the session: builds indicators, never signals.
-    void warm_up(const MarketEvent& bar);
+    // The backtester's signal side, for anything outside the engine that trades: hand it each
+    // completed bar, and it answers with what the strategies say. That is all it does. It sizes
+    // nothing, places nothing, tracks nothing and holds no money: those are the bot's job.
+    //
+    // The strategies are the same classes, built the same way, as in a backtest, so a signal here
+    // is the signal the backtester would have given on the same bars.
+    class SignalEngine
+    {
+    public:
+        // Throws std::invalid_argument for an unknown strategy name or bad parameters.
+        explicit SignalEngine(const std::vector<StrategyConfig>& strategies);
 
-    // A completed bar: the signals it produces, possibly none.
-    std::vector<Signal> on_bar(const MarketEvent& bar);
+        // A bar from before the session: builds indicators, never signals.
+        void warm_up(const MarketEvent& bar);
 
-private:
-    std::vector<std::unique_ptr<Strategy>> strategies_;
-};
+        // A completed bar: the signals it produces, possibly none.
+        std::vector<Signal> on_bar(const MarketEvent& bar);
 
-} // namespace hft_system
+    private:
+        std::vector<std::unique_ptr<Strategy>> strategies_;
+    };
 
-#endif // HFT_SYSTEM_SIGNALENGINE_H
+}  // namespace hft_system
+
+#endif  // HFT_SYSTEM_SIGNALENGINE_H

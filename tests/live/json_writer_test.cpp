@@ -1,9 +1,8 @@
-#include "gtest/gtest.h"
-
-#include "live/core/JsonWriter.h"
-
 #include <string>
 #include <type_traits>
+
+#include "gtest/gtest.h"
+#include "live/core/JsonWriter.h"
 
 namespace
 {
@@ -17,9 +16,11 @@ namespace
     struct CanWriteValue : std::false_type
     {
     };
+
     template <typename T>
-    struct CanWriteValue<T, std::void_t<decltype(std::declval<hft_system::live::JsonWriter &>().value(
-                                std::declval<T>()))>> : std::true_type
+    struct CanWriteValue<T,
+                         std::void_t<decltype(std::declval<hft_system::live::JsonWriter&>().value(
+                             std::declval<T>()))>> : std::true_type
     {
     };
 
@@ -27,16 +28,19 @@ namespace
     struct CanWriteField : std::false_type
     {
     };
+
     template <typename T>
-    struct CanWriteField<T, std::void_t<decltype(std::declval<hft_system::live::JsonWriter &>().field(
-                                "k", std::declval<T>()))>> : std::true_type
+    struct CanWriteField<T,
+                         std::void_t<decltype(std::declval<hft_system::live::JsonWriter&>().field(
+                             "k", std::declval<T>()))>> : std::true_type
     {
     };
-} // namespace
+}  // namespace
 
 using namespace hft_system::live;
 
-TEST(JsonWriterTest, WritesAnEmptyObjectAndArray)
+TEST(JsonWriterTest,
+     WritesAnEmptyObjectAndArray)
 {
     JsonWriter object;
     object.begin_object().end_object();
@@ -48,25 +52,27 @@ TEST(JsonWriterTest, WritesAnEmptyObjectAndArray)
     EXPECT_EQ(array.str(), "[]");
 }
 
-TEST(JsonWriterTest, WritesFieldsWithCommasInTheRightPlaces)
+TEST(JsonWriterTest,
+     WritesFieldsWithCommasInTheRightPlaces)
 {
     JsonWriter w;
-    w.begin_object()
-        .field("a", std::int64_t{1})
-        .field("b", "two")
-        .field("c", true)
-        .end_object();
+    w.begin_object().field("a", std::int64_t{1}).field("b", "two").field("c", true).end_object();
     EXPECT_EQ(w.str(), R"({"a":1,"b":"two","c":true})");
 }
 
-TEST(JsonWriterTest, WritesNestedStructures)
+TEST(JsonWriterTest,
+     WritesNestedStructures)
 {
     JsonWriter w;
     w.begin_object()
         .key("items")
         .begin_array()
-        .begin_object().field("id", std::int64_t{1}).end_object()
-        .begin_object().field("id", std::int64_t{2}).end_object()
+        .begin_object()
+        .field("id", std::int64_t{1})
+        .end_object()
+        .begin_object()
+        .field("id", std::int64_t{2})
+        .end_object()
         .end_array()
         .field("count", std::int64_t{2})
         .end_object();
@@ -74,7 +80,8 @@ TEST(JsonWriterTest, WritesNestedStructures)
     EXPECT_TRUE(w.is_complete());
 }
 
-TEST(JsonWriterTest, WritesArraysOfScalars)
+TEST(JsonWriterTest,
+     WritesArraysOfScalars)
 {
     JsonWriter w;
     w.begin_array().value(std::int64_t{1}).value(std::int64_t{2}).value("three").end_array();
@@ -84,7 +91,8 @@ TEST(JsonWriterTest, WritesArraysOfScalars)
 // Regression: a string literal passed to value() used to be written as `true`, because
 // const char* -> bool is a standard conversion and beats the user-defined conversion to
 // string_view in overload resolution. A dedicated const char* overload fixes it.
-TEST(JsonWriterTest, WritesStringLiteralsAsStringsNotBooleans)
+TEST(JsonWriterTest,
+     WritesStringLiteralsAsStringsNotBooleans)
 {
     JsonWriter w;
     w.begin_array().value("text").value(true).value(std::string_view("view")).end_array();
@@ -95,14 +103,16 @@ TEST(JsonWriterTest, WritesStringLiteralsAsStringsNotBooleans)
     EXPECT_EQ(field_writer.str(), R"({"a":"text","b":true})");
 }
 
-TEST(JsonWriterTest, WritesNullAndBooleans)
+TEST(JsonWriterTest,
+     WritesNullAndBooleans)
 {
     JsonWriter w;
     w.begin_object().key("nothing").null_value().field("yes", true).field("no", false).end_object();
     EXPECT_EQ(w.str(), R"({"nothing":null,"yes":true,"no":false})");
 }
 
-TEST(JsonWriterTest, WritesNegativeAndLargeIntegers)
+TEST(JsonWriterTest,
+     WritesNegativeAndLargeIntegers)
 {
     JsonWriter w;
     w.begin_object()
@@ -114,35 +124,40 @@ TEST(JsonWriterTest, WritesNegativeAndLargeIntegers)
 
 // --- escaping ----------------------------------------------------------------
 
-TEST(JsonWriterTest, EscapesQuotesAndBackslashes)
+TEST(JsonWriterTest,
+     EscapesQuotesAndBackslashes)
 {
     JsonWriter w;
     w.begin_object().field("text", R"(a "quoted" \ backslash)").end_object();
     EXPECT_EQ(w.str(), R"({"text":"a \"quoted\" \\ backslash"})");
 }
 
-TEST(JsonWriterTest, EscapesControlCharacters)
+TEST(JsonWriterTest,
+     EscapesControlCharacters)
 {
     JsonWriter w;
     w.begin_object().field("text", std::string_view("line\nbreak\ttab\r\b\f")).end_object();
     EXPECT_EQ(w.str(), R"({"text":"line\nbreak\ttab\r\b\f"})");
 }
 
-TEST(JsonWriterTest, EscapesOtherControlCharactersAsUnicode)
+TEST(JsonWriterTest,
+     EscapesOtherControlCharactersAsUnicode)
 {
     JsonWriter w;
     w.begin_object().field("text", std::string_view("\x01\x1f", 2)).end_object();
     EXPECT_EQ(w.str(), R"({"text":"\u0001\u001f"})");
 }
 
-TEST(JsonWriterTest, PassesUtf8Through)
+TEST(JsonWriterTest,
+     PassesUtf8Through)
 {
     JsonWriter w;
     w.begin_object().field("symbol", "₹ रुपया").end_object();
     EXPECT_EQ(w.str(), R"({"symbol":"₹ रुपया"})");
 }
 
-TEST(JsonWriterTest, EscapesKeysToo)
+TEST(JsonWriterTest,
+     EscapesKeysToo)
 {
     JsonWriter w;
     w.begin_object().field("a\"b", std::int64_t{1}).end_object();
@@ -153,7 +168,8 @@ TEST(JsonWriterTest, EscapesKeysToo)
 
 // Money is emitted as an exact quoted decimal string, matching the config convention, so
 // that whatever reads it back cannot turn it into a double without choosing to.
-TEST(JsonWriterTest, WritesMoneyAsAnExactQuotedString)
+TEST(JsonWriterTest,
+     WritesMoneyAsAnExactQuotedString)
 {
     JsonWriter w;
     w.begin_object()
@@ -170,7 +186,8 @@ TEST(JsonWriterTest, WritesMoneyAsAnExactQuotedString)
 // deleted, so a price written as 142.55 is a compile error rather than a rounding bug in a
 // live order. These static_asserts document that guarantee and would fail if an overload
 // were ever added back.
-TEST(JsonWriterTest, CannotEmitFloatingPointNumbers)
+TEST(JsonWriterTest,
+     CannotEmitFloatingPointNumbers)
 {
     static_assert(!CanWriteValue<double>::value, "JsonWriter must not be able to write a double");
     static_assert(!CanWriteValue<float>::value, "JsonWriter must not be able to write a float");
@@ -189,7 +206,8 @@ TEST(JsonWriterTest, CannotEmitFloatingPointNumbers)
 
 // --- balance -----------------------------------------------------------------
 
-TEST(JsonWriterTest, ReportsUnbalancedOutput)
+TEST(JsonWriterTest,
+     ReportsUnbalancedOutput)
 {
     JsonWriter w;
     w.begin_object().field("a", std::int64_t{1});
@@ -198,11 +216,12 @@ TEST(JsonWriterTest, ReportsUnbalancedOutput)
     EXPECT_TRUE(w.is_complete());
 }
 
-TEST(JsonWriterTest, ReportsUnbalancedNesting)
+TEST(JsonWriterTest,
+     ReportsUnbalancedNesting)
 {
     JsonWriter w;
     w.begin_object().key("items").begin_array().end_array();
-    EXPECT_FALSE(w.is_complete()); // the object is still open
+    EXPECT_FALSE(w.is_complete());  // the object is still open
     w.end_object();
     EXPECT_TRUE(w.is_complete());
 }

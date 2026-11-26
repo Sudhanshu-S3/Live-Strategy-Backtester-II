@@ -1,12 +1,12 @@
 #include "../../../include/live/broker/PaperBroker.h"
 
-#include "../../../include/live/core/JsonWriter.h"
-#include "simdjson.h"
-
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
 #include <utility>
+
+#include "../../../include/live/core/JsonWriter.h"
+#include "simdjson.h"
 
 namespace hft_system::live
 {
@@ -14,70 +14,93 @@ namespace hft_system::live
     {
         // The account file records money as quoted decimal strings, exactly as the config
         // does, so that reading it back cannot go through a double.
-        Result<Paise> read_paise(const simdjson::dom::object &obj, std::string_view key)
+        Result<Paise> read_paise(const simdjson::dom::object& obj,
+                                 std::string_view             key)
         {
             std::string_view text;
             if (obj[key].get_string().get(text) != simdjson::SUCCESS)
             {
                 return Result<Paise>::fail(ErrorCode::PARSE,
-                                           "paper account field '" + std::string(key) +
+                                           "paper account field '" +
+                                               std::string(key) +
                                                "' is missing or is not a quoted decimal string");
             }
             return Paise::parse_rupees(text);
         }
 
-        Result<std::int64_t> read_int(const simdjson::dom::object &obj, std::string_view key)
+        Result<std::int64_t> read_int(const simdjson::dom::object& obj,
+                                      std::string_view             key)
         {
             std::int64_t value = 0;
             if (obj[key].get_int64().get(value) != simdjson::SUCCESS)
             {
                 return Result<std::int64_t>::fail(ErrorCode::PARSE,
-                                                  "paper account field '" + std::string(key) +
+                                                  "paper account field '" +
+                                                      std::string(key) +
                                                       "' is missing or is not an integer");
             }
             return Result<std::int64_t>::ok(value);
         }
 
-        Result<std::string> read_string(const simdjson::dom::object &obj, std::string_view key)
+        Result<std::string> read_string(const simdjson::dom::object& obj,
+                                        std::string_view             key)
         {
             std::string_view text;
             if (obj[key].get_string().get(text) != simdjson::SUCCESS)
             {
-                return Result<std::string>::fail(ErrorCode::PARSE,
-                                                 "paper account field '" + std::string(key) +
-                                                     "' is missing or is not a string");
+                return Result<std::string>::fail(
+                    ErrorCode::PARSE,
+                    "paper account field '" + std::string(key) + "' is missing or is not a string");
             }
             return Result<std::string>::ok(std::string(text));
         }
 
         OrderState state_from_string(std::string_view text)
         {
-            if (text == "PENDING") return OrderState::PENDING;
-            if (text == "OPEN") return OrderState::OPEN;
-            if (text == "PARTIALLY_FILLED") return OrderState::PARTIALLY_FILLED;
-            if (text == "FILLED") return OrderState::FILLED;
-            if (text == "CANCELLED") return OrderState::CANCELLED;
-            if (text == "REJECTED") return OrderState::REJECTED;
+            if (text == "PENDING")
+            {
+                return OrderState::PENDING;
+            }
+            if (text == "OPEN")
+            {
+                return OrderState::OPEN;
+            }
+            if (text == "PARTIALLY_FILLED")
+            {
+                return OrderState::PARTIALLY_FILLED;
+            }
+            if (text == "FILLED")
+            {
+                return OrderState::FILLED;
+            }
+            if (text == "CANCELLED")
+            {
+                return OrderState::CANCELLED;
+            }
+            if (text == "REJECTED")
+            {
+                return OrderState::REJECTED;
+            }
             return OrderState::UNKNOWN;
         }
-    } // namespace
+    }  // namespace
 
-    PaperBroker::PaperBroker(LiveConfig config,
+    PaperBroker::PaperBroker(LiveConfig                         config,
                              std::shared_ptr<IMarketDataSource> market_data,
-                             std::shared_ptr<IClock> clock,
-                             std::string account_file)
-        : config_(std::move(config)),
-          cost_model_(config_.costs),
-          market_data_(std::move(market_data)),
-          clock_(std::move(clock)),
-          account_file_(std::move(account_file)),
-          cash_(config_.paper.starting_cash)
+                             std::shared_ptr<IClock>            clock,
+                             std::string                        account_file)
+        : config_(std::move(config))
+        , cost_model_(config_.costs)
+        , market_data_(std::move(market_data))
+        , clock_(std::move(clock))
+        , account_file_(std::move(account_file))
+        , cash_(config_.paper.starting_cash)
     {
     }
 
     // --- market data, delegated --------------------------------------------------
 
-    Result<Ltp> PaperBroker::get_ltp(const std::string &trading_symbol)
+    Result<Ltp> PaperBroker::get_ltp(const std::string& trading_symbol)
     {
         if (!market_data_)
         {
@@ -86,8 +109,9 @@ namespace hft_system::live
         return market_data_->get_ltp(trading_symbol);
     }
 
-    Result<std::vector<Bar>> PaperBroker::get_daily_bars(const std::string &trading_symbol,
-                                                        IstDate from, IstDate to)
+    Result<std::vector<Bar>> PaperBroker::get_daily_bars(const std::string& trading_symbol,
+                                                         IstDate            from,
+                                                         IstDate            to)
     {
         if (!market_data_)
         {
@@ -110,7 +134,7 @@ namespace hft_system::live
     {
         std::vector<Holding> out;
         out.reserve(holdings_.size());
-        for (const auto &[symbol, holding] : holdings_)
+        for (const auto& [symbol, holding] : holdings_)
         {
             if (holding.total_quantity() != 0)
             {
@@ -138,7 +162,7 @@ namespace hft_system::live
         }
 
         // Re-evaluate resting orders so that a caller polling status sees fills happen.
-        for (auto &order : orders_)
+        for (auto& order : orders_)
         {
             if (!is_terminal(order.state))
             {
@@ -150,9 +174,10 @@ namespace hft_system::live
 
     // --- trading ----------------------------------------------------------------
 
-    void PaperBroker::set_forced_place_error(ErrorCode code, std::string message)
+    void PaperBroker::set_forced_place_error(ErrorCode   code,
+                                             std::string message)
     {
-        force_place_error_ = true;
+        force_place_error_  = true;
         forced_place_error_ = Error(code, std::move(message));
     }
 
@@ -161,7 +186,7 @@ namespace hft_system::live
         force_place_error_ = false;
     }
 
-    Result<std::string> PaperBroker::place_limit_order(const PlaceLimitOrderRequest &request)
+    Result<std::string> PaperBroker::place_limit_order(const PlaceLimitOrderRequest& request)
     {
         if (force_place_error_)
         {
@@ -170,31 +195,32 @@ namespace hft_system::live
 
         if (request.quantity <= 0)
         {
-            return Result<std::string>::fail(ErrorCode::INVALID_REQUEST,
-                                             "quantity must be positive, got " +
-                                                 std::to_string(request.quantity));
+            return Result<std::string>::fail(
+                ErrorCode::INVALID_REQUEST,
+                "quantity must be positive, got " + std::to_string(request.quantity));
         }
         if (!request.limit_price.is_positive())
         {
-            return Result<std::string>::fail(ErrorCode::INVALID_REQUEST,
-                                             "limit price must be positive, got " +
-                                                 request.limit_price.to_string());
+            return Result<std::string>::fail(
+                ErrorCode::INVALID_REQUEST,
+                "limit price must be positive, got " + request.limit_price.to_string());
         }
         // The same rule the real broker applies. Catching it here means a malformed tag
         // fails identically in paper and live, rather than only being discovered in live.
         if (!is_valid_order_reference(request.order_reference_id))
         {
-            return Result<std::string>::fail(
-                ErrorCode::INVALID_REQUEST,
-                "order_reference_id '" + request.order_reference_id +
-                    "' must be 8-20 alphanumeric characters");
+            return Result<std::string>::fail(ErrorCode::INVALID_REQUEST,
+                                             "order_reference_id '" +
+                                                 request.order_reference_id +
+                                                 "' must be 8-20 alphanumeric characters");
         }
         if (!is_on_tick(request.limit_price, config_.instrument.tick_size))
         {
-            return Result<std::string>::fail(
-                ErrorCode::INVALID_REQUEST,
-                "limit price " + request.limit_price.to_string() + " is not a multiple of the tick size " +
-                    config_.instrument.tick_size.to_string());
+            return Result<std::string>::fail(ErrorCode::INVALID_REQUEST,
+                                             "limit price " +
+                                                 request.limit_price.to_string() +
+                                                 " is not a multiple of the tick size " +
+                                                 config_.instrument.tick_size.to_string());
         }
 
         const IstDate today = ist_date_of(clock_->now());
@@ -211,11 +237,15 @@ namespace hft_system::live
             const std::int64_t sellable = sellable_quantity(request.trading_symbol);
             if (sellable < request.quantity)
             {
-                return Result<std::string>::fail(
-                    ErrorCode::ORDER_REJECTED,
-                    "cannot sell " + std::to_string(request.quantity) + " of " + request.trading_symbol +
-                        ": only " + std::to_string(sellable) +
-                        (allow_same_day_sell_ ? " held" : " settled") + "; short selling is not permitted");
+                return Result<std::string>::fail(ErrorCode::ORDER_REJECTED,
+                                                 "cannot sell " +
+                                                     std::to_string(request.quantity) +
+                                                     " of " +
+                                                     request.trading_symbol +
+                                                     ": only " +
+                                                     std::to_string(sellable) +
+                                                     (allow_same_day_sell_ ? " held" : " settled") +
+                                                     "; short selling is not permitted");
             }
         }
 
@@ -223,15 +253,15 @@ namespace hft_system::live
         std::snprintf(id_text, sizeof(id_text), "PAPER-%06d", next_order_number_++);
 
         BrokerOrder order;
-        order.broker_order_id = id_text;
+        order.broker_order_id    = id_text;
         order.order_reference_id = request.order_reference_id;
-        order.trading_symbol = request.trading_symbol;
-        order.side = request.side;
-        order.quantity = request.quantity;
-        order.filled_quantity = 0;
-        order.limit_price = request.limit_price;
-        order.state = OrderState::OPEN;
-        order.status_message = "accepted by paper broker";
+        order.trading_symbol     = request.trading_symbol;
+        order.side               = request.side;
+        order.quantity           = request.quantity;
+        order.filled_quantity    = 0;
+        order.limit_price        = request.limit_price;
+        order.state              = OrderState::OPEN;
+        order.status_message     = "accepted by paper broker";
 
         try_fill(order);
         orders_.push_back(order);
@@ -239,9 +269,9 @@ namespace hft_system::live
         return Result<std::string>::ok(order.broker_order_id);
     }
 
-    Status PaperBroker::cancel_order(const std::string &broker_order_id)
+    Status PaperBroker::cancel_order(const std::string& broker_order_id)
     {
-        for (auto &order : orders_)
+        for (auto& order : orders_)
         {
             if (order.broker_order_id != broker_order_id)
             {
@@ -254,16 +284,16 @@ namespace hft_system::live
                 // shutdown into a halt.
                 return ok_status();
             }
-            order.state = OrderState::CANCELLED;
+            order.state          = OrderState::CANCELLED;
             order.status_message = "cancelled by paper broker";
             return ok_status();
         }
         return fail_status(ErrorCode::NOT_FOUND, "no such order '" + broker_order_id + "'");
     }
 
-    Result<BrokerOrder> PaperBroker::get_order_status(const std::string &broker_order_id)
+    Result<BrokerOrder> PaperBroker::get_order_status(const std::string& broker_order_id)
     {
-        for (auto &order : orders_)
+        for (auto& order : orders_)
         {
             if (order.broker_order_id != broker_order_id)
             {
@@ -275,12 +305,13 @@ namespace hft_system::live
             }
             return Result<BrokerOrder>::ok(order);
         }
-        return Result<BrokerOrder>::fail(ErrorCode::NOT_FOUND, "no such order '" + broker_order_id + "'");
+        return Result<BrokerOrder>::fail(ErrorCode::NOT_FOUND,
+                                         "no such order '" + broker_order_id + "'");
     }
 
     // --- fill simulation --------------------------------------------------------
 
-    void PaperBroker::try_fill(BrokerOrder &order)
+    void PaperBroker::try_fill(BrokerOrder& order)
     {
         auto ltp = get_ltp(order.trading_symbol);
         if (ltp.is_err())
@@ -290,7 +321,7 @@ namespace hft_system::live
             return;
         }
 
-        const Paise market = ltp.value().price;
+        const Paise        market    = ltp.value().price;
         const std::int64_t remaining = order.remaining_quantity();
         if (remaining <= 0)
         {
@@ -305,7 +336,7 @@ namespace hft_system::live
         {
             if (market > order.limit_price)
             {
-                return; // has not crossed: rest at the exchange
+                return;  // has not crossed: rest at the exchange
             }
             // Pay up to the slipped price, but never more than the limit: that is what a
             // limit order guarantees.
@@ -330,10 +361,12 @@ namespace hft_system::live
         settle_fill(order, fill_quantity, fill_price);
     }
 
-    void PaperBroker::settle_fill(BrokerOrder &order, std::int64_t fill_quantity, Paise fill_price)
+    void PaperBroker::settle_fill(BrokerOrder& order,
+                                  std::int64_t fill_quantity,
+                                  Paise        fill_price)
     {
-        const Side side = order.side;
-        auto costs = cost_model_.compute(side, fill_price, fill_quantity);
+        const Side side  = order.side;
+        auto       costs = cost_model_.compute(side, fill_price, fill_quantity);
         if (costs.is_err())
         {
             return;
@@ -347,20 +380,22 @@ namespace hft_system::live
                 // The simulated account cannot cover it. Reject rather than allow negative
                 // cash, so paper mode surfaces the same INSUFFICIENT_FUNDS shape that live
                 // would, instead of quietly running an overdraft.
-                order.state = OrderState::REJECTED;
-                order.status_message = "insufficient simulated funds: need " + debit.to_string() +
-                                       ", have " + cash_.to_string();
+                order.state          = OrderState::REJECTED;
+                order.status_message = "insufficient simulated funds: need " +
+                                       debit.to_string() +
+                                       ", have " +
+                                       cash_.to_string();
                 return;
             }
             cash_ -= debit;
 
-            Holding &holding = holdings_[order.trading_symbol];
+            Holding& holding       = holdings_[order.trading_symbol];
             holding.trading_symbol = order.trading_symbol;
 
             // Weighted average cost over the whole position, in paise throughout.
             const std::int64_t old_quantity = holding.total_quantity();
-            const Paise old_value = holding.average_price * old_quantity;
-            const Paise new_value = old_value + (fill_price * fill_quantity);
+            const Paise        old_value    = holding.average_price * old_quantity;
+            const Paise        new_value    = old_value + (fill_price * fill_quantity);
             const std::int64_t new_quantity = old_quantity + fill_quantity;
             holding.average_price = new_value.divided_by(new_quantity, Rounding::NEAREST_HALF_UP);
 
@@ -373,14 +408,14 @@ namespace hft_system::live
         {
             cash_ += costs.value().net_credit_for_sell();
 
-            Holding &holding = holdings_[order.trading_symbol];
+            Holding&     holding      = holdings_[order.trading_symbol];
             std::int64_t from_settled = fill_quantity;
             if (allow_same_day_sell_)
             {
                 // An intraday square-off sells what was bought today first.
-                const std::int64_t from_today = std::min(fill_quantity, holding.t1_quantity);
-                holding.t1_quantity -= from_today;
-                from_settled -= from_today;
+                const std::int64_t from_today  = std::min(fill_quantity, holding.t1_quantity);
+                holding.t1_quantity           -= from_today;
+                from_settled                  -= from_today;
             }
             holding.quantity -= from_settled;
             if (holding.total_quantity() == 0)
@@ -390,28 +425,34 @@ namespace hft_system::live
         }
 
         // Volume-weighted average fill price across partial fills.
-        const Paise previous_value = order.average_fill_price * order.filled_quantity;
-        const Paise added_value = fill_price * fill_quantity;
-        order.filled_quantity += fill_quantity;
+        const Paise previous_value  = order.average_fill_price * order.filled_quantity;
+        const Paise added_value     = fill_price * fill_quantity;
+        order.filled_quantity      += fill_quantity;
         order.average_fill_price =
-            (previous_value + added_value).divided_by(order.filled_quantity, Rounding::NEAREST_HALF_UP);
+            (previous_value + added_value)
+                .divided_by(order.filled_quantity, Rounding::NEAREST_HALF_UP);
 
-        order.state = (order.remaining_quantity() == 0) ? OrderState::FILLED
-                                                        : OrderState::PARTIALLY_FILLED;
-        order.status_message = "filled " + std::to_string(order.filled_quantity) + " of " +
-                               std::to_string(order.quantity) + " at " +
+        order.state =
+            (order.remaining_quantity() == 0) ? OrderState::FILLED : OrderState::PARTIALLY_FILLED;
+        order.status_message = "filled " +
+                               std::to_string(order.filled_quantity) +
+                               " of " +
+                               std::to_string(order.quantity) +
+                               " at " +
                                order.average_fill_price.to_string();
     }
 
-    std::int64_t PaperBroker::sellable_quantity(const std::string &trading_symbol) const
+    std::int64_t PaperBroker::sellable_quantity(const std::string& trading_symbol) const
     {
         const auto it = holdings_.find(trading_symbol);
         if (it == holdings_.end())
+        {
             return 0;
+        }
         return it->second.quantity + (allow_same_day_sell_ ? it->second.t1_quantity : 0);
     }
 
-    std::int64_t PaperBroker::holding_quantity(const std::string &trading_symbol) const
+    std::int64_t PaperBroker::holding_quantity(const std::string& trading_symbol) const
     {
         const auto it = holdings_.find(trading_symbol);
         return it == holdings_.end() ? 0 : it->second.total_quantity();
@@ -430,7 +471,7 @@ namespace hft_system::live
         w.field("orders_date", std::string_view(orders_date_text));
 
         w.key("holdings").begin_array();
-        for (const auto &[symbol, holding] : holdings_)
+        for (const auto& [symbol, holding] : holdings_)
         {
             w.begin_object();
             w.field("trading_symbol", std::string_view(holding.trading_symbol));
@@ -442,7 +483,7 @@ namespace hft_system::live
         w.end_array();
 
         w.key("orders").begin_array();
-        for (const auto &order : orders_)
+        for (const auto& order : orders_)
         {
             w.begin_object();
             w.field("broker_order_id", std::string_view(order.broker_order_id));
@@ -468,8 +509,9 @@ namespace hft_system::live
         std::ofstream file(account_file_, std::ios::trunc);
         if (!file)
         {
-            return fail_status(ErrorCode::INTERNAL,
-                               "could not open paper account file '" + account_file_ + "' for writing");
+            return fail_status(
+                ErrorCode::INTERNAL,
+                "could not open paper account file '" + account_file_ + "' for writing");
         }
         file << w.str() << "\n";
         if (!file)
@@ -496,7 +538,7 @@ namespace hft_system::live
             return ok_status();
         }
 
-        simdjson::dom::parser parser;
+        simdjson::dom::parser  parser;
         simdjson::dom::element doc;
         if (parser.parse(text).get(doc) != simdjson::SUCCESS)
         {
@@ -504,7 +546,8 @@ namespace hft_system::live
             // that would erase the record of everything the account has done. Fail, and
             // let a human look at it.
             return fail_status(ErrorCode::PARSE,
-                               "paper account file '" + account_file_ +
+                               "paper account file '" +
+                                   account_file_ +
                                    "' exists but is not valid JSON; refusing to reset the account");
         }
 
@@ -545,29 +588,43 @@ namespace hft_system::live
         simdjson::dom::array holdings_array;
         if (root["holdings"].get_array().get(holdings_array) != simdjson::SUCCESS)
         {
-            return fail_status(ErrorCode::PARSE, "paper account 'holdings' is missing or not an array");
+            return fail_status(ErrorCode::PARSE,
+                               "paper account 'holdings' is missing or not an array");
         }
         for (auto entry : holdings_array)
         {
             simdjson::dom::object obj;
             if (entry.get(obj) != simdjson::SUCCESS)
             {
-                return fail_status(ErrorCode::PARSE, "paper account holding entry is not an object");
+                return fail_status(ErrorCode::PARSE,
+                                   "paper account holding entry is not an object");
             }
             Holding holding;
-            auto symbol = read_string(obj, "trading_symbol");
-            auto quantity = read_int(obj, "quantity");
-            auto t1 = read_int(obj, "t1_quantity");
-            auto average = read_paise(obj, "average_price");
-            if (symbol.is_err()) return fail_status(symbol.error().code, symbol.error().message);
-            if (quantity.is_err()) return fail_status(quantity.error().code, quantity.error().message);
-            if (t1.is_err()) return fail_status(t1.error().code, t1.error().message);
-            if (average.is_err()) return fail_status(average.error().code, average.error().message);
+            auto    symbol   = read_string(obj, "trading_symbol");
+            auto    quantity = read_int(obj, "quantity");
+            auto    t1       = read_int(obj, "t1_quantity");
+            auto    average  = read_paise(obj, "average_price");
+            if (symbol.is_err())
+            {
+                return fail_status(symbol.error().code, symbol.error().message);
+            }
+            if (quantity.is_err())
+            {
+                return fail_status(quantity.error().code, quantity.error().message);
+            }
+            if (t1.is_err())
+            {
+                return fail_status(t1.error().code, t1.error().message);
+            }
+            if (average.is_err())
+            {
+                return fail_status(average.error().code, average.error().message);
+            }
 
-            holding.trading_symbol = symbol.value();
-            holding.quantity = quantity.value();
-            holding.t1_quantity = t1.value();
-            holding.average_price = average.value();
+            holding.trading_symbol            = symbol.value();
+            holding.quantity                  = quantity.value();
+            holding.t1_quantity               = t1.value();
+            holding.average_price             = average.value();
             holdings_[holding.trading_symbol] = holding;
         }
 
@@ -575,7 +632,8 @@ namespace hft_system::live
         simdjson::dom::array orders_array;
         if (root["orders"].get_array().get(orders_array) != simdjson::SUCCESS)
         {
-            return fail_status(ErrorCode::PARSE, "paper account 'orders' is missing or not an array");
+            return fail_status(ErrorCode::PARSE,
+                               "paper account 'orders' is missing or not an array");
         }
         for (auto entry : orders_array)
         {
@@ -585,41 +643,71 @@ namespace hft_system::live
                 return fail_status(ErrorCode::PARSE, "paper account order entry is not an object");
             }
             BrokerOrder order;
-            auto id = read_string(obj, "broker_order_id");
-            auto reference = read_string(obj, "order_reference_id");
-            auto symbol = read_string(obj, "trading_symbol");
-            auto side = read_string(obj, "side");
-            auto quantity = read_int(obj, "quantity");
-            auto filled = read_int(obj, "filled_quantity");
-            auto limit = read_paise(obj, "limit_price");
-            auto average = read_paise(obj, "average_fill_price");
-            auto state = read_string(obj, "state");
-            auto message = read_string(obj, "status_message");
-            if (id.is_err()) return fail_status(id.error().code, id.error().message);
-            if (reference.is_err()) return fail_status(reference.error().code, reference.error().message);
-            if (symbol.is_err()) return fail_status(symbol.error().code, symbol.error().message);
-            if (side.is_err()) return fail_status(side.error().code, side.error().message);
-            if (quantity.is_err()) return fail_status(quantity.error().code, quantity.error().message);
-            if (filled.is_err()) return fail_status(filled.error().code, filled.error().message);
-            if (limit.is_err()) return fail_status(limit.error().code, limit.error().message);
-            if (average.is_err()) return fail_status(average.error().code, average.error().message);
-            if (state.is_err()) return fail_status(state.error().code, state.error().message);
-            if (message.is_err()) return fail_status(message.error().code, message.error().message);
+            auto        id        = read_string(obj, "broker_order_id");
+            auto        reference = read_string(obj, "order_reference_id");
+            auto        symbol    = read_string(obj, "trading_symbol");
+            auto        side      = read_string(obj, "side");
+            auto        quantity  = read_int(obj, "quantity");
+            auto        filled    = read_int(obj, "filled_quantity");
+            auto        limit     = read_paise(obj, "limit_price");
+            auto        average   = read_paise(obj, "average_fill_price");
+            auto        state     = read_string(obj, "state");
+            auto        message   = read_string(obj, "status_message");
+            if (id.is_err())
+            {
+                return fail_status(id.error().code, id.error().message);
+            }
+            if (reference.is_err())
+            {
+                return fail_status(reference.error().code, reference.error().message);
+            }
+            if (symbol.is_err())
+            {
+                return fail_status(symbol.error().code, symbol.error().message);
+            }
+            if (side.is_err())
+            {
+                return fail_status(side.error().code, side.error().message);
+            }
+            if (quantity.is_err())
+            {
+                return fail_status(quantity.error().code, quantity.error().message);
+            }
+            if (filled.is_err())
+            {
+                return fail_status(filled.error().code, filled.error().message);
+            }
+            if (limit.is_err())
+            {
+                return fail_status(limit.error().code, limit.error().message);
+            }
+            if (average.is_err())
+            {
+                return fail_status(average.error().code, average.error().message);
+            }
+            if (state.is_err())
+            {
+                return fail_status(state.error().code, state.error().message);
+            }
+            if (message.is_err())
+            {
+                return fail_status(message.error().code, message.error().message);
+            }
 
-            order.broker_order_id = id.value();
+            order.broker_order_id    = id.value();
             order.order_reference_id = reference.value();
-            order.trading_symbol = symbol.value();
-            order.side = (side.value() == "SELL") ? Side::SELL : Side::BUY;
-            order.quantity = quantity.value();
-            order.filled_quantity = filled.value();
-            order.limit_price = limit.value();
+            order.trading_symbol     = symbol.value();
+            order.side               = (side.value() == "SELL") ? Side::SELL : Side::BUY;
+            order.quantity           = quantity.value();
+            order.filled_quantity    = filled.value();
+            order.limit_price        = limit.value();
             order.average_fill_price = average.value();
-            order.state = state_from_string(state.value());
-            order.status_message = message.value();
+            order.state              = state_from_string(state.value());
+            order.status_message     = message.value();
             orders_.push_back(order);
         }
 
         return ok_status();
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

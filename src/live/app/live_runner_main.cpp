@@ -23,6 +23,13 @@
 // Exit codes: 0 when the day reached a deliberate conclusion, non-zero on anything uncertain,
 // blocked or halted (constraint 7).
 
+#include <chrono>
+#include <filesystem>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <thread>
+
 #include "../../../include/live/app/LiveRunner.h"
 #include "../../../include/live/broker/CprHttpClient.h"
 #include "../../../include/live/broker/GrowwDataClient.h"
@@ -31,13 +38,6 @@
 #include "../../../include/live/ops/TokenFile.h"
 #include "../../../include/live/state/StateStore.h"
 
-#include <chrono>
-#include <filesystem>
-#include <iostream>
-#include <memory>
-#include <string>
-#include <thread>
-
 using namespace hft_system::live;
 
 namespace
@@ -45,10 +45,10 @@ namespace
     struct Options
     {
         std::string config_path = std::string(PROJECT_SOURCE_DIR) + "/config/live.json";
-        std::string costs_path = std::string(PROJECT_SOURCE_DIR) + "/config/costs.json";
+        std::string costs_path  = std::string(PROJECT_SOURCE_DIR) + "/config/costs.json";
         std::string token_path;
-        bool live_flag = false;
-        int watch_seconds = 0;
+        bool        live_flag     = false;
+        int         watch_seconds = 0;
     };
 
     void print_usage()
@@ -64,12 +64,16 @@ namespace
             << "  --help\n";
     }
 
-    bool parse_options(int argc, char **argv, Options &options, bool &wants_help)
+    bool parse_options(int      argc,
+                       char**   argv,
+                       Options& options,
+                       bool&    wants_help)
     {
         for (int i = 1; i < argc; ++i)
         {
-            const std::string flag = argv[i];
-            auto value = [&](std::string &target) {
+            const std::string flag  = argv[i];
+            auto              value = [&](std::string& target)
+            {
                 if (i + 1 >= argc)
                 {
                     std::cerr << "error: " << flag << " needs a value\n";
@@ -79,29 +83,68 @@ namespace
                 return true;
             };
 
-            if (flag == "--help" || flag == "-h") { wants_help = true; return true; }
-            else if (flag == "--config") { if (!value(options.config_path)) return false; }
-            else if (flag == "--costs") { if (!value(options.costs_path)) return false; }
-            else if (flag == "--token") { if (!value(options.token_path)) return false; }
-            else if (flag == "--live") { options.live_flag = true; }
+            if (flag == "--help" || flag == "-h")
+            {
+                wants_help = true;
+                return true;
+            }
+            else if (flag == "--config")
+            {
+                if (!value(options.config_path))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--costs")
+            {
+                if (!value(options.costs_path))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--token")
+            {
+                if (!value(options.token_path))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--live")
+            {
+                options.live_flag = true;
+            }
             else if (flag == "--watch")
             {
                 std::string text;
-                if (!value(text)) return false;
-                try { options.watch_seconds = std::stoi(text); }
-                catch (...) { std::cerr << "error: --watch needs a number of seconds\n"; return false; }
+                if (!value(text))
+                {
+                    return false;
+                }
+                try
+                {
+                    options.watch_seconds = std::stoi(text);
+                }
+                catch (...)
+                {
+                    std::cerr << "error: --watch needs a number of seconds\n";
+                    return false;
+                }
                 if (options.watch_seconds < 1)
                 {
                     std::cerr << "error: --watch must be at least 1 second\n";
                     return false;
                 }
             }
-            else { std::cerr << "error: unknown option '" << flag << "'\n"; return false; }
+            else
+            {
+                std::cerr << "error: unknown option '" << flag << "'\n";
+                return false;
+            }
         }
         return true;
     }
 
-    void print_report(const RunReport &report)
+    void print_report(const RunReport& report)
     {
         std::cout << "\nOutcome\n-------\n"
                   << "  result      : " << RunReport::to_string(report.outcome) << "\n"
@@ -112,8 +155,8 @@ namespace
             std::cout << "  signal      : " << to_string(report.decision.signal) << "\n"
                       << "  as of bar   : " << report.decision.as_of.to_string() << "\n"
                       << "  prev close  : " << report.decision.previous_close.to_string() << "\n"
-                      << "  SMA(" << report.decision.sma_length << ")     : "
-                      << report.decision.sma.to_string() << "\n";
+                      << "  SMA(" << report.decision.sma_length
+                      << ")     : " << report.decision.sma.to_string() << "\n";
         }
 
         std::cout << "  cash        : " << report.cash.to_string() << "\n"
@@ -134,17 +177,25 @@ namespace
             std::cout << "\nDetail\n------\n" << report.detail << "\n";
         }
     }
-} // namespace
+}  // namespace
 
-int main(int argc, char **argv)
+int main(int    argc,
+         char** argv)
 {
     Options options;
-    bool wants_help = false;
-    if (!parse_options(argc, argv, options, wants_help)) { return 2; }
-    if (wants_help) { print_usage(); return 0; }
+    bool    wants_help = false;
+    if (!parse_options(argc, argv, options, wants_help))
+    {
+        return 2;
+    }
+    if (wants_help)
+    {
+        print_usage();
+        return 0;
+    }
 
-    auto clock = std::make_shared<SystemClock>();
-    const Instant now = clock->now();
+    auto          clock = std::make_shared<SystemClock>();
+    const Instant now   = clock->now();
 
     auto config_result = LiveConfigParser::parse_files(options.config_path, options.costs_path);
     if (config_result.is_err())
@@ -181,7 +232,7 @@ int main(int argc, char **argv)
               << format_ist(token.value().expires_at) << "\n";
 
     // --- market data comes from Groww; the account is simulated unless live ---
-    auto http = std::make_shared<CprHttpClient>();
+    auto http        = std::make_shared<CprHttpClient>();
     auto market_data = std::make_shared<GrowwDataClient>(http, token.value().value);
 
     std::error_code ec;
@@ -207,7 +258,7 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    auto store = std::make_shared<StateStore>();
+    auto store  = std::make_shared<StateStore>();
     auto opened = store->open(config.paths.database);
     if (opened.is_err())
     {
@@ -236,8 +287,8 @@ int main(int argc, char **argv)
     // fresh quote on every tick. It places nothing, whatever it sees.
     if (options.watch_seconds > 0)
     {
-        std::cout << "\nWatching the live price every " << options.watch_seconds
-                  << "s until " << config.market_hours.close.to_string()
+        std::cout << "\nWatching the live price every " << options.watch_seconds << "s until "
+                  << config.market_hours.close.to_string()
                   << " IST. Places nothing. Ctrl-C to stop.\n";
 
         while (true)
@@ -253,14 +304,14 @@ int main(int argc, char **argv)
             auto ltp = market_data->get_ltp(config.instrument.trading_symbol);
             if (ltp.is_err())
             {
-                std::cout << "  " << format_ist(tick) << "  quote error: "
-                          << ltp.error().describe() << "\n";
+                std::cout << "  " << format_ist(tick) << "  quote error: " << ltp.error().describe()
+                          << "\n";
             }
             else
             {
-                const auto age = std::chrono::duration_cast<std::chrono::seconds>(
-                                     tick - ltp.value().as_of)
-                                     .count();
+                const auto age =
+                    std::chrono::duration_cast<std::chrono::seconds>(tick - ltp.value().as_of)
+                        .count();
                 const bool fresh = age <= config.risk.max_ltp_age_seconds;
                 std::cout << "  " << format_ist(tick) << "  last " << ltp.value().price.to_string()
                           << "  age " << age << "s  " << (fresh ? "fresh" : "STALE")

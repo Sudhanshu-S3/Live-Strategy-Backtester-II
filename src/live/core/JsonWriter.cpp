@@ -28,33 +28,47 @@ namespace hft_system::live
         {
             switch (c)
             {
-            case '"':  out_ += "\\\""; break;
-            case '\\': out_ += "\\\\"; break;
-            case '\b': out_ += "\\b";  break;
-            case '\f': out_ += "\\f";  break;
-            case '\n': out_ += "\\n";  break;
-            case '\r': out_ += "\\r";  break;
-            case '\t': out_ += "\\t";  break;
-            default:
-                if (c < 0x20)
-                {
-                    // Remaining control characters must be escaped to stay valid JSON.
-                    char buffer[7];
-                    std::snprintf(buffer, sizeof(buffer), "\\u%04x", c);
-                    out_ += buffer;
-                }
-                else
-                {
-                    // Bytes >= 0x20 pass through, which keeps valid UTF-8 intact.
-                    out_ += static_cast<char>(c);
-                }
-                break;
+                case '"':
+                    out_ += "\\\"";
+                    break;
+                case '\\':
+                    out_ += "\\\\";
+                    break;
+                case '\b':
+                    out_ += "\\b";
+                    break;
+                case '\f':
+                    out_ += "\\f";
+                    break;
+                case '\n':
+                    out_ += "\\n";
+                    break;
+                case '\r':
+                    out_ += "\\r";
+                    break;
+                case '\t':
+                    out_ += "\\t";
+                    break;
+                default:
+                    if (c < 0x20)
+                    {
+                        // Remaining control characters must be escaped to stay valid JSON.
+                        char buffer[7];
+                        std::snprintf(buffer, sizeof(buffer), "\\u%04x", c);
+                        out_ += buffer;
+                    }
+                    else
+                    {
+                        // Bytes >= 0x20 pass through, which keeps valid UTF-8 intact.
+                        out_ += static_cast<char>(c);
+                    }
+                    break;
             }
         }
         out_ += '"';
     }
 
-    JsonWriter &JsonWriter::begin_object()
+    JsonWriter& JsonWriter::begin_object()
     {
         separate();
         out_ += '{';
@@ -63,7 +77,7 @@ namespace hft_system::live
         return *this;
     }
 
-    JsonWriter &JsonWriter::end_object()
+    JsonWriter& JsonWriter::end_object()
     {
         out_ += '}';
         if (!stack_.empty())
@@ -71,11 +85,11 @@ namespace hft_system::live
             stack_.pop_back();
         }
         needs_comma_ = true;
-        after_key_ = false;
+        after_key_   = false;
         return *this;
     }
 
-    JsonWriter &JsonWriter::begin_array()
+    JsonWriter& JsonWriter::begin_array()
     {
         separate();
         out_ += '[';
@@ -84,7 +98,7 @@ namespace hft_system::live
         return *this;
     }
 
-    JsonWriter &JsonWriter::end_array()
+    JsonWriter& JsonWriter::end_array()
     {
         out_ += ']';
         if (!stack_.empty())
@@ -92,53 +106,53 @@ namespace hft_system::live
             stack_.pop_back();
         }
         needs_comma_ = true;
-        after_key_ = false;
+        after_key_   = false;
         return *this;
     }
 
-    JsonWriter &JsonWriter::key(std::string_view name)
+    JsonWriter& JsonWriter::key(std::string_view name)
     {
         separate();
         write_escaped(name);
-        out_ += ':';
-        after_key_ = true;
+        out_       += ':';
+        after_key_  = true;
         return *this;
     }
 
-    JsonWriter &JsonWriter::value(std::string_view text)
+    JsonWriter& JsonWriter::value(std::string_view text)
     {
         separate();
         write_escaped(text);
         return *this;
     }
 
-    JsonWriter &JsonWriter::value(const char *text)
+    JsonWriter& JsonWriter::value(const char* text)
     {
         return value(text == nullptr ? std::string_view() : std::string_view(text));
     }
 
-    JsonWriter &JsonWriter::value(std::int64_t number)
+    JsonWriter& JsonWriter::value(std::int64_t number)
     {
         separate();
         out_ += std::to_string(number);
         return *this;
     }
 
-    JsonWriter &JsonWriter::value(bool flag)
+    JsonWriter& JsonWriter::value(bool flag)
     {
         separate();
         out_ += flag ? "true" : "false";
         return *this;
     }
 
-    JsonWriter &JsonWriter::null_value()
+    JsonWriter& JsonWriter::null_value()
     {
         separate();
         out_ += "null";
         return *this;
     }
 
-    JsonWriter &JsonWriter::value(Paise amount)
+    JsonWriter& JsonWriter::value(Paise amount)
     {
         // Quoted, exactly as the config files hold money, so a reader cannot parse it
         // into a double without deliberately choosing to. The string is held in a named
@@ -148,34 +162,40 @@ namespace hft_system::live
         return value(std::string_view(text));
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, std::string_view text)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  std::string_view text)
     {
         return key(name).value(text);
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, const char *text)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  const char*      text)
     {
         return key(name).value(std::string_view(text));
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, std::int64_t number)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  std::int64_t     number)
     {
         return key(name).value(number);
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, int number)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  int              number)
     {
         return key(name).value(static_cast<std::int64_t>(number));
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, bool flag)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  bool             flag)
     {
         return key(name).value(flag);
     }
 
-    JsonWriter &JsonWriter::field(std::string_view name, Paise amount)
+    JsonWriter& JsonWriter::field(std::string_view name,
+                                  Paise            amount)
     {
         return key(name).value(amount);
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

@@ -1,39 +1,44 @@
 #ifndef HFT_SYSTEM_MOVINGAVERAGECROSSSTRATEGY_H
 #define HFT_SYSTEM_MOVINGAVERAGECROSSSTRATEGY_H
 
-#include "Strategy.h"
-#include <string>
 #include <deque>
+#include <string>
 
-namespace hft_system {
+#include "Strategy.h"
 
-// Classic Simple-Moving-Average crossover strategy.
-//
-// Maintains a short and a long rolling average of the bar close price.
-//  - When the short SMA crosses ABOVE the long SMA -> bullish -> BUY.
-//  - When the short SMA crosses BELOW the long SMA -> bearish -> SELL.
-// A signal is only emitted on the bar where the crossover actually happens,
-// so it does not spam an order on every tick.
-class MovingAverageCrossStrategy : public Strategy {
-public:
-    MovingAverageCrossStrategy(std::string symbol, int short_window, int long_window);
+namespace hft_system
+{
 
-    std::unique_ptr<SignalEvent> calculate_signal(const MarketEvent& event) override;
+    // Classic Simple-Moving-Average crossover strategy.
+    //
+    // Maintains a short and a long rolling average of the bar close price.
+    //  - When the short SMA crosses ABOVE the long SMA -> bullish -> BUY.
+    //  - When the short SMA crosses BELOW the long SMA -> bearish -> SELL.
+    // A signal is only emitted on the bar where the crossover actually happens,
+    // so it does not spam an order on every tick.
+    class MovingAverageCrossStrategy : public Strategy
+    {
+    public:
+        MovingAverageCrossStrategy(std::string symbol,
+                                   int         short_window,
+                                   int         long_window);
 
-private:
-    std::string symbol_;
-    int short_window_;
-    int long_window_;
+        std::unique_ptr<SignalEvent> calculate_signal(const MarketEvent& event) override;
 
-    std::deque<double> short_prices_;
-    std::deque<double> long_prices_;
-    double short_sum_ = 0.0;
-    double long_sum_ = 0.0;
+    private:
+        std::string symbol_;
+        int         short_window_;
+        int         long_window_;
 
-    // -1 = short below long, +1 = short above long, 0 = not yet established.
-    int last_state_ = 0;
-};
+        std::deque<double> short_prices_;
+        std::deque<double> long_prices_;
+        double             short_sum_ = 0.0;
+        double             long_sum_  = 0.0;
 
-} // namespace hft_system
+        // -1 = short below long, +1 = short above long, 0 = not yet established.
+        int last_state_ = 0;
+    };
 
-#endif // HFT_SYSTEM_MOVINGAVERAGECROSSSTRATEGY_H
+}  // namespace hft_system
+
+#endif  // HFT_SYSTEM_MOVINGAVERAGECROSSSTRATEGY_H

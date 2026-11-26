@@ -1,6 +1,11 @@
 #ifndef HFT_SYSTEM_LIVE_LIVERUNNER_H
 #define HFT_SYSTEM_LIVE_LIVERUNNER_H
 
+#include <memory>
+#include <optional>
+#include <string>
+#include <vector>
+
 #include "../broker/CostModel.h"
 #include "../broker/IBroker.h"
 #include "../config/LiveConfig.h"
@@ -10,11 +15,6 @@
 #include "../state/StateStore.h"
 #include "../strategy/DailyTrendStrategy.h"
 
-#include <memory>
-#include <optional>
-#include <string>
-#include <vector>
-
 namespace hft_system::live
 {
 
@@ -23,38 +23,41 @@ namespace hft_system::live
     {
         enum class Outcome
         {
-            NO_ACTION,        // a decision was reached and it was "do nothing"
-            ORDER_PLACED,     // an order went to the broker
-            BLOCKED_BY_GUARD, // an order was wanted but a guard refused it
-            HALTED,           // KILL or HALT or a drawdown breach
-            NOT_TRADING,      // holiday, weekend, or outside market hours
-            FAILED            // anything uncertain: constraint 7
+            NO_ACTION,         // a decision was reached and it was "do nothing"
+            ORDER_PLACED,      // an order went to the broker
+            BLOCKED_BY_GUARD,  // an order was wanted but a guard refused it
+            HALTED,            // KILL or HALT or a drawdown breach
+            NOT_TRADING,       // holiday, weekend, or outside market hours
+            FAILED             // anything uncertain: constraint 7
         };
 
         Outcome outcome = Outcome::FAILED;
 
-        std::string summary;   // one line, suitable for a Telegram alert
-        std::string detail;    // the full account, for the log and the database
+        std::string summary;  // one line, suitable for a Telegram alert
+        std::string detail;   // the full account, for the log and the database
 
         // Populated when the run got far enough to have them.
-        bool have_decision = false;
-        TrendDecision decision;
+        bool                have_decision = false;
+        TrendDecision       decision;
         GuardChain::Outcome guard_outcome;
 
         std::string broker_order_id;
         std::string order_reference_id;
 
-        Paise cash;
-        Paise holdings_value;
-        Paise equity;
+        Paise        cash;
+        Paise        holdings_value;
+        Paise        equity;
         std::int64_t holding_quantity = 0;
 
-        bool placed_order() const { return outcome == Outcome::ORDER_PLACED; }
+        bool placed_order() const
+        {
+            return outcome == Outcome::ORDER_PLACED;
+        }
 
         // Constraint 7: any uncertainty exits non-zero.
         int exit_code() const;
 
-        static const char *to_string(Outcome outcome);
+        static const char* to_string(Outcome outcome);
     };
 
     // The bot.
@@ -78,9 +81,9 @@ namespace hft_system::live
     class LiveRunner
     {
     public:
-        LiveRunner(LiveConfig config,
-                   std::shared_ptr<IBroker> broker,
-                   std::shared_ptr<IClock> clock,
+        LiveRunner(LiveConfig                  config,
+                   std::shared_ptr<IBroker>    broker,
+                   std::shared_ptr<IClock>     clock,
                    std::shared_ptr<StateStore> store);
 
         // Runs one day. Never throws; every failure comes back in the report.
@@ -88,39 +91,47 @@ namespace hft_system::live
 
         // Whether real order placement is permitted. Requires BOTH live.enabled in config AND
         // the --live CLI flag. Paper and dry_run never need it.
-        void set_live_flag(bool present) { live_flag_present_ = present; }
+        void set_live_flag(bool present)
+        {
+            live_flag_present_ = present;
+        }
 
         // Swaps in a different guard chain, for tests that need to isolate one guard.
-        void set_guard_chain(GuardChain chain) { guards_ = std::move(chain); }
+        void set_guard_chain(GuardChain chain)
+        {
+            guards_ = std::move(chain);
+        }
 
     private:
         // Step 1. Returns a filled-in report when the run must stop here.
         std::optional<RunReport> session_check(Instant now);
 
         // Builds the order the signal implies, sized and priced from live data.
-        Result<PlaceLimitOrderRequest> build_order(const TrendDecision &decision, const Ltp &ltp,
-                                                  Side side, Paise available_funds,
-                                                  std::int64_t settled_quantity) const;
+        Result<PlaceLimitOrderRequest> build_order(const TrendDecision& decision,
+                                                   const Ltp&           ltp,
+                                                   Side                 side,
+                                                   Paise                available_funds,
+                                                   std::int64_t         settled_quantity) const;
 
         // Step 5.
-        Result<BrokerOrder> execute(const PlaceLimitOrderRequest &request);
+        Result<BrokerOrder> execute(const PlaceLimitOrderRequest& request);
 
-        bool is_trading_day(IstDate date) const;
-        bool within_market_hours(Instant now) const;
+        bool        is_trading_day(IstDate date) const;
+        bool        within_market_hours(Instant now) const;
         std::string kill_path() const;
         std::string halt_path() const;
-        Status create_halt_file(const std::string &reason) const;
+        Status      create_halt_file(const std::string& reason) const;
 
-        LiveConfig config_;
-        CostModel cost_model_;
-        std::shared_ptr<IBroker> broker_;
-        std::shared_ptr<IClock> clock_;
+        LiveConfig                  config_;
+        CostModel                   cost_model_;
+        std::shared_ptr<IBroker>    broker_;
+        std::shared_ptr<IClock>     clock_;
         std::shared_ptr<StateStore> store_;
-        DailyTrendStrategy strategy_;
-        GuardChain guards_;
-        bool live_flag_present_ = false;
+        DailyTrendStrategy          strategy_;
+        GuardChain                  guards_;
+        bool                        live_flag_present_ = false;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_LIVERUNNER_H
+#endif  // HFT_SYSTEM_LIVE_LIVERUNNER_H

@@ -1,11 +1,11 @@
 #ifndef HFT_SYSTEM_LIVE_HTTPCLIENT_H
 #define HFT_SYSTEM_LIVE_HTTPCLIENT_H
 
-#include "../core/Result.h"
-
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "../core/Result.h"
 
 namespace hft_system::live
 {
@@ -18,14 +18,14 @@ namespace hft_system::live
 
     struct HttpRequest
     {
-        std::string url;
+        std::string             url;
         std::vector<HttpHeader> headers;
-        int timeout_seconds = 10;
+        int                     timeout_seconds = 10;
     };
 
     struct HttpResponse
     {
-        long status_code = 0;
+        long        status_code = 0;
         std::string body;
     };
 
@@ -50,9 +50,9 @@ namespace hft_system::live
         // A non-2xx reply is returned as a successful Result with that status code: it is
         // the caller's job to interpret it. Only a transport failure — unreachable host,
         // timeout, TLS error — comes back as an error Result.
-        virtual Result<HttpResponse> get(const HttpRequest &request) = 0;
+        virtual Result<HttpResponse> get(const HttpRequest& request) = 0;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_HTTPCLIENT_H
+#endif  // HFT_SYSTEM_LIVE_HTTPCLIENT_H

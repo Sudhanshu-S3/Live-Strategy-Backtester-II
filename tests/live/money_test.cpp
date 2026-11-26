@@ -1,14 +1,15 @@
-#include "gtest/gtest.h"
-
 #include "live/core/Money.h"
 
 #include <limits>
+
+#include "gtest/gtest.h"
 
 using namespace hft_system::live;
 
 // --- parsing rupee amounts ---------------------------------------------------
 
-TEST(PaiseParseTest, ParsesWholeAndFractionalRupees)
+TEST(PaiseParseTest,
+     ParsesWholeAndFractionalRupees)
 {
     EXPECT_EQ(Paise::parse_rupees("0").value().raw(), 0);
     EXPECT_EQ(Paise::parse_rupees("1").value().raw(), 100);
@@ -20,7 +21,8 @@ TEST(PaiseParseTest, ParsesWholeAndFractionalRupees)
     EXPECT_EQ(Paise::parse_rupees(".05").value().raw(), 5);
 }
 
-TEST(PaiseParseTest, ParsesNegativeAmounts)
+TEST(PaiseParseTest,
+     ParsesNegativeAmounts)
 {
     EXPECT_EQ(Paise::parse_rupees("-1").value().raw(), -100);
     EXPECT_EQ(Paise::parse_rupees("-0.05").value().raw(), -5);
@@ -29,30 +31,34 @@ TEST(PaiseParseTest, ParsesNegativeAmounts)
 
 // The whole reason this type exists: a third decimal place is a mistake we must
 // surface, not round away. 10.005 rupees is not representable in paise.
-TEST(PaiseParseTest, RejectsMorePrecisionThanPaise)
+TEST(PaiseParseTest,
+     RejectsMorePrecisionThanPaise)
 {
     auto r = Paise::parse_rupees("10.005");
     ASSERT_TRUE(r.is_err());
     EXPECT_EQ(r.error().code, ErrorCode::PARSE);
 }
 
-TEST(PaiseParseTest, RejectsGarbage)
+TEST(PaiseParseTest,
+     RejectsGarbage)
 {
-    for (const char *bad : {"", " ", "abc", "1.2.3", "1,234", "1 ", "12e3", "--1", "1.", "-"})
+    for (const char* bad : {"", " ", "abc", "1.2.3", "1,234", "1 ", "12e3", "--1", "1.", "-"})
     {
         auto r = Paise::parse_rupees(bad);
         EXPECT_TRUE(r.is_err()) << "should have rejected '" << bad << "'";
     }
 }
 
-TEST(PaiseParseTest, TrailingDotIsRejectedButLeadingDotIsFine)
+TEST(PaiseParseTest,
+     TrailingDotIsRejectedButLeadingDotIsFine)
 {
     EXPECT_TRUE(Paise::parse_rupees("1.").is_err());
     EXPECT_TRUE(Paise::parse_rupees(".5").is_ok());
     EXPECT_EQ(Paise::parse_rupees(".5").value().raw(), 50);
 }
 
-TEST(PaiseParseTest, RejectsOverflow)
+TEST(PaiseParseTest,
+     RejectsOverflow)
 {
     auto r = Paise::parse_rupees("99999999999999999999");
     ASSERT_TRUE(r.is_err());
@@ -61,7 +67,8 @@ TEST(PaiseParseTest, RejectsOverflow)
 
 // --- formatting --------------------------------------------------------------
 
-TEST(PaiseFormatTest, AlwaysTwoDecimalPlaces)
+TEST(PaiseFormatTest,
+     AlwaysTwoDecimalPlaces)
 {
     EXPECT_EQ(Paise(0).to_string(), "0.00");
     EXPECT_EQ(Paise(5).to_string(), "0.05");
@@ -72,18 +79,20 @@ TEST(PaiseFormatTest, AlwaysTwoDecimalPlaces)
     EXPECT_EQ(Paise(-123456).to_string(), "-1234.56");
 }
 
-TEST(PaiseFormatTest, RoundTripsThroughParse)
+TEST(PaiseFormatTest,
+     RoundTripsThroughParse)
 {
     for (std::int64_t raw : {0LL, 1LL, 99LL, 100LL, 100000LL, -1LL, -123456LL})
     {
         const Paise original(raw);
-        auto reparsed = Paise::parse_rupees(original.to_string());
+        auto        reparsed = Paise::parse_rupees(original.to_string());
         ASSERT_TRUE(reparsed.is_ok()) << "failed on " << raw;
         EXPECT_EQ(reparsed.value().raw(), raw);
     }
 }
 
-TEST(PaiseFormatTest, HandlesIntMinWithoutOverflow)
+TEST(PaiseFormatTest,
+     HandlesIntMinWithoutOverflow)
 {
     // Negating INT64_MIN is undefined behaviour if done naively, so this is a
     // regression guard on the formatter's use of unsigned magnitude.
@@ -94,7 +103,8 @@ TEST(PaiseFormatTest, HandlesIntMinWithoutOverflow)
 
 // --- arithmetic --------------------------------------------------------------
 
-TEST(PaiseArithmeticTest, AddsSubtractsAndNegates)
+TEST(PaiseArithmeticTest,
+     AddsSubtractsAndNegates)
 {
     EXPECT_EQ((Paise(100) + Paise(50)).raw(), 150);
     EXPECT_EQ((Paise(100) - Paise(150)).raw(), -50);
@@ -106,14 +116,16 @@ TEST(PaiseArithmeticTest, AddsSubtractsAndNegates)
     EXPECT_EQ(acc.raw(), 200);
 }
 
-TEST(PaiseArithmeticTest, ScalesByIntegerQuantity)
+TEST(PaiseArithmeticTest,
+     ScalesByIntegerQuantity)
 {
     // 7 shares at 142.55 = 997.85
     EXPECT_EQ((Paise(14255) * 7).raw(), 99785);
     EXPECT_EQ((Paise(14255) * 0).raw(), 0);
 }
 
-TEST(PaiseArithmeticTest, DivisionRoundsAsAsked)
+TEST(PaiseArithmeticTest,
+     DivisionRoundsAsAsked)
 {
     // 100 paise split 3 ways = 33.333...
     EXPECT_EQ(Paise(100).divided_by(3, Rounding::DOWN).raw(), 33);
@@ -125,19 +137,22 @@ TEST(PaiseArithmeticTest, DivisionRoundsAsAsked)
     EXPECT_EQ(Paise(-5).divided_by(2, Rounding::NEAREST_HALF_UP).raw(), -3);
 }
 
-TEST(PaiseArithmeticTest, DivisionRoundsNegativesTowardsTheNamedDirection)
+TEST(PaiseArithmeticTest,
+     DivisionRoundsNegativesTowardsTheNamedDirection)
 {
     // DOWN means floor, not "truncate toward zero".
     EXPECT_EQ(Paise(-100).divided_by(3, Rounding::DOWN).raw(), -34);
     EXPECT_EQ(Paise(-100).divided_by(3, Rounding::UP).raw(), -33);
 }
 
-TEST(PaiseArithmeticTest, DivisionByZeroYieldsZeroRatherThanCrashing)
+TEST(PaiseArithmeticTest,
+     DivisionByZeroYieldsZeroRatherThanCrashing)
 {
     EXPECT_EQ(Paise(100).divided_by(0, Rounding::DOWN).raw(), 0);
 }
 
-TEST(PaiseComparisonTest, OrdersAndComparesEqual)
+TEST(PaiseComparisonTest,
+     OrdersAndComparesEqual)
 {
     EXPECT_TRUE(Paise(100) == Paise(100));
     EXPECT_TRUE(Paise(100) < Paise(101));
@@ -150,31 +165,35 @@ TEST(PaiseComparisonTest, OrdersAndComparesEqual)
 
 // --- rates -------------------------------------------------------------------
 
-TEST(RateTest, ParsesThePercentagesFromTheCostsConfig)
+TEST(RateTest,
+     ParsesThePercentagesFromTheCostsConfig)
 {
-    EXPECT_EQ(Rate::parse_percent("0.1").value().ppb(), 1'000'000);     // STT, delivery
-    EXPECT_EQ(Rate::parse_percent("0.015").value().ppb(), 150'000);     // stamp duty
-    EXPECT_EQ(Rate::parse_percent("18").value().ppb(), 180'000'000);    // GST
-    EXPECT_EQ(Rate::parse_percent("0").value().ppb(), 0);               // zero brokerage
+    EXPECT_EQ(Rate::parse_percent("0.1").value().ppb(), 1'000'000);   // STT, delivery
+    EXPECT_EQ(Rate::parse_percent("0.015").value().ppb(), 150'000);   // stamp duty
+    EXPECT_EQ(Rate::parse_percent("18").value().ppb(), 180'000'000);  // GST
+    EXPECT_EQ(Rate::parse_percent("0").value().ppb(), 0);             // zero brokerage
 }
 
 // This is the case that forced parts-per-billion: an exchange transaction charge of
 // 0.00325% is 32.5 parts per million, which whole ppm cannot hold.
-TEST(RateTest, HoldsTheFineGrainedExchangeCharges)
+TEST(RateTest,
+     HoldsTheFineGrainedExchangeCharges)
 {
     EXPECT_EQ(Rate::parse_percent("0.00325").value().ppb(), 32'500);
     EXPECT_EQ(Rate::parse_percent("0.00297").value().ppb(), 29'700);
     EXPECT_EQ(Rate::parse_percent("0.0001").value().ppb(), 1'000);
 }
 
-TEST(RateTest, RejectsFinerThanOnePpbAndNegatives)
+TEST(RateTest,
+     RejectsFinerThanOnePpbAndNegatives)
 {
     EXPECT_TRUE(Rate::parse_percent("0.00000001").is_err());
     EXPECT_TRUE(Rate::parse_percent("-1").is_err());
     EXPECT_TRUE(Rate::parse_percent("abc").is_err());
 }
 
-TEST(RateTest, FormatsBackToPercent)
+TEST(RateTest,
+     FormatsBackToPercent)
 {
     EXPECT_EQ(Rate(1'000'000).to_percent_string(), "0.1");
     EXPECT_EQ(Rate(150'000).to_percent_string(), "0.015");
@@ -183,9 +202,10 @@ TEST(RateTest, FormatsBackToPercent)
     EXPECT_EQ(Rate(0).to_percent_string(), "0");
 }
 
-TEST(RateTest, RoundTripsThroughParseAndFormat)
+TEST(RateTest,
+     RoundTripsThroughParseAndFormat)
 {
-    for (const char *percent : {"0.1", "0.015", "18", "0.00325", "0.00297", "0"})
+    for (const char* percent : {"0.1", "0.015", "18", "0.00325", "0.00297", "0"})
     {
         auto parsed = Rate::parse_percent(percent);
         ASSERT_TRUE(parsed.is_ok()) << percent;
@@ -193,7 +213,8 @@ TEST(RateTest, RoundTripsThroughParseAndFormat)
     }
 }
 
-TEST(ApplyRateTest, AppliesAPercentageToAnAmount)
+TEST(ApplyRateTest,
+     AppliesAPercentageToAnAmount)
 {
     // 0.1% STT on a 1000.00 rupee buy = 1.00 rupee
     EXPECT_EQ(apply_rate(Paise(100000), Rate(1'000'000), Rounding::NEAREST_HALF_UP).raw(), 100);
@@ -205,11 +226,12 @@ TEST(ApplyRateTest, AppliesAPercentageToAnAmount)
     EXPECT_EQ(apply_rate(Paise(100000), Rate::zero(), Rounding::UP).raw(), 0);
 }
 
-TEST(ApplyRateTest, RoundingModeDecidesSubPaiseOutcomes)
+TEST(ApplyRateTest,
+     RoundingModeDecidesSubPaiseOutcomes)
 {
     // 0.015% stamp duty on 999.00 = 0.14985 rupees, i.e. 14.985 paise.
     const Paise value(99900);
-    const Rate stamp(150'000);
+    const Rate  stamp(150'000);
     EXPECT_EQ(apply_rate(value, stamp, Rounding::DOWN).raw(), 14);
     EXPECT_EQ(apply_rate(value, stamp, Rounding::UP).raw(), 15);
     EXPECT_EQ(apply_rate(value, stamp, Rounding::NEAREST_HALF_UP).raw(), 15);
@@ -217,16 +239,18 @@ TEST(ApplyRateTest, RoundingModeDecidesSubPaiseOutcomes)
 
 // The fine-grained charges are exactly where a ppm-resolution rate would have drifted:
 // on a 1000 rupee order, 0.00325% is 3.25 paise, and the rounding mode has to decide.
-TEST(ApplyRateTest, KeepsFineGrainedChargesExact)
+TEST(ApplyRateTest,
+     KeepsFineGrainedChargesExact)
 {
     const Paise thousand_rupees = Paise::from_rupees(1000);
-    const Rate txn = Rate::parse_percent("0.00325").value();
+    const Rate  txn             = Rate::parse_percent("0.00325").value();
     EXPECT_EQ(apply_rate(thousand_rupees, txn, Rounding::DOWN).raw(), 3);
     EXPECT_EQ(apply_rate(thousand_rupees, txn, Rounding::UP).raw(), 4);
     EXPECT_EQ(apply_rate(thousand_rupees, txn, Rounding::NEAREST_HALF_UP).raw(), 3);
 }
 
-TEST(ApplyRateTest, DoesNotOverflowOnLargeAmounts)
+TEST(ApplyRateTest,
+     DoesNotOverflowOnLargeAmounts)
 {
     // A crore of rupees at 18% still has plenty of headroom in 128-bit intermediates.
     const Paise big = Paise::from_rupees(10'000'000);
@@ -235,9 +259,10 @@ TEST(ApplyRateTest, DoesNotOverflowOnLargeAmounts)
 
 // --- tick snapping -----------------------------------------------------------
 
-TEST(SnapToTickTest, SnapsOntoTheGridInTheRequestedDirection)
+TEST(SnapToTickTest,
+     SnapsOntoTheGridInTheRequestedDirection)
 {
-    const Paise tick(5); // a 5-paise tick
+    const Paise tick(5);  // a 5-paise tick
 
     // 142.53 is not on a 5-paise grid.
     EXPECT_EQ(snap_to_tick(Paise(14253), tick, Rounding::DOWN).value().raw(), 14250);
@@ -245,7 +270,8 @@ TEST(SnapToTickTest, SnapsOntoTheGridInTheRequestedDirection)
     EXPECT_EQ(snap_to_tick(Paise(14253), tick, Rounding::NEAREST_HALF_UP).value().raw(), 14255);
 }
 
-TEST(SnapToTickTest, LeavesPricesAlreadyOnTheGridAlone)
+TEST(SnapToTickTest,
+     LeavesPricesAlreadyOnTheGridAlone)
 {
     const Paise tick(5);
     EXPECT_EQ(snap_to_tick(Paise(14250), tick, Rounding::DOWN).value().raw(), 14250);
@@ -254,7 +280,8 @@ TEST(SnapToTickTest, LeavesPricesAlreadyOnTheGridAlone)
 
 // Rule: the tick size comes from the instrument master or config, never hardcoded.
 // A missing tick must therefore be an error, not a silently assumed 1 paise.
-TEST(SnapToTickTest, RefusesANonPositiveTick)
+TEST(SnapToTickTest,
+     RefusesANonPositiveTick)
 {
     for (std::int64_t bad_tick : {0LL, -5LL})
     {
@@ -264,7 +291,8 @@ TEST(SnapToTickTest, RefusesANonPositiveTick)
     }
 }
 
-TEST(IsOnTickTest, DetectsOffGridPrices)
+TEST(IsOnTickTest,
+     DetectsOffGridPrices)
 {
     EXPECT_TRUE(is_on_tick(Paise(14250), Paise(5)));
     EXPECT_FALSE(is_on_tick(Paise(14253), Paise(5)));

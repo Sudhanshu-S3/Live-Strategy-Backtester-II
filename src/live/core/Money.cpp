@@ -9,7 +9,8 @@ namespace hft_system::live
     {
         // Floor division for signed integers. C++'s built-in / truncates toward zero,
         // which is not floor for negative numerators, so we correct for that.
-        std::int64_t div_floor(__int128 numerator, std::int64_t denominator)
+        std::int64_t div_floor(__int128     numerator,
+                               std::int64_t denominator)
         {
             __int128 q = numerator / denominator;
             __int128 r = numerator % denominator;
@@ -20,7 +21,8 @@ namespace hft_system::live
             return static_cast<std::int64_t>(q);
         }
 
-        std::int64_t div_ceil(__int128 numerator, std::int64_t denominator)
+        std::int64_t div_ceil(__int128     numerator,
+                              std::int64_t denominator)
         {
             __int128 q = numerator / denominator;
             __int128 r = numerator % denominator;
@@ -33,26 +35,29 @@ namespace hft_system::live
 
         // Nearest, with exact halves going away from zero (so 0.5 -> 1, -0.5 -> -1).
         // This is the rounding a human doing the sum on paper would use.
-        std::int64_t div_nearest_half_up(__int128 numerator, std::int64_t denominator)
+        std::int64_t div_nearest_half_up(__int128     numerator,
+                                         std::int64_t denominator)
         {
-            const bool negative = (numerator < 0) != (denominator < 0);
-            __int128 abs_num = numerator < 0 ? -numerator : numerator;
-            const std::int64_t abs_den = denominator < 0 ? -denominator : denominator;
+            const bool         negative = (numerator < 0) != (denominator < 0);
+            __int128           abs_num  = numerator < 0 ? -numerator : numerator;
+            const std::int64_t abs_den  = denominator < 0 ? -denominator : denominator;
 
             __int128 q = (abs_num * 2 + abs_den) / (static_cast<__int128>(abs_den) * 2);
             return static_cast<std::int64_t>(negative ? -q : q);
         }
 
-        std::int64_t divide(__int128 numerator, std::int64_t denominator, Rounding mode)
+        std::int64_t divide(__int128     numerator,
+                            std::int64_t denominator,
+                            Rounding     mode)
         {
             switch (mode)
             {
-            case Rounding::DOWN:
-                return div_floor(numerator, denominator);
-            case Rounding::UP:
-                return div_ceil(numerator, denominator);
-            case Rounding::NEAREST_HALF_UP:
-                return div_nearest_half_up(numerator, denominator);
+                case Rounding::DOWN:
+                    return div_floor(numerator, denominator);
+                case Rounding::UP:
+                    return div_ceil(numerator, denominator);
+                case Rounding::NEAREST_HALF_UP:
+                    return div_nearest_half_up(numerator, denominator);
             }
             return div_floor(numerator, denominator);
         }
@@ -64,24 +69,24 @@ namespace hft_system::live
         // Deliberately hand-rolled rather than going through strtod: the whole point
         // is that no value in this system is ever represented as a double, not even
         // in transit.
-        Result<std::int64_t> parse_scaled_decimal(std::string_view text, int scale_digits,
-                                                  const char *what)
+        Result<std::int64_t> parse_scaled_decimal(std::string_view text,
+                                                  int              scale_digits,
+                                                  const char*      what)
         {
             if (text.empty())
             {
-                return Result<std::int64_t>::fail(ErrorCode::PARSE,
-                                                  std::string("empty ") + what);
+                return Result<std::int64_t>::fail(ErrorCode::PARSE, std::string("empty ") + what);
             }
 
-            std::size_t i = 0;
-            bool negative = false;
+            std::size_t i        = 0;
+            bool        negative = false;
             if (text[i] == '+' || text[i] == '-')
             {
                 negative = (text[i] == '-');
                 ++i;
             }
 
-            std::string_view digits_before;
+            std::string_view  digits_before;
             const std::size_t int_start = i;
             while (i < text.size() && text[i] >= '0' && text[i] <= '9')
             {
@@ -106,16 +111,21 @@ namespace hft_system::live
                 {
                     return Result<std::int64_t>::fail(
                         ErrorCode::PARSE,
-                        std::string(what) + " '" + std::string(text) +
+                        std::string(what) +
+                            " '" +
+                            std::string(text) +
                             "' has a decimal point with no digits after it");
                 }
             }
 
             if (i != text.size())
             {
-                return Result<std::int64_t>::fail(
-                    ErrorCode::PARSE,
-                    std::string("unexpected character in ") + what + " '" + std::string(text) + "'");
+                return Result<std::int64_t>::fail(ErrorCode::PARSE,
+                                                  std::string("unexpected character in ") +
+                                                      what +
+                                                      " '" +
+                                                      std::string(text) +
+                                                      "'");
             }
             if (digits_before.empty() && digits_after.empty())
             {
@@ -127,12 +137,16 @@ namespace hft_system::live
             {
                 return Result<std::int64_t>::fail(
                     ErrorCode::PARSE,
-                    std::string(what) + " '" + std::string(text) + "' has more precision than " +
-                        std::to_string(scale_digits) + " decimal places; refusing to round it silently");
+                    std::string(what) +
+                        " '" +
+                        std::string(text) +
+                        "' has more precision than " +
+                        std::to_string(scale_digits) +
+                        " decimal places; refusing to round it silently");
             }
 
             // Accumulate in 128 bits so we can detect overflow instead of wrapping.
-            __int128 value = 0;
+            __int128       value = 0;
             const __int128 limit = std::numeric_limits<std::int64_t>::max();
 
             for (char c : digits_before)
@@ -141,17 +155,20 @@ namespace hft_system::live
                 if (value > limit)
                 {
                     return Result<std::int64_t>::fail(
-                        ErrorCode::PARSE, std::string(what) + " '" + std::string(text) + "' overflows");
+                        ErrorCode::PARSE,
+                        std::string(what) + " '" + std::string(text) + "' overflows");
                 }
             }
             for (int d = 0; d < scale_digits; ++d)
             {
-                const int digit = d < static_cast<int>(digits_after.size()) ? digits_after[d] - '0' : 0;
+                const int digit =
+                    d < static_cast<int>(digits_after.size()) ? digits_after[d] - '0' : 0;
                 value = value * 10 + digit;
                 if (value > limit)
                 {
                     return Result<std::int64_t>::fail(
-                        ErrorCode::PARSE, std::string(what) + " '" + std::string(text) + "' overflows");
+                        ErrorCode::PARSE,
+                        std::string(what) + " '" + std::string(text) + "' overflows");
                 }
             }
 
@@ -160,7 +177,9 @@ namespace hft_system::live
 
         // Renders a scaled integer back as a decimal string with a fixed number of
         // decimal places.
-        std::string format_scaled(std::int64_t scaled, int scale_digits, bool trim_trailing_zeros)
+        std::string format_scaled(std::int64_t scaled,
+                                  int          scale_digits,
+                                  bool         trim_trailing_zeros)
         {
             std::int64_t divisor = 1;
             for (int d = 0; d < scale_digits; ++d)
@@ -168,16 +187,17 @@ namespace hft_system::live
                 divisor *= 10;
             }
 
-            const bool negative = scaled < 0;
+            const bool          negative  = scaled < 0;
             // Use unsigned magnitude so that INT64_MIN does not overflow on negation.
-            const std::uint64_t magnitude =
-                negative ? (~static_cast<std::uint64_t>(scaled) + 1u) : static_cast<std::uint64_t>(scaled);
+            const std::uint64_t magnitude = negative ? (~static_cast<std::uint64_t>(scaled) + 1u)
+                                                     : static_cast<std::uint64_t>(scaled);
 
             const std::uint64_t whole = magnitude / static_cast<std::uint64_t>(divisor);
-            const std::uint64_t frac = magnitude % static_cast<std::uint64_t>(divisor);
+            const std::uint64_t frac  = magnitude % static_cast<std::uint64_t>(divisor);
 
             std::string frac_text = std::to_string(frac);
-            frac_text.insert(frac_text.begin(), static_cast<std::size_t>(scale_digits) - frac_text.size(), '0');
+            frac_text.insert(
+                frac_text.begin(), static_cast<std::size_t>(scale_digits) - frac_text.size(), '0');
 
             if (trim_trailing_zeros)
             {
@@ -204,9 +224,10 @@ namespace hft_system::live
             }
             return out;
         }
-    } // namespace
+    }  // namespace
 
-    Paise Paise::divided_by(std::int64_t divisor, Rounding mode) const
+    Paise Paise::divided_by(std::int64_t divisor,
+                            Rounding     mode) const
     {
         if (divisor == 0)
         {
@@ -256,26 +277,31 @@ namespace hft_system::live
         return format_scaled(ppb_, 7, /*trim_trailing_zeros=*/true);
     }
 
-    Paise apply_rate(Paise amount, Rate rate, Rounding mode)
+    Paise apply_rate(Paise    amount,
+                     Rate     rate,
+                     Rounding mode)
     {
         const __int128 product = static_cast<__int128>(amount.raw()) * rate.ppb();
         return Paise(divide(product, 1'000'000'000, mode));
     }
 
-    Result<Paise> snap_to_tick(Paise price, Paise tick, Rounding mode)
+    Result<Paise> snap_to_tick(Paise    price,
+                               Paise    tick,
+                               Rounding mode)
     {
         if (!tick.is_positive())
         {
-            return Result<Paise>::fail(
-                ErrorCode::INVALID_REQUEST,
-                "tick size must be positive, got " + tick.to_string() +
-                    "; refusing to guess a tick size for a live order");
+            return Result<Paise>::fail(ErrorCode::INVALID_REQUEST,
+                                       "tick size must be positive, got " +
+                                           tick.to_string() +
+                                           "; refusing to guess a tick size for a live order");
         }
         const std::int64_t ticks = divide(static_cast<__int128>(price.raw()), tick.raw(), mode);
         return Result<Paise>::ok(Paise(ticks * tick.raw()));
     }
 
-    bool is_on_tick(Paise price, Paise tick)
+    bool is_on_tick(Paise price,
+                    Paise tick)
     {
         if (!tick.is_positive())
         {
@@ -284,4 +310,4 @@ namespace hft_system::live
         return price.raw() % tick.raw() == 0;
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

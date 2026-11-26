@@ -1,9 +1,8 @@
-#include "gtest/gtest.h"
-
-#include "live/state/StateStore.h"
-
 #include <filesystem>
 #include <string>
+
+#include "gtest/gtest.h"
+#include "live/state/StateStore.h"
 
 using namespace hft_system::live;
 
@@ -12,14 +11,22 @@ namespace
     class TempDb
     {
     public:
-        explicit TempDb(const std::string &name)
+        explicit TempDb(const std::string& name)
             : path_((std::filesystem::temp_directory_path() / ("statestore_" + name + ".sqlite3"))
                         .string())
         {
             remove_all();
         }
-        ~TempDb() { remove_all(); }
-        const std::string &path() const { return path_; }
+
+        ~TempDb()
+        {
+            remove_all();
+        }
+
+        const std::string& path() const
+        {
+            return path_;
+        }
 
     private:
         void remove_all() const
@@ -29,49 +36,55 @@ namespace
             std::filesystem::remove(path_ + "-wal");
             std::filesystem::remove(path_ + "-shm");
         }
+
         std::string path_;
     };
 
     const IstDate kToday{2026, 9, 28};
 
-    Instant noon() { return instant_of_ist(kToday, IstTimeOfDay{12, 0, 0}); }
+    Instant noon()
+    {
+        return instant_of_ist(kToday, IstTimeOfDay{12, 0, 0});
+    }
 
     RunRecord a_run()
     {
         RunRecord run;
         run.trading_date = kToday;
-        run.started_at = noon();
-        run.mode = "paper";
+        run.started_at   = noon();
+        run.mode         = "paper";
         return run;
     }
 
-    OrderRecord an_order(std::int64_t run_id, const std::string &reference)
+    OrderRecord an_order(std::int64_t       run_id,
+                         const std::string& reference)
     {
         OrderRecord order;
-        order.run_id = run_id;
-        order.trading_date = kToday;
-        order.placed_at = noon();
+        order.run_id             = run_id;
+        order.trading_date       = kToday;
+        order.placed_at          = noon();
         order.order_reference_id = reference;
-        order.broker_order_id = "PAPER-000001";
-        order.trading_symbol = "TESTCO";
-        order.side = "BUY";
-        order.quantity = 6;
-        order.limit_price = Paise(16'405);
-        order.state = "FILLED";
-        order.status_message = "filled 6 of 6";
+        order.broker_order_id    = "PAPER-000001";
+        order.trading_symbol     = "TESTCO";
+        order.side               = "BUY";
+        order.quantity           = 6;
+        order.limit_price        = Paise(16'405);
+        order.state              = "FILLED";
+        order.status_message     = "filled 6 of 6";
         return order;
     }
-} // namespace
+}  // namespace
 
-TEST(StateStoreTest, CreatesItsSchemaOnAFreshDatabase)
+TEST(StateStoreTest,
+     CreatesItsSchemaOnAFreshDatabase)
 {
-    TempDb db("fresh");
+    TempDb     db("fresh");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     EXPECT_TRUE(store.is_open());
     EXPECT_EQ(store.schema_version(), 1);
 
-    for (const char *table : {"runs", "decisions", "orders", "fills", "equity_snapshots"})
+    for (const char* table : {"runs", "decisions", "orders", "fills", "equity_snapshots"})
     {
         auto count = store.count(table);
         ASSERT_TRUE(count.is_ok()) << table;
@@ -79,7 +92,8 @@ TEST(StateStoreTest, CreatesItsSchemaOnAFreshDatabase)
     }
 }
 
-TEST(StateStoreTest, ReopeningDoesNotClobberExistingData)
+TEST(StateStoreTest,
+     ReopeningDoesNotClobberExistingData)
 {
     TempDb db("reopen");
     {
@@ -93,9 +107,10 @@ TEST(StateStoreTest, ReopeningDoesNotClobberExistingData)
     EXPECT_EQ(reopened.count("runs").value(), 1);
 }
 
-TEST(StateStoreTest, RoundTripsARunThroughToItsOutcome)
+TEST(StateStoreTest,
+     RoundTripsARunThroughToItsOutcome)
 {
-    TempDb db("run");
+    TempDb     db("run");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
 
@@ -118,33 +133,34 @@ TEST(StateStoreTest, RoundTripsARunThroughToItsOutcome)
     EXPECT_EQ(after.value()->trading_date, kToday);
 }
 
-TEST(StateStoreTest, RoundTripsADecisionIncludingItsReasoning)
+TEST(StateStoreTest,
+     RoundTripsADecisionIncludingItsReasoning)
 {
-    TempDb db("decision");
+    TempDb     db("decision");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
     ASSERT_TRUE(run_id.is_ok());
 
     DecisionRecord decision;
-    decision.run_id = run_id.value();
-    decision.trading_date = kToday;
-    decision.decided_at = noon();
+    decision.run_id         = run_id.value();
+    decision.trading_date   = kToday;
+    decision.decided_at     = noon();
     decision.trading_symbol = "TESTCO";
-    decision.signal = "ENTER_LONG";
+    decision.signal         = "ENTER_LONG";
     decision.previous_close = Paise(16'402);
-    decision.sma = Paise(17'710);
-    decision.sma_length = 50;
+    decision.sma            = Paise(17'710);
+    decision.sma_length     = 50;
     decision.order_intended = true;
-    decision.order_allowed = true;
-    decision.reason = "close above SMA";
+    decision.order_allowed  = true;
+    decision.reason         = "close above SMA";
     decision.guard_verdicts = "ALLOW CashGuard: fits\nALLOW PriceSanityGuard: fresh";
     ASSERT_TRUE(store.record_decision(decision).is_ok());
 
     auto read = store.decisions_on(kToday);
     ASSERT_TRUE(read.is_ok());
     ASSERT_EQ(read.value().size(), 1u);
-    const DecisionRecord &back = read.value()[0];
+    const DecisionRecord& back = read.value()[0];
     EXPECT_EQ(back.signal, "ENTER_LONG");
     EXPECT_EQ(back.previous_close.raw(), 16'402);
     EXPECT_EQ(back.sma.raw(), 17'710);
@@ -156,9 +172,10 @@ TEST(StateStoreTest, RoundTripsADecisionIncludingItsReasoning)
 }
 
 // Money must survive the round trip exactly. Stored as INTEGER paise, never REAL.
-TEST(StateStoreTest, StoresMoneyExactlyAsIntegerPaise)
+TEST(StateStoreTest,
+     StoresMoneyExactlyAsIntegerPaise)
 {
-    TempDb db("money");
+    TempDb     db("money");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
@@ -167,11 +184,11 @@ TEST(StateStoreTest, StoresMoneyExactlyAsIntegerPaise)
     for (std::int64_t paise : {1LL, 7LL, 99LL, 100LL, 16'405LL, 100'000LL})
     {
         EquitySnapshot snapshot;
-        snapshot.run_id = run_id.value();
-        snapshot.taken_at = noon();
-        snapshot.cash = Paise(paise);
+        snapshot.run_id         = run_id.value();
+        snapshot.taken_at       = noon();
+        snapshot.cash           = Paise(paise);
         snapshot.holdings_value = Paise(paise * 2);
-        snapshot.equity = Paise(paise * 3);
+        snapshot.equity         = Paise(paise * 3);
         ASSERT_TRUE(store.record_equity(snapshot).is_ok());
 
         auto latest = store.latest_equity();
@@ -185,9 +202,10 @@ TEST(StateStoreTest, StoresMoneyExactlyAsIntegerPaise)
 
 // --- idempotency ------------------------------------------------------------
 
-TEST(StateStoreTest, FindsAnOrderByItsDeterministicTag)
+TEST(StateStoreTest,
+     FindsAnOrderByItsDeterministicTag)
 {
-    TempDb db("tag");
+    TempDb     db("tag");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
@@ -210,9 +228,10 @@ TEST(StateStoreTest, FindsAnOrderByItsDeterministicTag)
 // The database itself is the last line of defence for "running twice must not create two
 // orders": order_reference_id is UNIQUE, so even if every check above it passed, the insert
 // fails.
-TEST(StateStoreTest, RefusesToRecordTheSameTagTwice)
+TEST(StateStoreTest,
+     RefusesToRecordTheSameTagTwice)
 {
-    TempDb db("duplicate_tag");
+    TempDb     db("duplicate_tag");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
@@ -230,9 +249,10 @@ TEST(StateStoreTest, RefusesToRecordTheSameTagTwice)
 
 // Yesterday's tag must not look like today's, or the one-order-per-day rule would refuse to
 // trade ever again.
-TEST(StateStoreTest, SeparatesOrdersByTradingDate)
+TEST(StateStoreTest,
+     SeparatesOrdersByTradingDate)
 {
-    TempDb db("by_date");
+    TempDb     db("by_date");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
@@ -251,17 +271,18 @@ TEST(StateStoreTest, SeparatesOrdersByTradingDate)
         store.has_order_with_reference(make_order_reference(kToday, Side::BUY, "TESTCO")).value());
 }
 
-TEST(StateStoreTest, UpdatesAnOrdersState)
+TEST(StateStoreTest,
+     UpdatesAnOrdersState)
 {
-    TempDb db("update");
+    TempDb     db("update");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
     ASSERT_TRUE(run_id.is_ok());
 
-    const std::string tag = make_order_reference(kToday, Side::BUY, "TESTCO");
-    OrderRecord order = an_order(run_id.value(), tag);
-    order.state = "OPEN";
+    const std::string tag   = make_order_reference(kToday, Side::BUY, "TESTCO");
+    OrderRecord       order = an_order(run_id.value(), tag);
+    order.state             = "OPEN";
     ASSERT_TRUE(store.record_order(order).is_ok());
 
     ASSERT_TRUE(store.update_order_state(tag, "CANCELLED", "timed out").is_ok());
@@ -277,9 +298,10 @@ TEST(StateStoreTest, UpdatesAnOrdersState)
 
 // --- fills and referential integrity ----------------------------------------
 
-TEST(StateStoreTest, AccumulatesPartialFillsAgainstOneOrder)
+TEST(StateStoreTest,
+     AccumulatesPartialFillsAgainstOneOrder)
 {
-    TempDb db("fills");
+    TempDb     db("fills");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());
@@ -291,11 +313,11 @@ TEST(StateStoreTest, AccumulatesPartialFillsAgainstOneOrder)
     for (std::int64_t quantity : {2LL, 3LL, 1LL})
     {
         FillRecord fill;
-        fill.order_id = order_id.value();
+        fill.order_id  = order_id.value();
         fill.filled_at = noon();
-        fill.quantity = quantity;
-        fill.price = Paise(16'400);
-        fill.charges = Paise(5);
+        fill.quantity  = quantity;
+        fill.price     = Paise(16'400);
+        fill.charges   = Paise(5);
         ASSERT_TRUE(store.record_fill(fill).is_ok());
     }
     EXPECT_EQ(store.count("fills").value(), 3);
@@ -304,34 +326,37 @@ TEST(StateStoreTest, AccumulatesPartialFillsAgainstOneOrder)
 // Foreign keys are enabled explicitly, because SQLite leaves them off by default and a fill
 // pointing at a non-existent order is exactly the sort of quiet corruption that makes
 // reconciliation impossible later.
-TEST(StateStoreTest, RefusesAFillForAnOrderThatDoesNotExist)
+TEST(StateStoreTest,
+     RefusesAFillForAnOrderThatDoesNotExist)
 {
-    TempDb db("fk");
+    TempDb     db("fk");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
 
     FillRecord orphan;
-    orphan.order_id = 424242;
+    orphan.order_id  = 424242;
     orphan.filled_at = noon();
-    orphan.quantity = 1;
-    orphan.price = Paise(100);
-    orphan.charges = Paise::zero();
+    orphan.quantity  = 1;
+    orphan.price     = Paise(100);
+    orphan.charges   = Paise::zero();
     EXPECT_TRUE(store.record_fill(orphan).is_err());
     EXPECT_EQ(store.count("fills").value(), 0);
 }
 
-TEST(StateStoreTest, ReportsAnUnknownTableRatherThanBuildingTheQuery)
+TEST(StateStoreTest,
+     ReportsAnUnknownTableRatherThanBuildingTheQuery)
 {
-    TempDb db("table_name");
+    TempDb     db("table_name");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto result = store.count("orders; DROP TABLE orders");
     ASSERT_TRUE(result.is_err());
     EXPECT_EQ(result.error().code, ErrorCode::INVALID_REQUEST);
-    EXPECT_EQ(store.count("orders").value(), 0); // and the table is still there
+    EXPECT_EQ(store.count("orders").value(), 0);  // and the table is still there
 }
 
-TEST(StateStoreTest, FailsCleanlyWhenNotOpen)
+TEST(StateStoreTest,
+     FailsCleanlyWhenNotOpen)
 {
     StateStore store;
     EXPECT_FALSE(store.is_open());
@@ -340,9 +365,10 @@ TEST(StateStoreTest, FailsCleanlyWhenNotOpen)
 }
 
 // Timestamps go in as IST ISO-8601 with an explicit offset, and must survive the round trip.
-TEST(StateStoreTest, StoresTimestampsAsIstWithAnExplicitOffset)
+TEST(StateStoreTest,
+     StoresTimestampsAsIstWithAnExplicitOffset)
 {
-    TempDb db("timestamps");
+    TempDb     db("timestamps");
     StateStore store;
     ASSERT_TRUE(store.open(db.path()).is_ok());
     auto run_id = store.begin_run(a_run());

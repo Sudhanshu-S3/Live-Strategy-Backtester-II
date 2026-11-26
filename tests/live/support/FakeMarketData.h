@@ -1,11 +1,11 @@
 #ifndef HFT_SYSTEM_LIVE_TESTS_FAKEMARKETDATA_H
 #define HFT_SYSTEM_LIVE_TESTS_FAKEMARKETDATA_H
 
-#include "live/broker/IBroker.h"
-
 #include <map>
 #include <string>
 #include <vector>
+
+#include "live/broker/IBroker.h"
 
 namespace hft_system::live::testing
 {
@@ -18,32 +18,42 @@ namespace hft_system::live::testing
     {
     public:
         // Sets the price returned for a symbol, observed at `as_of`.
-        void set_ltp(const std::string &symbol, Paise price, Instant as_of)
+        void set_ltp(const std::string& symbol,
+                     Paise              price,
+                     Instant            as_of)
         {
             Ltp ltp;
             ltp.trading_symbol = symbol;
-            ltp.price = price;
-            ltp.as_of = as_of;
-            ltps_[symbol] = ltp;
+            ltp.price          = price;
+            ltp.as_of          = as_of;
+            ltps_[symbol]      = ltp;
         }
 
-        void set_bars(const std::string &symbol, std::vector<Bar> bars)
+        void set_bars(const std::string& symbol,
+                      std::vector<Bar>   bars)
         {
             bars_[symbol] = std::move(bars);
         }
 
         // Makes every subsequent get_ltp fail, to exercise the "no price" paths.
-        void fail_ltp_with(ErrorCode code, std::string message)
+        void fail_ltp_with(ErrorCode   code,
+                           std::string message)
         {
             ltp_error_ = Error(code, std::move(message));
-            fail_ltp_ = true;
+            fail_ltp_  = true;
         }
 
-        void clear_ltp_failure() { fail_ltp_ = false; }
+        void clear_ltp_failure()
+        {
+            fail_ltp_ = false;
+        }
 
-        int ltp_call_count() const { return ltp_calls_; }
+        int ltp_call_count() const
+        {
+            return ltp_calls_;
+        }
 
-        Result<Ltp> get_ltp(const std::string &trading_symbol) override
+        Result<Ltp> get_ltp(const std::string& trading_symbol) override
         {
             ++ltp_calls_;
             if (fail_ltp_)
@@ -59,8 +69,9 @@ namespace hft_system::live::testing
             return Result<Ltp>::ok(it->second);
         }
 
-        Result<std::vector<Bar>> get_daily_bars(const std::string &trading_symbol,
-                                               IstDate from, IstDate to) override
+        Result<std::vector<Bar>> get_daily_bars(const std::string& trading_symbol,
+                                                IstDate            from,
+                                                IstDate            to) override
         {
             const auto it = bars_.find(trading_symbol);
             if (it == bars_.end())
@@ -69,7 +80,7 @@ namespace hft_system::live::testing
                     ErrorCode::NOT_FOUND, "no fake bars configured for '" + trading_symbol + "'");
             }
             std::vector<Bar> selected;
-            for (const Bar &bar : it->second)
+            for (const Bar& bar : it->second)
             {
                 if (!(bar.date < from) && !(to < bar.date))
                 {
@@ -80,13 +91,13 @@ namespace hft_system::live::testing
         }
 
     private:
-        std::map<std::string, Ltp> ltps_;
+        std::map<std::string, Ltp>              ltps_;
         std::map<std::string, std::vector<Bar>> bars_;
-        bool fail_ltp_ = false;
-        Error ltp_error_;
-        int ltp_calls_ = 0;
+        bool                                    fail_ltp_ = false;
+        Error                                   ltp_error_;
+        int                                     ltp_calls_ = 0;
     };
 
-} // namespace hft_system::live::testing
+}  // namespace hft_system::live::testing
 
-#endif // HFT_SYSTEM_LIVE_TESTS_FAKEMARKETDATA_H
+#endif  // HFT_SYSTEM_LIVE_TESTS_FAKEMARKETDATA_H

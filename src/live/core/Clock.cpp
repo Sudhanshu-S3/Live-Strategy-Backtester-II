@@ -12,13 +12,15 @@ namespace hft_system::live
         // instead of the C library's timezone handling on purpose: IST is a fixed
         // offset, and depending on the host's TZ database (or its TZ env var) would
         // make the bot's idea of a trading day depend on machine configuration.
-        std::int64_t days_from_civil(int y, int m, int d)
+        std::int64_t days_from_civil(int y,
+                                     int m,
+                                     int d)
         {
-            y -= m <= 2;
-            const std::int64_t era = (y >= 0 ? y : y - 399) / 400;
-            const unsigned yoe = static_cast<unsigned>(y - era * 400);              // [0, 399]
-            const unsigned doy = (153u * (m + (m > 2 ? -3 : 9)) + 2u) / 5u + d - 1;  // [0, 365]
-            const unsigned doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;             // [0, 146096]
+            y                      -= m <= 2;
+            const std::int64_t era  = (y >= 0 ? y : y - 399) / 400;
+            const unsigned     yoe  = static_cast<unsigned>(y - era * 400);              // [0, 399]
+            const unsigned     doy = (153u * (m + (m > 2 ? -3 : 9)) + 2u) / 5u + d - 1;  // [0, 365]
+            const unsigned     doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;  // [0, 146096]
             return era * 146097 + static_cast<std::int64_t>(doe) - 719468;
         }
 
@@ -31,21 +33,23 @@ namespace hft_system::live
 
         Civil civil_from_days(std::int64_t z)
         {
-            z += 719468;
-            const std::int64_t era = (z >= 0 ? z : z - 146096) / 146097;
-            const unsigned doe = static_cast<unsigned>(z - era * 146097);              // [0, 146096]
-            const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365; // [0, 399]
-            const std::int64_t y = static_cast<std::int64_t>(yoe) + era * 400;
-            const unsigned doy = doe - (365 * yoe + yoe / 4 - yoe / 100);             // [0, 365]
-            const unsigned mp = (5 * doy + 2) / 153;                                  // [0, 11]
-            const unsigned d = doy - (153 * mp + 2) / 5 + 1;                           // [1, 31]
-            const unsigned m = mp + (mp < 10 ? 3 : -9);                                // [1, 12]
+            z                      += 719468;
+            const std::int64_t era  = (z >= 0 ? z : z - 146096) / 146097;
+            const unsigned     doe  = static_cast<unsigned>(z - era * 146097);  // [0, 146096]
+            const unsigned yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;  // [0, 399]
+            const std::int64_t y   = static_cast<std::int64_t>(yoe) + era * 400;
+            const unsigned     doy = doe - (365 * yoe + yoe / 4 - yoe / 100);            // [0, 365]
+            const unsigned     mp  = (5 * doy + 2) / 153;                                // [0, 11]
+            const unsigned     d   = doy - (153 * mp + 2) / 5 + 1;                       // [1, 31]
+            const unsigned     m   = mp + (mp < 10 ? 3 : -9);                            // [1, 12]
             return Civil{static_cast<int>(y + (m <= 2)), static_cast<int>(m), static_cast<int>(d)};
         }
 
-        int days_in_month(int year, int month)
+        int days_in_month(int year,
+                          int month)
         {
-            static constexpr std::array<int, 13> lengths{0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+            static constexpr std::array<int, 13> lengths{
+                0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
             if (month < 1 || month > 12)
             {
                 return 0;
@@ -62,17 +66,18 @@ namespace hft_system::live
         struct IstSplit
         {
             std::int64_t days;
-            int seconds_of_day;
+            int          seconds_of_day;
         };
 
         IstSplit split_ist(Instant instant)
         {
             const auto since_epoch =
-                std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch()) + kIstOffset;
+                std::chrono::duration_cast<std::chrono::seconds>(instant.time_since_epoch()) +
+                kIstOffset;
 
             std::int64_t total = since_epoch.count();
-            std::int64_t days = total / 86400;
-            std::int64_t rem = total % 86400;
+            std::int64_t days  = total / 86400;
+            std::int64_t rem   = total % 86400;
             if (rem < 0)
             {
                 // Floor the division so that pre-1970 instants do not land on the
@@ -84,7 +89,10 @@ namespace hft_system::live
         }
 
         // Parses exactly `count` digits starting at `pos`, or fails.
-        bool read_digits(std::string_view text, std::size_t pos, std::size_t count, int &out)
+        bool read_digits(std::string_view text,
+                         std::size_t      pos,
+                         std::size_t      count,
+                         int&             out)
         {
             if (pos + count > text.size())
             {
@@ -103,7 +111,7 @@ namespace hft_system::live
             out = value;
             return true;
         }
-    } // namespace
+    }  // namespace
 
     // --- IstDate ---------------------------------------------------------------
 
@@ -127,7 +135,12 @@ namespace hft_system::live
     Result<IstDate> IstDate::parse(std::string_view text)
     {
         IstDate date;
-        if (text.size() != 10 || text[4] != '-' || text[7] != '-' ||
+        if (text.size() !=
+            10 ||
+            text[4] !=
+            '-' ||
+            text[7] !=
+            '-' ||
             !read_digits(text, 0, 4, date.year) ||
             !read_digits(text, 5, 2, date.month) ||
             !read_digits(text, 8, 2, date.day))
@@ -147,7 +160,17 @@ namespace hft_system::live
 
     bool IstTimeOfDay::is_valid() const
     {
-        return hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59;
+        return hour >=
+               0 &&
+               hour <=
+               23 &&
+               minute >=
+               0 &&
+               minute <=
+               59 &&
+               second >=
+               0 &&
+               second <= 59;
     }
 
     int IstTimeOfDay::seconds_since_midnight() const
@@ -165,8 +188,8 @@ namespace hft_system::live
     Result<IstTimeOfDay> IstTimeOfDay::parse(std::string_view text)
     {
         IstTimeOfDay time;
-        const bool has_seconds = text.size() == 8;
-        const bool shape_ok =
+        const bool   has_seconds = text.size() == 8;
+        const bool   shape_ok =
             (text.size() == 5 || has_seconds) && text[2] == ':' && (!has_seconds || text[5] == ':');
 
         if (!shape_ok ||
@@ -175,7 +198,8 @@ namespace hft_system::live
             (has_seconds && !read_digits(text, 6, 2, time.second)))
         {
             return Result<IstTimeOfDay>::fail(
-                ErrorCode::PARSE, "time '" + std::string(text) + "' is not in HH:MM or HH:MM:SS form");
+                ErrorCode::PARSE,
+                "time '" + std::string(text) + "' is not in HH:MM or HH:MM:SS form");
         }
         if (!time.is_valid())
         {
@@ -199,7 +223,8 @@ namespace hft_system::live
         return IstTimeOfDay{secs / 3600, (secs % 3600) / 60, secs % 60};
     }
 
-    Instant instant_of_ist(IstDate date, IstTimeOfDay time)
+    Instant instant_of_ist(IstDate      date,
+                           IstTimeOfDay time)
     {
         const std::int64_t days = days_from_civil(date.year, date.month, date.day);
         const std::int64_t seconds =
@@ -220,8 +245,8 @@ namespace hft_system::live
     int ist_weekday(Instant instant)
     {
         // 1970-01-01 was a Thursday, which is weekday 4 counting Sunday as 0.
-        const std::int64_t days = split_ist(instant).days;
-        std::int64_t weekday = (days + 4) % 7;
+        const std::int64_t days    = split_ist(instant).days;
+        std::int64_t       weekday = (days + 4) % 7;
         if (weekday < 0)
         {
             weekday += 7;
@@ -250,4 +275,4 @@ namespace hft_system::live
         return std::chrono::system_clock::now();
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

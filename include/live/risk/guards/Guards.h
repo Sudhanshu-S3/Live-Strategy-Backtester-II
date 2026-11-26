@@ -22,16 +22,24 @@ namespace hft_system::live
     class SegmentGuard : public IGuard
     {
     public:
-        const char *name() const override { return "SegmentGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "SegmentGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // At most one open position, and never a sell of stock we do not hold settled.
     class PositionGuard : public IGuard
     {
     public:
-        const char *name() const override { return "PositionGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "PositionGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // At most one new order per trading day, enforced by looking for this run's deterministic
@@ -40,8 +48,12 @@ namespace hft_system::live
     class OneOrderPerDayGuard : public IGuard
     {
     public:
-        const char *name() const override { return "OneOrderPerDayGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "OneOrderPerDayGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // The limit price must be sane relative to the live price, the live price must be recent,
@@ -52,8 +64,12 @@ namespace hft_system::live
     class PriceSanityGuard : public IGuard
     {
     public:
-        const char *name() const override { return "PriceSanityGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "PriceSanityGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // Total cost including every fee must not exceed min(broker funds, capital cap).
@@ -62,16 +78,24 @@ namespace hft_system::live
     class CashGuard : public IGuard
     {
     public:
-        const char *name() const override { return "CashGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "CashGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // If state/KILL exists: place nothing. The runner separately cancels our own open orders.
     class KillSwitchGuard : public IGuard
     {
     public:
-        const char *name() const override { return "KillSwitchGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "KillSwitchGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // If state/HALT exists, or equity has fallen below the drawdown floor: place nothing.
@@ -79,14 +103,18 @@ namespace hft_system::live
     class DrawdownGuard : public IGuard
     {
     public:
-        const char *name() const override { return "DrawdownGuard"; }
-        Verdict check(const GuardContext &context) const override;
+        const char* name() const override
+        {
+            return "DrawdownGuard";
+        }
+
+        Verdict check(const GuardContext& context) const override;
     };
 
     // Builds a chain containing all seven, in the order they are cheapest to evaluate and
     // most absolute: flags first, then structural checks, then the arithmetic.
     GuardChain make_default_guard_chain();
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_GUARDS_H
+#endif  // HFT_SYSTEM_LIVE_GUARDS_H

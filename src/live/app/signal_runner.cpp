@@ -21,13 +21,6 @@
 //
 // Exit codes: 0 on a clean decision, non-zero on any error at all (constraint 7).
 
-#include "../../../include/live/broker/CprHttpClient.h"
-#include "../../../include/live/broker/GrowwDataClient.h"
-#include "../../../include/live/config/LiveConfig.h"
-#include "../../../include/live/core/Clock.h"
-#include "../../../include/live/ops/TokenFile.h"
-#include "../../../include/live/strategy/DailyTrendStrategy.h"
-
 #include <algorithm>
 #include <chrono>
 #include <fstream>
@@ -38,6 +31,13 @@
 #include <string>
 #include <vector>
 
+#include "../../../include/live/broker/CprHttpClient.h"
+#include "../../../include/live/broker/GrowwDataClient.h"
+#include "../../../include/live/config/LiveConfig.h"
+#include "../../../include/live/core/Clock.h"
+#include "../../../include/live/ops/TokenFile.h"
+#include "../../../include/live/strategy/DailyTrendStrategy.h"
+
 using namespace hft_system::live;
 
 namespace
@@ -45,13 +45,13 @@ namespace
     struct Options
     {
         std::string config_path = std::string(PROJECT_SOURCE_DIR) + "/config/live.json";
-        std::string costs_path = std::string(PROJECT_SOURCE_DIR) + "/config/costs.json";
-        std::string token_path;     // defaults to the config's paths.token_file
+        std::string costs_path  = std::string(PROJECT_SOURCE_DIR) + "/config/costs.json";
+        std::string token_path;  // defaults to the config's paths.token_file
         std::string offline_candles;
         std::string offline_quote;
         std::string export_csv;
-        int history_days = 0; // 0: just enough for the SMA
-        bool holding = false;
+        int         history_days = 0;  // 0: just enough for the SMA
+        bool        holding      = false;
     };
 
     // Groww's documented maximum range for daily candles.
@@ -60,7 +60,8 @@ namespace
     void print_usage()
     {
         std::cout
-            << "signal_runner — fetch real Groww data, run the daily trend strategy, print a decision.\n"
+            << "signal_runner — fetch real Groww data, run the daily trend strategy, print a "
+               "decision.\n"
             << "This binary is read-only and cannot place an order.\n\n"
             << "  --config PATH        live config      (default config/live.json)\n"
             << "  --costs PATH         costs config     (default config/costs.json)\n"
@@ -76,9 +77,13 @@ namespace
 
     // Returns false when a flag is malformed, so main can exit non-zero rather than run with
     // a half-understood command line.
-    bool parse_options(int argc, char **argv, Options &options, bool &wants_help)
+    bool parse_options(int      argc,
+                       char**   argv,
+                       Options& options,
+                       bool&    wants_help)
     {
-        auto needs_value = [&](int &i, const char *flag, std::string &target) {
+        auto needs_value = [&](int& i, const char* flag, std::string& target)
+        {
             if (i + 1 >= argc)
             {
                 std::cerr << "error: " << flag << " needs a value\n";
@@ -96,25 +101,75 @@ namespace
                 wants_help = true;
                 return true;
             }
-            else if (flag == "--config") { if (!needs_value(i, "--config", options.config_path)) return false; }
-            else if (flag == "--costs") { if (!needs_value(i, "--costs", options.costs_path)) return false; }
-            else if (flag == "--token") { if (!needs_value(i, "--token", options.token_path)) return false; }
-            else if (flag == "--offline") { if (!needs_value(i, "--offline", options.offline_candles)) return false; }
-            else if (flag == "--quote-file") { if (!needs_value(i, "--quote-file", options.offline_quote)) return false; }
-            else if (flag == "--export-csv") { if (!needs_value(i, "--export-csv", options.export_csv)) return false; }
-            else if (flag == "--days")
+            else if (flag == "--config")
             {
-                std::string text;
-                if (!needs_value(i, "--days", text)) return false;
-                try { options.history_days = std::stoi(text); }
-                catch (...) { std::cerr << "error: --days needs a number\n"; return false; }
-                if (options.history_days < 1 || options.history_days > kMaxDailyHistoryDays)
+                if (!needs_value(i, "--config", options.config_path))
                 {
-                    std::cerr << "error: --days must be between 1 and " << kMaxDailyHistoryDays << "\n";
                     return false;
                 }
             }
-            else if (flag == "--holding") { options.holding = true; }
+            else if (flag == "--costs")
+            {
+                if (!needs_value(i, "--costs", options.costs_path))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--token")
+            {
+                if (!needs_value(i, "--token", options.token_path))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--offline")
+            {
+                if (!needs_value(i, "--offline", options.offline_candles))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--quote-file")
+            {
+                if (!needs_value(i, "--quote-file", options.offline_quote))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--export-csv")
+            {
+                if (!needs_value(i, "--export-csv", options.export_csv))
+                {
+                    return false;
+                }
+            }
+            else if (flag == "--days")
+            {
+                std::string text;
+                if (!needs_value(i, "--days", text))
+                {
+                    return false;
+                }
+                try
+                {
+                    options.history_days = std::stoi(text);
+                }
+                catch (...)
+                {
+                    std::cerr << "error: --days needs a number\n";
+                    return false;
+                }
+                if (options.history_days < 1 || options.history_days > kMaxDailyHistoryDays)
+                {
+                    std::cerr << "error: --days must be between 1 and " << kMaxDailyHistoryDays
+                              << "\n";
+                    return false;
+                }
+            }
+            else if (flag == "--holding")
+            {
+                options.holding = true;
+            }
             else
             {
                 std::cerr << "error: unknown option '" << flag << "'\n";
@@ -124,7 +179,7 @@ namespace
         return true;
     }
 
-    Result<std::string> read_whole_file(const std::string &path)
+    Result<std::string> read_whole_file(const std::string& path)
     {
         std::ifstream file(path, std::ios::binary);
         if (!file)
@@ -143,7 +198,8 @@ namespace
     // Prices are written exactly as Groww sent them, as decimal text, so the CSV is a faithful
     // record even though the engine will read them back as doubles. That includes adjusted
     // history finer than a paisa, which is why this takes DecimalBar rather than Bar.
-    Status export_csv(const std::string &path, const std::vector<DecimalBar> &bars)
+    Status export_csv(const std::string&             path,
+                      const std::vector<DecimalBar>& bars)
     {
         std::ofstream file(path, std::ios::trunc);
         if (!file)
@@ -151,13 +207,14 @@ namespace
             return fail_status(ErrorCode::INTERNAL, "could not open '" + path + "' for writing");
         }
         file << "timestamp,open,high,low,close,volume\n";
-        for (const DecimalBar &bar : bars)
+        for (const DecimalBar& bar : bars)
         {
             const Instant midnight = instant_of_ist(bar.date, IstTimeOfDay{0, 0, 0});
-            const auto epoch =
-                std::chrono::duration_cast<std::chrono::seconds>(midnight.time_since_epoch()).count();
-            file << epoch << ',' << bar.open << ',' << bar.high << ',' << bar.low << ',' << bar.close
-                 << ',' << bar.volume << '\n';
+            const auto    epoch =
+                std::chrono::duration_cast<std::chrono::seconds>(midnight.time_since_epoch())
+                    .count();
+            file << epoch << ',' << bar.open << ',' << bar.high << ',' << bar.low << ','
+                 << bar.close << ',' << bar.volume << '\n';
         }
         if (!file)
         {
@@ -166,16 +223,17 @@ namespace
         return ok_status();
     }
 
-    void print_heading(const std::string &text)
+    void print_heading(const std::string& text)
     {
         std::cout << "\n" << text << "\n" << std::string(text.size(), '-') << "\n";
     }
-} // namespace
+}  // namespace
 
-int main(int argc, char **argv)
+int main(int    argc,
+         char** argv)
 {
     Options options;
-    bool wants_help = false;
+    bool    wants_help = false;
     if (!parse_options(argc, argv, options, wants_help))
     {
         return 2;
@@ -186,7 +244,7 @@ int main(int argc, char **argv)
         return 0;
     }
 
-    SystemClock clock;
+    SystemClock   clock;
     const Instant now = clock.now();
 
     // --- config ---------------------------------------------------------------
@@ -197,7 +255,7 @@ int main(int argc, char **argv)
         std::cerr << "config error: " << config_result.error().describe() << "\n";
         return 1;
     }
-    const LiveConfig config = config_result.value();
+    const LiveConfig  config = config_result.value();
     const std::string symbol = config.instrument.trading_symbol;
 
     const bool offline = !options.offline_candles.empty();
@@ -232,17 +290,18 @@ int main(int argc, char **argv)
 
     // Enough history for the SMA plus a generous allowance for weekends and exchange
     // holidays, so that a 50-day SMA still has 50 *trading* days behind it.
-    const int calendar_days_needed = config.strategy.sma_length * 2 + 30;
-    const IstDate today = ist_date_of(now);
-    const Instant from_instant =
-        instant_of_ist(today, IstTimeOfDay{0, 0, 0}) - std::chrono::hours{24 * calendar_days_needed};
-    const IstDate from = ist_date_of(from_instant);
+    const int     calendar_days_needed = config.strategy.sma_length * 2 + 30;
+    const IstDate today                = ist_date_of(now);
+    const Instant from_instant         = instant_of_ist(today, IstTimeOfDay{0, 0, 0}) -
+                                         std::chrono::hours{24 * calendar_days_needed};
+    const IstDate from                 = ist_date_of(from_instant);
 
-    auto http = std::make_shared<CprHttpClient>();
-    GrowwDataClient client(http, access_token, config.execution.poll_interval_seconds > 0 ? 10 : 10);
+    auto            http = std::make_shared<CprHttpClient>();
+    GrowwDataClient client(
+        http, access_token, config.execution.poll_interval_seconds > 0 ? 10 : 10);
 
-    Result<std::vector<Bar>> bars_result = Result<std::vector<Bar>>::fail(
-        ErrorCode::INTERNAL, "bars were never fetched");
+    Result<std::vector<Bar>> bars_result =
+        Result<std::vector<Bar>>::fail(ErrorCode::INTERNAL, "bars were never fetched");
 
     std::string offline_body;
     if (offline)
@@ -254,12 +313,12 @@ int main(int argc, char **argv)
             return 1;
         }
         offline_body = body.value();
-        bars_result = GrowwDataClient::parse_candles(offline_body);
+        bars_result  = GrowwDataClient::parse_candles(offline_body);
     }
     else
     {
-        std::cout << "  requesting  : daily bars " << from.to_string() << " to " << today.to_string()
-                  << "\n";
+        std::cout << "  requesting  : daily bars " << from.to_string() << " to "
+                  << today.to_string() << "\n";
         bars_result = client.get_daily_bars(symbol, from, today);
     }
 
@@ -306,8 +365,8 @@ int main(int argc, char **argv)
         const IstDate export_from = ist_date_of(instant_of_ist(today, IstTimeOfDay{0, 0, 0}) -
                                                 std::chrono::hours{24 * export_days});
 
-        Result<std::vector<DecimalBar>> history = Result<std::vector<DecimalBar>>::fail(
-            ErrorCode::INTERNAL, "history was never fetched");
+        Result<std::vector<DecimalBar>> history =
+            Result<std::vector<DecimalBar>>::fail(ErrorCode::INTERNAL, "history was never fetched");
         if (offline)
         {
             history = GrowwDataClient::parse_candles_exact(offline_body);
@@ -394,7 +453,7 @@ int main(int argc, char **argv)
     // --- strategy -------------------------------------------------------------
 
     DailyTrendStrategy strategy(config.strategy.sma_length);
-    auto decision = strategy.evaluate(bars, options.holding);
+    auto               decision = strategy.evaluate(bars, options.holding);
     if (decision.is_err())
     {
         std::cerr << "\nstrategy error: " << decision.error().describe() << "\n";
@@ -405,12 +464,13 @@ int main(int argc, char **argv)
     std::cout << "  position    : " << (options.holding ? "holding" : "flat") << "\n"
               << "  as of bar   : " << decision.value().as_of.to_string() << "\n"
               << "  prev close  : " << decision.value().previous_close.to_string() << "\n"
-              << "  SMA(" << decision.value().sma_length << ")     : "
-              << decision.value().sma.to_string() << "\n"
+              << "  SMA(" << decision.value().sma_length
+              << ")     : " << decision.value().sma.to_string() << "\n"
               << "  signal      : " << to_string(decision.value().signal) << "\n"
               << "  action      : "
               << (requires_order(decision.value().signal)
-                      ? std::string("would place a ") + to_string(decision.value().order_side()) +
+                      ? std::string("would place a ") +
+                            to_string(decision.value().order_side()) +
                             " limit order"
                       : std::string("no order"))
               << "\n"

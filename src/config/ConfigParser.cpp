@@ -3,42 +3,45 @@
 
 #include <filesystem>
 #include <map>
-=======
-#include "simdjson.h"
+    =======
 #include <algorithm>
->>>>>>> signal-engine
+
+#include "simdjson.h"
+    >>>>>>> signal-engine
 #include <stdexcept>
 #include <string_view>
 
 #include "simdjson.h"
 
-namespace hft_system
+    namespace hft_system
 {
 
 <<<<<<< HEAD
     Config ConfigParser::parse(const std::string& filename)
 =======
-    const std::vector<std::string> &ConfigParser::strategy_names()
+    const std::vector<std::string>& ConfigParser::strategy_names()
     {
-        static const std::vector<std::string> names = {"DONCHIAN_BREAKOUT", "MOVING_AVERAGE_CROSS",
-                                                       "ORDER_BOOK_IMBALANCE"};
+        static const std::vector<std::string> names = {
+            "DONCHIAN_BREAKOUT", "MOVING_AVERAGE_CROSS", "ORDER_BOOK_IMBALANCE"};
         return names;
     }
 
-    void ConfigParser::select_strategy(Config &config, const std::string &name)
+    void ConfigParser::select_strategy(Config & config, const std::string& name)
     {
-        const auto &names = strategy_names();
+        const auto& names = strategy_names();
         if (std::find(names.begin(), names.end(), name) == names.end())
         {
             std::string known;
-            for (const auto &n : names)
+            for (const auto& n : names)
+            {
                 known += (known.empty() ? "" : ", ") + n;
+            }
             throw std::invalid_argument("unknown strategy '" + name + "'; known: " + known);
         }
 
         StrategyConfig chosen;
         chosen.name = name;
-        for (const auto &sc : config.strategies)
+        for (const auto& sc : config.strategies)
         {
             if (sc.name == name)
             {
@@ -46,11 +49,11 @@ namespace hft_system
                 break;
             }
         }
-        chosen.symbol = config.data.symbol;
+        chosen.symbol     = config.data.symbol;
         config.strategies = {chosen};
     }
 
-    Config ConfigParser::parse(const std::string &filename)
+    Config ConfigParser::parse(const std::string& filename)
 >>>>>>> signal-engine
     {
         Config                     config;
@@ -121,12 +124,20 @@ namespace hft_system
             if (exec_obj["fill_at"].get_string().get(fill_at) == simdjson::SUCCESS)
             {
                 if (fill_at == "next_open")
+                {
                     config.execution.fill_timing = FillTiming::NEXT_OPEN;
+                }
                 else if (fill_at == "signal_close")
+                {
                     config.execution.fill_timing = FillTiming::SIGNAL_CLOSE;
+                }
                 else
-                    throw std::runtime_error("execution.fill_at must be \"next_open\" or \"signal_close\", got \"" +
-                                             std::string(fill_at) + "\"");
+                {
+                    throw std::runtime_error(
+                        "execution.fill_at must be \"next_open\" or \"signal_close\", got \"" +
+                        std::string(fill_at) +
+                        "\"");
+                }
             }
         }
 
@@ -190,23 +201,38 @@ namespace hft_system
                     params_obj["imbalance_threshold"].get_double().get(
                         sc.params.imbalance_threshold);
 =======
-                    if (params_obj["lookback_levels"].get_int64().get(lookback_val) == simdjson::SUCCESS)
+                    if (params_obj["lookback_levels"].get_int64().get(lookback_val) ==
+                        simdjson::SUCCESS)
+                    {
                         sc.params.lookback_levels = static_cast<int>(lookback_val);
-                    params_obj["imbalance_threshold"].get_double().get(sc.params.imbalance_threshold);
+                    }
+                    params_obj["imbalance_threshold"].get_double().get(
+                        sc.params.imbalance_threshold);
 
                     int64_t short_val, long_val;
                     if (params_obj["short_window"].get_int64().get(short_val) == simdjson::SUCCESS)
+                    {
                         sc.params.short_window = static_cast<int>(short_val);
+                    }
                     if (params_obj["long_window"].get_int64().get(long_val) == simdjson::SUCCESS)
+                    {
                         sc.params.long_window = static_cast<int>(long_val);
+                    }
 
                     int64_t entry_val, exit_val, atr_val;
-                    if (params_obj["entry_lookback"].get_int64().get(entry_val) == simdjson::SUCCESS)
+                    if (params_obj["entry_lookback"].get_int64().get(entry_val) ==
+                        simdjson::SUCCESS)
+                    {
                         sc.params.entry_lookback = static_cast<int>(entry_val);
+                    }
                     if (params_obj["exit_lookback"].get_int64().get(exit_val) == simdjson::SUCCESS)
+                    {
                         sc.params.exit_lookback = static_cast<int>(exit_val);
+                    }
                     if (params_obj["atr_length"].get_int64().get(atr_val) == simdjson::SUCCESS)
+                    {
                         sc.params.atr_length = static_cast<int>(atr_val);
+                    }
                     params_obj["atr_stop_multiple"].get_double().get(sc.params.atr_stop_multiple);
                     params_obj["volume_multiple"].get_double().get(sc.params.volume_multiple);
 >>>>>>> signal-engine

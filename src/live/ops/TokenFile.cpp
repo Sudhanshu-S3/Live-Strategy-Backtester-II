@@ -1,12 +1,12 @@
 #include "../../../include/live/ops/TokenFile.h"
 
-#include "../../../include/live/broker/GrowwEndpoints.h"
-#include "simdjson.h"
-
 #include <sys/stat.h>
 
 #include <filesystem>
 #include <string>
+
+#include "../../../include/live/broker/GrowwEndpoints.h"
+#include "simdjson.h"
 
 namespace hft_system::live
 {
@@ -40,15 +40,16 @@ namespace hft_system::live
                 // Anything else would need real offset arithmetic, and a token file written
                 // by our own script has no business being in another timezone. Refusing is
                 // safer than guessing which way to shift it.
-                return Result<Instant>::fail(
-                    ErrorCode::TOKEN_UNREADABLE,
-                    "issued_at offset '" + std::string(offset) +
-                        "' is not supported; write the token file in IST (+05:30) or with no offset");
+                return Result<Instant>::fail(ErrorCode::TOKEN_UNREADABLE,
+                                             "issued_at offset '" +
+                                                 std::string(offset) +
+                                                 "' is not supported; write the token file in IST "
+                                                 "(+05:30) or with no offset");
             }
 
             return Result<Instant>::ok(instant_of_ist(date.value(), time.value()));
         }
-    } // namespace
+    }  // namespace
 
     std::string AccessToken::redacted() const
     {
@@ -62,7 +63,7 @@ namespace hft_system::live
 
     Instant TokenFile::expiry_after(Instant issued_at)
     {
-        const IstDate issued_date = ist_date_of(issued_at);
+        const IstDate      issued_date = ist_date_of(issued_at);
         const IstTimeOfDay cutoff{groww::kTokenExpiryHourIst, 0, 0};
 
         const Instant same_day = instant_of_ist(issued_date, cutoff);
@@ -77,15 +78,17 @@ namespace hft_system::live
         return same_day + std::chrono::hours{24};
     }
 
-    Result<AccessToken> TokenFile::read(const std::string &path, Instant now)
+    Result<AccessToken> TokenFile::read(const std::string& path,
+                                        Instant            now)
     {
         std::error_code ec;
         if (!std::filesystem::exists(path, ec) || ec)
         {
-            return Result<AccessToken>::fail(
-                ErrorCode::TOKEN_MISSING,
-                "token file '" + path +
-                    "' does not exist; run the manual login first. This bot never logs in by itself.");
+            return Result<AccessToken>::fail(ErrorCode::TOKEN_MISSING,
+                                             "token file '" +
+                                                 path +
+                                                 "' does not exist; run the manual login first. "
+                                                 "This bot never logs in by itself.");
         }
 
         struct stat info{};
@@ -110,7 +113,7 @@ namespace hft_system::live
                                              "could not read token file '" + path + "'");
         }
 
-        simdjson::dom::parser parser;
+        simdjson::dom::parser  parser;
         simdjson::dom::element doc;
         if (parser.parse(text).get(doc) != simdjson::SUCCESS)
         {
@@ -162,13 +165,16 @@ namespace hft_system::live
 
         if (now >= token.expires_at)
         {
-            return Result<AccessToken>::fail(
-                ErrorCode::TOKEN_EXPIRED,
-                "token expired at " + format_ist(token.expires_at) + " (issued " +
-                    format_ist(token.issued_at) + "); log in again and rewrite " + path);
+            return Result<AccessToken>::fail(ErrorCode::TOKEN_EXPIRED,
+                                             "token expired at " +
+                                                 format_ist(token.expires_at) +
+                                                 " (issued " +
+                                                 format_ist(token.issued_at) +
+                                                 "); log in again and rewrite " +
+                                                 path);
         }
 
         return Result<AccessToken>::ok(token);
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

@@ -1,13 +1,13 @@
 #ifndef HFT_SYSTEM_LIVE_CLOCK_H
 #define HFT_SYSTEM_LIVE_CLOCK_H
 
-#include "Result.h"
-
 #include <chrono>
 #include <compare>
 #include <cstdint>
 #include <string>
 #include <string_view>
+
+#include "Result.h"
 
 namespace hft_system::live
 {
@@ -30,9 +30,9 @@ namespace hft_system::live
     // in IST dates.
     struct IstDate
     {
-        int year = 1970;
-        int month = 1; // 1-12
-        int day = 1;   // 1-31
+        int year  = 1970;
+        int month = 1;  // 1-12
+        int day   = 1;  // 1-31
 
         // "2026-09-26"
         std::string to_string() const;
@@ -44,16 +44,16 @@ namespace hft_system::live
 
         bool is_valid() const;
 
-        auto operator<=>(const IstDate &) const = default;
-        bool operator==(const IstDate &) const = default;
+        auto operator<= > (const IstDate&) const = default;
+        bool operator==(const IstDate&) const    = default;
     };
 
     // A wall-clock time of day in IST, to the second.
     struct IstTimeOfDay
     {
-        int hour = 0;   // 0-23
-        int minute = 0; // 0-59
-        int second = 0; // 0-59
+        int hour   = 0;  // 0-23
+        int minute = 0;  // 0-59
+        int second = 0;  // 0-59
 
         // "09:45:00"
         std::string to_string() const;
@@ -67,17 +67,18 @@ namespace hft_system::live
         // a plain integer comparison.
         int seconds_since_midnight() const;
 
-        auto operator<=>(const IstTimeOfDay &) const = default;
-        bool operator==(const IstTimeOfDay &) const = default;
+        auto operator<= > (const IstTimeOfDay&) const = default;
+        bool operator==(const IstTimeOfDay&) const    = default;
     };
 
     // --- conversions between Instant (UTC) and IST civil time -------------------
 
-    IstDate ist_date_of(Instant instant);
+    IstDate      ist_date_of(Instant instant);
     IstTimeOfDay ist_time_of(Instant instant);
 
     // The instant at which the given IST date and time occurs.
-    Instant instant_of_ist(IstDate date, IstTimeOfDay time);
+    Instant instant_of_ist(IstDate      date,
+                           IstTimeOfDay time);
 
     // "2026-09-26 09:45:00 IST" — the only format this system logs or reports times
     // in, so that no log line is ever ambiguous about its timezone.
@@ -102,7 +103,7 @@ namespace hft_system::live
     class IClock
     {
     public:
-        virtual ~IClock() = default;
+        virtual ~IClock()           = default;
         virtual Instant now() const = 0;
     };
 
@@ -119,17 +120,32 @@ namespace hft_system::live
         explicit FixedClock(Instant now) : now_(now) {}
 
         // Convenience for tests: a fixed IST wall-clock moment.
-        FixedClock(IstDate date, IstTimeOfDay time) : now_(instant_of_ist(date, time)) {}
+        FixedClock(IstDate      date,
+                   IstTimeOfDay time)
+            : now_(instant_of_ist(date,
+                                  time))
+        {
+        }
 
-        Instant now() const override { return now_; }
+        Instant now() const override
+        {
+            return now_;
+        }
 
-        void set(Instant now) { now_ = now; }
-        void advance(std::chrono::seconds by) { now_ += by; }
+        void set(Instant now)
+        {
+            now_ = now;
+        }
+
+        void advance(std::chrono::seconds by)
+        {
+            now_ += by;
+        }
 
     private:
         Instant now_;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_CLOCK_H
+#endif  // HFT_SYSTEM_LIVE_CLOCK_H

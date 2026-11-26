@@ -14,9 +14,9 @@ namespace hft_system::live
     class CprHttpClient : public IHttpClient
     {
     public:
-        Result<HttpResponse> get(const HttpRequest &request) override;
+        Result<HttpResponse> get(const HttpRequest& request) override;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_CPRHTTPCLIENT_H
+#endif  // HFT_SYSTEM_LIVE_CPRHTTPCLIENT_H

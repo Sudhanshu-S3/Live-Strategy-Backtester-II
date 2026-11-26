@@ -1,10 +1,10 @@
 #ifndef HFT_SYSTEM_LIVE_TOKENFILE_H
 #define HFT_SYSTEM_LIVE_TOKENFILE_H
 
+#include <string>
+
 #include "../core/Clock.h"
 #include "../core/Result.h"
-
-#include <string>
 
 namespace hft_system::live
 {
@@ -12,7 +12,7 @@ namespace hft_system::live
     // The day's access token, as read from the file the manual morning login wrote.
     struct AccessToken
     {
-        std::string value; // never logged, never alerted, never persisted by us
+        std::string value;  // never logged, never alerted, never persisted by us
 
         Instant issued_at;
         Instant expires_at;
@@ -37,12 +37,13 @@ namespace hft_system::live
         // Fails with TOKEN_MISSING when the file is not there, TOKEN_UNREADABLE when it is
         // malformed or its permissions are too open, and TOKEN_EXPIRED when `now` is at or
         // past the derived expiry. Each of those means: place nothing, alert, exit cleanly.
-        static Result<AccessToken> read(const std::string &path, Instant now);
+        static Result<AccessToken> read(const std::string& path,
+                                        Instant            now);
 
         // The first 06:00 IST strictly after `issued_at`.
         static Instant expiry_after(Instant issued_at);
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_TOKENFILE_H
+#endif  // HFT_SYSTEM_LIVE_TOKENFILE_H

@@ -4,20 +4,21 @@
 
 namespace hft_system::live
 {
-    Result<std::vector<IstDate>> read_holiday_file(const std::string &path)
+    Result<std::vector<IstDate>> read_holiday_file(const std::string& path)
     {
         std::ifstream file(path);
         if (!file)
         {
             return Result<std::vector<IstDate>>::fail(
                 ErrorCode::NOT_A_TRADING_DAY,
-                "holiday file '" + path +
+                "holiday file '" +
+                    path +
                     "' could not be read; refusing to assume every day is a trading day");
         }
 
         std::vector<IstDate> holidays;
-        std::string line;
-        int line_number = 0;
+        std::string          line;
+        int                  line_number = 0;
         while (std::getline(file, line))
         {
             ++line_number;
@@ -38,18 +39,24 @@ namespace hft_system::live
             auto date = IstDate::parse(text);
             if (date.is_err())
             {
-                return Result<std::vector<IstDate>>::fail(
-                    ErrorCode::PARSE, "holiday file '" + path + "' line " +
-                                          std::to_string(line_number) + ": " + date.error().message);
+                return Result<std::vector<IstDate>>::fail(ErrorCode::PARSE,
+                                                          "holiday file '" +
+                                                              path +
+                                                              "' line " +
+                                                              std::to_string(line_number) +
+                                                              ": " +
+                                                              date.error().message);
             }
             holidays.push_back(date.value());
         }
         return Result<std::vector<IstDate>>::ok(holidays);
     }
 
-    bool is_trading_day(IstDate date, const std::vector<IstDate> &holidays)
+    bool is_trading_day(IstDate                     date,
+                        const std::vector<IstDate>& holidays)
     {
-        return !is_weekend(date) && std::find(holidays.begin(), holidays.end(), date) == holidays.end();
+        return !is_weekend(date) &&
+               std::find(holidays.begin(), holidays.end(), date) == holidays.end();
     }
 
-} // namespace hft_system::live
+}  // namespace hft_system::live

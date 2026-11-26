@@ -1,12 +1,12 @@
 #ifndef HFT_SYSTEM_LIVE_COSTMODEL_H
 #define HFT_SYSTEM_LIVE_COSTMODEL_H
 
+#include <string>
+
 #include "../config/LiveConfig.h"
 #include "../core/Money.h"
 #include "../core/Result.h"
-#include "BrokerTypes.h" // for Side, which the broker layer and the cost model share
-
-#include <string>
+#include "BrokerTypes.h"  // for Side, which the broker layer and the cost model share
 
 namespace hft_system::live
 {
@@ -19,14 +19,14 @@ namespace hft_system::live
     // account is the number that decides whether the strategy could ever have worked.
     struct CostBreakdown
     {
-        Paise turnover;      // price * quantity, before any charges
+        Paise turnover;  // price * quantity, before any charges
         Paise brokerage;
         Paise stt;
         Paise exchange_txn;
         Paise sebi_fee;
-        Paise stamp_duty;    // buy only
-        Paise gst;           // on brokerage + exchange_txn + sebi_fee
-        Paise dp_charge;     // sell only, flat per scrip
+        Paise stamp_duty;  // buy only
+        Paise gst;         // on brokerage + exchange_txn + sebi_fee
+        Paise dp_charge;   // sell only, flat per scrip
 
         // Sum of every charge above, excluding turnover.
         Paise total_charges() const;
@@ -56,7 +56,9 @@ namespace hft_system::live
         //
         // Fails with INVALID_REQUEST on a negative quantity or a non-positive price,
         // rather than returning a zero cost that would let a nonsense order look free.
-        Result<CostBreakdown> compute(Side side, Paise price, std::int64_t quantity) const;
+        Result<CostBreakdown> compute(Side         side,
+                                      Paise        price,
+                                      std::int64_t quantity) const;
 
         // The largest whole quantity whose net debit (turnover plus every charge) fits
         // within `budget` at the given price.
@@ -69,14 +71,18 @@ namespace hft_system::live
         //
         // Returns 0 when not even one share fits. That is not an error: it is the
         // correct answer for a ₹1000 account looking at an expensive share.
-        Result<std::int64_t> max_affordable_buy_quantity(Paise price, Paise budget) const;
+        Result<std::int64_t> max_affordable_buy_quantity(Paise price,
+                                                         Paise budget) const;
 
-        const CostConfig &config() const { return config_; }
+        const CostConfig& config() const
+        {
+            return config_;
+        }
 
     private:
         CostConfig config_;
     };
 
-} // namespace hft_system::live
+}  // namespace hft_system::live
 
-#endif // HFT_SYSTEM_LIVE_COSTMODEL_H
+#endif  // HFT_SYSTEM_LIVE_COSTMODEL_H
