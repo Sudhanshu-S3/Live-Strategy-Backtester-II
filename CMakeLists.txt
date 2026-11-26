@@ -61,6 +61,7 @@ FetchContent_MakeAvailable(cpr)
 add_subdirectory(src)
 enable_testing()
 add_subdirectory(tests)
+add_subdirectory(tools)
 
 add_executable(hft_system main.cpp)
 

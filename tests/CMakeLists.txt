@@ -11,6 +11,7 @@ add_executable(run_tests
     csv_ohlc_signal_test.cpp
     event_bus_test.cpp
     csv_missing_file_test.cpp
+    order_book_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
@@ -20,6 +21,7 @@ target_include_directories(run_tests PRIVATE
 target_link_libraries(run_tests PRIVATE
     hft_system_core
     GTest::gtest_main
+    GTest::gmock
     OpenSSL::SSL
     OpenSSL::Crypto
 )

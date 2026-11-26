@@ -7,6 +7,10 @@ add_library(hft_system_core
     data/HistoricCSVDataHandler.cpp
     data/WebSocketDataHandler.cpp
     market/DepthParser.cpp
+    market/DepthSync.cpp
+    market/DepthCapture.cpp
+    market/LocalOrderBook.cpp
+    market/BinanceRest.cpp
     strategy/Strategy.cpp
     strategy/BuyEveryTickStrategy.cpp
     strategy/OrderBookImbalanceStrategy.cpp

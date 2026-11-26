@@ -1,0 +1,56 @@
+# TLS certificate verification check, 2026-10-19T22:17:25+05:30. Hosts from badssl.com (deliberately broken certificates).
+## BEFORE: main@5a5a9c5's TLS configuration (tlsv12_client context, SNI, no verify mode, no CA store), reproduced in a scratch program:
+    | // Scratch reproduction (not part of the repo) of main@5a5a9c5's TLS setup in WebSocketDataHandler:
+    | // ssl::context{tlsv12_client}, SNI set, and NO set_verify_mode / no CA paths (Asio default: verify_none).
+    | // Usage: old_tls_config <host>   -> prints whether the TLS handshake succeeds.
+    | #include <boost/asio.hpp>
+    | #include <boost/asio/ssl.hpp>
+    | #include <cstdio>
+    | namespace net = boost::asio;
+    | namespace ssl = net::ssl;
+    | using tcp = net::ip::tcp;
+    | int main(int argc, char **argv)
+    | {
+    |     const char *host = argv[1];
+    |     net::io_context ioc;
+    |     ssl::context ctx{ssl::context::tlsv12_client}; // exactly as in main: nothing else configured
+    |     ssl::stream<tcp::socket> stream(ioc, ctx);
+    |     tcp::resolver resolver(ioc);
+    |     net::connect(stream.next_layer(), resolver.resolve(host, "443"));
+    |     SSL_set_tlsext_host_name(stream.native_handle(), host);
+    |     boost::system::error_code ec;
+    |     stream.handshake(ssl::stream_base::client, ec);
+    |     std::printf("OLD TLS config -> %s: handshake %s%s\n", host, ec ? "FAILED: " : "SUCCEEDED (certificate accepted)",
+    |                 ec ? ec.message().c_str() : "");
+    |     return 0;
+    | }
+OLD TLS config -> self-signed.badssl.com: handshake SUCCEEDED (certificate accepted)
+OLD TLS config -> expired.badssl.com: handshake SUCCEEDED (certificate accepted)
+OLD TLS config -> wrong.host.badssl.com: handshake SUCCEEDED (certificate accepted)
+OLD TLS config -> untrusted-root.badssl.com: handshake SUCCEEDED (certificate accepted)
+OLD TLS config -> badssl.com: handshake SUCCEEDED (certificate accepted)
+
+## AFTER: WebSocketDataHandler (verify_peer + system CA store + host_name_verification). Each run: 6 s, the handler retries with backoff.
+--- self-signed.badssl.com
+[error] ssl_handshake: certificate verify failed (SSL routines)
+[error] ssl_handshake: certificate verify failed (SSL routines)
+--- expired.badssl.com
+[error] ssl_handshake: certificate verify failed (SSL routines)
+[error] ssl_handshake: certificate verify failed (SSL routines)
+--- wrong.host.badssl.com
+[error] ssl_handshake: certificate verify failed (SSL routines)
+[error] ssl_handshake: certificate verify failed (SSL routines)
+--- untrusted-root.badssl.com
+[error] ssl_handshake: certificate verify failed (SSL routines)
+[error] ssl_handshake: certificate verify failed (SSL routines)
+--- badssl.com
+[info] TLS handshake OK, certificate verified for badssl.com
+[error] handshake: The WebSocket handshake was declined by the remote peer
+
+## AFTER, Binance (positive control): see live_verification.log ('TLS handshake OK, certificate verified for stream.binance.com'); REST snapshots go through libcurl with peer verification on (default).
+
+## REST path (fetch_depth_snapshot via cpr/libcurl), 2026-10-19T22:26:14+05:30:
+REST self-signed.badssl.com: REJECTED: depth snapshot BTCUSDT: SSL certificate problem: self-signed certificate
+REST expired.badssl.com: REJECTED: depth snapshot BTCUSDT: SSL certificate problem: certificate has expired
+REST wrong.host.badssl.com: REJECTED: depth snapshot BTCUSDT: SSL: no alternative certificate subject name matches target host name 'wrong.host.badssl.com'
+REST api.binance.com: OK, 367 bytes

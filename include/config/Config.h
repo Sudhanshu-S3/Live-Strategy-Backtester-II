@@ -56,10 +56,17 @@ namespace hft_system
 
     struct WebSocketConfig
     {
-        std::string host;
-        int port;
-        std::string target;
-        std::string symbol;
+        std::string host = "stream.binance.com";
+        int port = 9443;
+        std::string target = "/ws";
+        std::string symbol;               // one symbol, e.g. "BTCUSDT"
+        std::vector<std::string> symbols; // optional: several symbols on one connection (overrides `symbol`)
+        int depth_update_ms = 100;        // diff-depth stream speed: 100 (@depth@100ms) or 1000 (@depth)
+        std::string rest_host = "api.binance.com";
+        int snapshot_limit = 5000;        // levels per side in the sync snapshot (value used by Binance's docs)
+        int publish_levels = 20;          // top-N levels per side carried by each OrderBookEvent
+        size_t history_limit = 0;         // applied diffs kept per symbol for checkpoints (0 = no checkpoints)
+        std::string capture_path;         // if set, append every frame and snapshot here (see DepthCapture.h)
     };
 
     struct OptimizationParams
