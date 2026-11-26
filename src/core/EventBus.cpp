@@ -1,6 +1,7 @@
 #include "../../include/core/EventBus.h"
 
 #include "../../include/core/Log.h"
+#include "../../include/utils/CpuAffinity.h"
 #include "../../include/utils/PerformanceMonitor.h"
 #include "../../include/utils/Timer.h"
 
@@ -72,12 +73,30 @@ namespace hft_system
 
     void EventBus::start(int dispatch_cpu)
     {
-        if (is_running_.load())
         {
-            return;
+            // Under subscribers_mutex_ so that a concurrent subscribe() either completes before the
+            // table freezes or sees is_running_ and throws. Creating the thread afterwards makes
+            // every completed subscribe() visible to it.
+            std::lock_guard<std::mutex> lock(subscribers_mutex_);
+            if (is_running_.load())
+            {
+                return;
+            }
+            is_running_.store(true);
         }
-        is_running_.store(true);
-        dispatch_thread_ = std::thread(&EventBus::dispatch_loop, this);
+        dispatch_thread_ = std::thread(
+            [this, dispatch_cpu]
+            {
+                // Fix: pin the dispatch (consumer) thread explicitly. Without this it inherits the
+                // affinity of whoever called start(), so a benchmark that pinned its producer first
+                // ended up with producer and consumer time-sharing the same CPU.
+                if (dispatch_cpu >= 0 && !pin_current_thread_to_cpu(dispatch_cpu))
+                {
+                    Log::get_logger()->warn("EventBus: could not pin dispatch thread to CPU {}",
+                                            dispatch_cpu);
+                }
+                dispatch_loop();
+            });
         Log::get_logger()->info("EventBus started.");
     }
 
@@ -120,20 +139,16 @@ namespace hft_system
     {
         Log::get_logger()->info("EventBus dispatch loop started.");
 
-        // This loop will continue as long as the bus is running OR there are still events to
-        // process.
-        while (is_running_.load() || !event_queue_.empty())
+        // Fix: the old loop condition was `while (is_running_ || !event_queue_.empty())`, which
+        // read the queue WITHOUT holding queue_mutex_ while publish() could be pushing to it from
+        // another thread (a data race, i.e. undefined behaviour). Now emptiness is only checked
+        // under the lock: wait until there is an event or we are stopping, and exit only when
+        // stopped AND drained.
+        std::queue<std::shared_ptr<Event>> batch;
+        for (;;)
         {
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
-<<<<<<< HEAD
-=======
-                // Wait only if the bus is running and the queue is empty.
-                queue_cond_.wait(lock,
-                                 [this] { return !is_running_.load() || !event_queue_.empty(); });
-
-                // If the queue is empty, the only reason we woke up is to shut down.
->>>>>>> signal-engine
                 if (event_queue_.empty())
                 {
                     // About to sleep with nothing queued and no handler running: the bus is idle.
@@ -164,71 +179,43 @@ namespace hft_system
             // Dispatch outside the lock, in FIFO order.
             for (; !batch.empty(); batch.pop())
             {
-                std::vector<Subscriber> subscribers_to_notify;
-                {
-                    std::lock_guard<std::mutex> lock(subscribers_mutex_);
-                    if (subscribers_.count(event->type))
-                    {
-                        subscribers_to_notify = subscribers_.at(event->type);
-                    }
-                }
-
-                // Add timing for event handling
-                std::string event_type_str;
-                switch (event->type)
-                {
-                    case EventType::MARKET:
-                        event_type_str = "MARKET";
-                        break;
-                    case EventType::ORDER_BOOK:
-                        event_type_str = "ORDER_BOOK";
-                        break;
-                    case EventType::SIGNAL:
-                        event_type_str = "SIGNAL";
-                        break;
-                    case EventType::ORDER:
-                        event_type_str = "ORDER";
-                        break;
-                    case EventType::FILL:
-                        event_type_str = "FILL";
-                        break;
-                    case EventType::PORTFOLIO_UPDATE:
-                        event_type_str = "PORTFOLIO_UPDATE";
-                        break;
-                    case EventType::NEWS:
-                        event_type_str = "NEWS";
-                        break;
-                    case EventType::MARKET_REGIME_CHANGED:
-                        event_type_str = "MARKET_REGIME_CHANGED";
-                        break;
-                    case EventType::SYSTEM:
-                        event_type_str = "SYSTEM";
-                        break;
-                    default:
-                        event_type_str = "UNKNOWN";
-                        break;
-                }
-
-                Timer event_timer("EventBus_dispatch_" + event_type_str);
-
-                for (const auto& subscriber : subscribers_to_notify)
-                {
-                    try
-                    {
-                        subscriber(*event);
-                    }
-                    catch (const std::exception& e)
-                    {
-                        Log::get_logger()->error("Exception in subscriber: {}", e.what());
-                    }
-                }
-
-                // Record the timing metric
-                PerformanceMonitor::get_instance().record_metric(
-                    "EventBus_dispatch_" + event_type_str, event_timer.elapsed_nanoseconds());
+                dispatch_one(*batch.front());
             }
         }
         Log::get_logger()->info("EventBus dispatch loop finished.");
+    }
+
+    void EventBus::dispatch_one(const Event& event)
+    {
+        // Optimization: no per-event copy of the subscriber vector (1 allocation, plus 1 per
+        // std::function whose callable is larger than its inline buffer, e.g. std::bind of a
+        // member function) and no subscriber mutex. subscribe() is rejected while running,
+        // so the table cannot change under us and a const reference is safe.
+        const std::vector<Subscriber>& subscribers_to_notify =
+            subscribers_[static_cast<size_t>(event.type)];
+
+#if HFT_ENABLE_INSTRUMENTATION
+        Timer event_timer;  // unnamed: no string is built per event
+#endif
+
+        for (const auto& subscriber : subscribers_to_notify)
+        {
+            try
+            {
+                subscriber(event);
+            }
+            catch (const std::exception& e)
+            {
+                Log::get_logger()->error("Exception in subscriber: {}", e.what());
+            }
+        }
+
+#if HFT_ENABLE_INSTRUMENTATION
+        // Record the timing metric under a name built once (was: "EventBus_dispatch_" + type
+        // concatenated twice per event, 2 allocations).
+        PerformanceMonitor::get_instance().record_metric(dispatch_metric_name(event.type),
+                                                         event_timer.elapsed_nanoseconds());
+#endif
     }
 
 }  // namespace hft_system
