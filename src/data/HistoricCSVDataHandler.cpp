@@ -128,7 +128,10 @@ namespace hft_system
                 double close = std::stod(fields[4]);
                 double volume = std::stod(fields[5]);
 
-                auto market_event = std::make_shared<MarketEvent>(symbol_, close);
+                // Fix: use the OHLCV constructor. The 2-arg (symbol, price) constructor set
+                // open = high = low = close, so every bar had a zero range and the bar-based
+                // imbalance strategy (range = high - low) could never produce a signal.
+                auto market_event = std::make_shared<MarketEvent>(symbol_, open, high, low, close, volume);
 
                 event_bus_->publish(market_event);
             }

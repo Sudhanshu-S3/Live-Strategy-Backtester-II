@@ -1,0 +1,52 @@
+# Fix 2 regression test against the OLD CSV handler (2-arg MarketEvent ctor: open=high=low=close), tree bec39f57 + this test. 2026-10-19T21:45:53+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = CsvOhlcSignalTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from CsvOhlcSignalTest
+[ RUN      ] CsvOhlcSignalTest.RealOhlcReachesStrategyAndProducesASignal
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_ohlc_signal_test.cpp:40: Failure
+Expected equality of these values:
+  bar.open
+    Which is: 16500
+  16450.75
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_ohlc_signal_test.cpp:41: Failure
+Expected equality of these values:
+  bar.high
+    Which is: 16500
+  16550.00
+    Which is: 16550
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_ohlc_signal_test.cpp:42: Failure
+Expected equality of these values:
+  bar.low
+    Which is: 16500
+  16420.25
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_ohlc_signal_test.cpp:44: Failure
+Expected equality of these values:
+  bar.volume
+    Which is: 0
+  150.0
+    Which is: 150
+
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/csv_ohlc_signal_test.cpp:62: Failure
+Expected equality of these values:
+  signal_status
+    Which is: 4-byte object <01-00 00-00>
+  std::future_status::ready
+    Which is: 4-byte object <00-00 00-00>
+CSV -> OrderBookImbalanceStrategy produced no SIGNAL
+
+[  FAILED  ] CsvOhlcSignalTest.RealOhlcReachesStrategyAndProducesASignal (2001 ms)
+[----------] 1 test from CsvOhlcSignalTest (2001 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (2001 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] CsvOhlcSignalTest.RealOhlcReachesStrategyAndProducesASignal
+
+ 1 FAILED TEST
+exit=1

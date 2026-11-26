@@ -8,6 +8,7 @@ add_executable(run_tests
     integration_test.cpp
     performance_test.cpp
     depth_parser_test.cpp
+    csv_ohlc_signal_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
