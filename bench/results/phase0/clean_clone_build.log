@@ -1,0 +1,86 @@
+# clean clone of resume-hardening@cd12bde, no FetchContent overrides (all deps downloaded from GitHub), 2026-10-19T21:29:56+05:30
+cd12bde build: use the installed Boost's Beast instead of a pinned 1.74 copy
+CMake Deprecation Warning at build/_deps/zlib-src/CMakeLists.txt:1 (cmake_minimum_required):
+-- Looking for strerror
+-- Looking for strerror - found
+ * WITH_MAINTAINER_WARNINGS, Build with project maintainer warnings
+-- Looking for strerror_r
+-- Looking for strerror_r - found
+-- Performing Curl Test HAVE_GLIBC_STRERROR_R
+-- Performing Curl Test HAVE_GLIBC_STRERROR_R - Failed
+-- Performing Curl Test HAVE_POSIX_STRERROR_R
+-- Performing Curl Test HAVE_POSIX_STRERROR_R - Success
+-- Configuring done (162.8s)
+-- Generating done (0.2s)
+configure_exit=0
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/connect.c:696:27: warning: ‘%s’ directive argument is null [-Wformat-overflow=]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/cookie.c:438:17: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/cookie.c:813:22: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/cookie.c:821:18: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/cookie.c:878:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/cookie.c:881:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/doh.c:136:17: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/headers.c:291:7: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/headers.c:293:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/http_aws_sigv4.c:437:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/http_aws_sigv4.c:587:21: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/noproxy.c:151:14: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/noproxy.c:233:17: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/http.c:2364:22: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/http.c:3943:15: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/http.c:3956:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+[ 57%] Building C object _deps/curl-build/lib/CMakeFiles/libcurl_shared.dir/strerror.c.o
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/vauth/digest.c:207:12: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/urlapi.c:438:7: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/urlapi.c:753:7: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/urlapi.c:1219:12: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/urlapi.c:1246:9: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/vauth/vauth.c:135:15: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/url.c:2990:24: warning: initialization discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/vtls/vtls.c:829:13: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/build/_deps/curl-src/lib/vtls/vtls.c:842:11: warning: assignment discards ‘const’ qualifier from pointer target type [-Wdiscarded-qualifiers]
+[ 79%] Building CXX object _deps/cpr-build/cpr/CMakeFiles/cpr.dir/error.cpp.o
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:37:48: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = double]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:43:48: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:44:51: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:52:56: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = double]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:53:54: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = double]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:59:60: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = double]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:62:62: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = bool]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:69:61: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = bool]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:70:67: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = bool]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:77:44: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:78:46: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:79:46: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:81:43: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = long int]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:96:54: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:97:56: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:104:66: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = long int]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:106:71: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = double]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:116:54: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:144:50: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:145:48: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:147:53: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = long int]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:148:57: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = long int]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/config/ConfigParser.cpp:159:50: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+/tmp/claude-1000/-home-sudhanshu-Projects-Live-Strategy-Backtester-II/59498a07-0482-4906-aa01-46e0cebeda7d/scratchpad/clean0/src/src/data/WebSocketDataHandler.cpp:159:38: warning: ignoring return value of ‘simdjson::error_code simdjson::simdjson_result<T>::get(T&) && [with T = std::basic_string_view<char>]’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+[ 96%] Built target hft_system_core
+[100%] Built target hft_system
+[100%] Built target run_tests
+build_exit=0
+1/6 Test #1: ArchitectureTest.DataHandlerPublishesAndEventBusDispatches ...   Passed    0.01 sec
+    Start 2: PortfolioManagerTest.ShouldProcessFillEventAndUpdateState
+2/6 Test #2: PortfolioManagerTest.ShouldProcessFillEventAndUpdateState ....   Passed    0.00 sec
+    Start 3: StrategyManagerTest.ShouldGenerateSignalEventOnMarketEvent
+3/6 Test #3: StrategyManagerTest.ShouldGenerateSignalEventOnMarketEvent ...   Passed    0.00 sec
+    Start 4: ExecutionHandlerTest.ShouldGenerateFillEventOnOrderEvent
+4/6 Test #4: ExecutionHandlerTest.ShouldGenerateFillEventOnOrderEvent .....   Passed    0.01 sec
+    Start 5: IntegrationTest.FullEndToEndLoop
+5/6 Test #5: IntegrationTest.FullEndToEndLoop .............................   Passed    0.01 sec
+    Start 6: PerformanceTest.EndToEndSystemPerformance
+6/6 Test #6: PerformanceTest.EndToEndSystemPerformance ....................   Passed    2.32 sec
+
+100% tests passed, 0 tests failed out of 6
+
+Total Test time (real) =   2.35 sec
+ctest_exit=0

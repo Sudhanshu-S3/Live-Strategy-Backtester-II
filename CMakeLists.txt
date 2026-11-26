@@ -24,6 +24,12 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 
 # --- Find System Dependencies ---
+# Use the BoostConfig.cmake that Boost installs (CMake 3.30+ removed the old FindBoost module).
+if(POLICY CMP0167)
+    cmake_policy(SET CMP0167 NEW)
+endif()
+# Beast is header-only and ships inside Boost, so we use the Beast that matches the installed
+# Boost.Asio. A separately pinned Beast (boost-1.74.0) does not compile against a newer Asio.
 find_package(Boost 1.74 REQUIRED COMPONENTS system thread)
 find_package(OpenSSL REQUIRED)
 
@@ -48,15 +54,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(cpr)
 
-FetchContent_Declare(
-    boost_beast
-    GIT_REPOSITORY https://github.com/boostorg/beast.git
-    GIT_TAG        boost-1.74.0
-)
-FetchContent_GetProperties(boost_beast)
-if(NOT boost_beast_POPULATED)
-    FetchContent_Populate(boost_beast)
-endif()
 
 
 # Project Structure & Main Executable

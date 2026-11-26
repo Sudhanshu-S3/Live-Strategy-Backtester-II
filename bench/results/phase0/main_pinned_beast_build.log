@@ -1,0 +1,41 @@
+# main@5a5a9c5 built as pinned (Beast boost-1.74.0 via FetchContent), 2026-10-19T21:28:23+05:30
+# deps re-used from local FetchContent cache (same tags as CMakeLists.txt) to avoid re-downloading
+CMake Warning (dev) at CMakeLists.txt:27 (find_package):
+  Policy CMP0167 is not set: The FindBoost module is removed.  Run "cmake
+  set the policy and suppress this warning.
+This warning is for project developers.  Use -Wno-dev to suppress it.
+-- Found Boost: /usr/lib64/cmake/Boost-1.90.0/BoostConfig.cmake (found suitable version "1.90.0", minimum required is "1.74") found components: system thread
+--   CPR_USE_BOOST_FILESYSTEM: OFF
+CMake Deprecation Warning at /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/zlib-src/CMakeLists.txt:1 (cmake_minimum_required):
+-- Looking for strerror
+-- Looking for strerror - found
+ * boost_system (required version == 1.90.0)
+ * boost_atomic (required version == 1.90.0)
+ * boost_chrono (required version == 1.90.0)
+ * boost_container (required version == 1.90.0)
+ * boost_date_time (required version == 1.90.0)
+ * boost_exception (required version == 1.90.0)
+ * boost_headers (required version == 1.90.0)
+ * boost_thread (required version == 1.90.0)
+ * Boost (required version >= 1.74)
+ * WITH_MAINTAINER_WARNINGS, Build with project maintainer warnings
+-- Looking for strerror_r
+-- Looking for strerror_r - found
+-- Performing Curl Test HAVE_GLIBC_STRERROR_R
+-- Performing Curl Test HAVE_GLIBC_STRERROR_R - Failed
+-- Performing Curl Test HAVE_POSIX_STRERROR_R
+-- Performing Curl Test HAVE_POSIX_STRERROR_R - Success
+CMake Warning (dev) at /usr/share/cmake/Modules/FetchContent.cmake:1966 (message):
+  Calling FetchContent_Populate(boost_beast) is deprecated, call
+  FetchContent_MakeAvailable(boost_beast) instead.  Policy CMP0169 can be set
+  to OLD to allow FetchContent_Populate(boost_beast) to be called directly
+  CMakeLists.txt:58 (FetchContent_Populate)
+This warning is for project developers.  Use -Wno-dev to suppress it.
+-- Configuring done (33.7s)
+-- Generating done (0.2s)
+[ 54%] Building C object _deps/curl-build/lib/CMakeFiles/libcurl_shared.dir/strerror.c.o
+[ 80%] Building CXX object _deps/cpr-build/cpr/CMakeFiles/cpr.dir/error.cpp.o
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/boost_beast-src/include/boost/beast/core/detail/bind_handler.hpp:17:10: fatal error: boost/asio/handler_alloc_hook.hpp: No such file or directory
+gmake[3]: *** [src/CMakeFiles/hft_system_core.dir/build.make:163: src/CMakeFiles/hft_system_core.dir/data/WebSocketDataHandler.cpp.o] Error 1
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/boost_beast-src/include/boost/beast/core/detail/bind_handler.hpp:17:10: fatal error: boost/asio/handler_alloc_hook.hpp: No such file or directory
+exit=2
