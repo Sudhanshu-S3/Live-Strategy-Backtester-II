@@ -6,7 +6,6 @@ add_executable(run_tests
     strategy_manager_test.cpp
     execution_handler_test.cpp
     integration_test.cpp
-    performance_test.cpp
     depth_parser_test.cpp
     csv_ohlc_signal_test.cpp
     event_bus_test.cpp

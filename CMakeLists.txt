@@ -66,6 +66,7 @@ add_subdirectory(src)
 enable_testing()
 add_subdirectory(tests)
 add_subdirectory(tools)
+add_subdirectory(bench)
 
 add_executable(hft_system main.cpp)
 
