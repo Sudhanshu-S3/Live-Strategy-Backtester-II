@@ -1,0 +1,47 @@
+# Fix 1 regression test run against the OLD parse logic (at(0) then at(1)), tree 66413594 (= 5a5a9c5 + Phase 0 + parse code moved verbatim into parse_depth_update_naive). Release -O3 -march=native -DNDEBUG. 2026-10-19T21:44:11+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = DepthParserTest.*
+[==========] Running 3 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 3 tests from DepthParserTest
+[ RUN      ] DepthParserTest.ParsesDocumentedDiffDepthExample
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/depth_parser_test.cpp:22: Failure
+Expected equality of these values:
+  parse_depth_update_naive(kDocExample, u, &error)
+    Which is: 4-byte object <03-00 00-00>
+  ParseResult::Update
+    Which is: 4-byte object <00-00 00-00>
+std::bad_alloc
+
+[  FAILED  ] DepthParserTest.ParsesDocumentedDiffDepthExample (0 ms)
+[ RUN      ] DepthParserTest.ReadsBothPriceAndQuantityOfEveryLevel
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/depth_parser_test.cpp:39: Failure
+Expected equality of these values:
+  parse_depth_update_naive(kMultiLevel, u, &error)
+    Which is: 4-byte object <03-00 00-00>
+  ParseResult::Update
+    Which is: 4-byte object <00-00 00-00>
+std::bad_alloc
+
+[  FAILED  ] DepthParserTest.ReadsBothPriceAndQuantityOfEveryLevel (0 ms)
+[ RUN      ] DepthParserTest.RecognisesSubscriptionAckAndOtherMessages
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/depth_parser_test.cpp:59: Failure
+Expected equality of these values:
+  parse_depth_update_naive("not json", u)
+    Which is: 4-byte object <02-00 00-00>
+  ParseResult::Error
+    Which is: 4-byte object <03-00 00-00>
+
+[  FAILED  ] DepthParserTest.RecognisesSubscriptionAckAndOtherMessages (0 ms)
+[----------] 3 tests from DepthParserTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 3 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 3 tests, listed below:
+[  FAILED  ] DepthParserTest.ParsesDocumentedDiffDepthExample
+[  FAILED  ] DepthParserTest.ReadsBothPriceAndQuantityOfEveryLevel
+[  FAILED  ] DepthParserTest.RecognisesSubscriptionAckAndOtherMessages
+
+ 3 FAILED TESTS
+exit=1

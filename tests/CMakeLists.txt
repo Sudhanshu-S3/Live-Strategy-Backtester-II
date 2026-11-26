@@ -7,6 +7,7 @@ add_executable(run_tests
     execution_handler_test.cpp
     integration_test.cpp
     performance_test.cpp
+    depth_parser_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
