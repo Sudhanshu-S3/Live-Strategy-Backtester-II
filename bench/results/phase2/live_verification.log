@@ -212,3 +212,39 @@ t=965s frames=65241 parse_errors=0 book_events=65149 reconnects=0 rest_errors=0 
   SOLUSDT         7548      7547      0      1      0       0     0     0       16       16       16        0       0
   TRXUSDT         1953      1946      0      7      0       0     3     0       16       16       16        0       0
   XRPUSDT         7159      7148      0     11      0       0     1     0       16       16       16        0       0
+t=1025s frames=68914 parse_errors=0 book_events=68822 reconnects=0 rest_errors=0 bad_published_books=0
+  symbol      received   applied  stale bufdrp   gaps resyncs   old cross   cp_req   cp_cmp cp_match  cp_mism cp_skip
+  ADAUSDT         5683      5674      0      9      0       0     1     0       17       17       17        0       0
+  BNBUSDT         7487      7460      0     27      0       0     5     0       17       17       17        0       0
+  BTCUSDT        10225     10215      0     10      0       0     0     0       17       17       17        0       0
+  DOGEUSDT        6675      6673      0      2      0       0     0     0       17       17       17        0       0
+  ETHUSDT        10117     10106      0     11      0       0     0     0       17       17       17        0       0
+  LINKUSDT        6136      6126      0     10      0       0     0     0       17       17       17        0       0
+  LTCUSDT         5062      5060      0      2      0       0     0     0       17       17       17        0       0
+  SOLUSDT         7939      7938      0      1      0       0     0     0       17       17       17        0       0
+  TRXUSDT         2077      2070      0      7      0       0     3     0       17       17       17        0       0
+  XRPUSDT         7512      7501      0     11      0       0     1     0       17       17       17        0       0
+t=1085s frames=72755 parse_errors=0 book_events=72663 reconnects=0 rest_errors=0 bad_published_books=0
+  symbol      received   applied  stale bufdrp   gaps resyncs   old cross   cp_req   cp_cmp cp_match  cp_mism cp_skip
+  ADAUSDT         5962      5953      0      9      0       0     1     0       18       18       18        0       0
+  BNBUSDT         7918      7891      0     27      0       0     5     0       18       18       18        0       0
+  BTCUSDT        10824     10814      0     10      0       0     0     0       18       18       18        0       0
+  DOGEUSDT        7052      7050      0      2      0       0     0     0       18       18       18        0       0
+  ETHUSDT        10714     10703      0     11      0       0     0     0       18       18       18        0       0
+  LINKUSDT        6408      6398      0     10      0       0     0     0       18       18       18        0       0
+  LTCUSDT         5383      5381      0      2      0       0     0     0       18       18       18        0       0
+  SOLUSDT         8366      8365      0      1      0       0     0     0       18       18       18        0       0
+  TRXUSDT         2219      2212      0      7      0       0     3     0       18       18       18        0       0
+  XRPUSDT         7908      7897      0     11      0       0     1     0       18       18       18        0       0
+t=1145s frames=76899 parse_errors=0 book_events=76807 reconnects=0 rest_errors=0 bad_published_books=0
+  symbol      received   applied  stale bufdrp   gaps resyncs   old cross   cp_req   cp_cmp cp_match  cp_mism cp_skip
+  ADAUSDT         6273      6264      0      9      0       0     1     0       19       19       19        0       0
+  BNBUSDT         8368      8341      0     27      0       0     5     0       19       19       19        0       0
+  BTCUSDT        11423     11413      0     10      0       0     0     0       19       19       19        0       0
+  DOGEUSDT        7475      7473      0      2      0       0     0     0       19       19       19        0       0
+  ETHUSDT        11308     11297      0     11      0       0     0     0       19       19       19        0       0
+  LINKUSDT        6734      6724      0     10      0       0     0     0       19       19       19        0       0
+  LTCUSDT         5712      5710      0      2      0       0     0     0       19       19       19        0       0
+  SOLUSDT         8881      8880      0      1      0       0     0     0       19       19       19        0       0
+  TRXUSDT         2373      2366      0      7      0       0     3     0       19       19       19        0       0
+  XRPUSDT         8351      8340      0     11      0       0     1     0       19       19       19        0       0

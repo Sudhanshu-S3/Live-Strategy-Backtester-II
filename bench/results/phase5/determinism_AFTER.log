@@ -1,0 +1,186 @@
+# Phase 5 AFTER: seeded ML + lockstep bars + signed/mark-to-market accounting with a per-fill invariant check. Golden values: tests/data/golden_backtest.txt. 5 separate processes x 5 in-process backtests each. Release -O3 -march=native. 2026-10-19T22:45:48+05:30
+=== process 1
+run 1:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 2:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 3:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 4:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 5:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1089 ms)
+=== process 2
+run 1:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 2:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 3:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 4:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 5:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1082 ms)
+=== process 3
+run 1:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 2:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 3:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 4:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 5:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1086 ms)
+=== process 4
+run 1:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 2:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 3:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 4:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 5:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1085 ms)
+=== process 5
+run 1:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 2:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 3:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 4:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+run 5:
+pnl.equity=100570.41722767895
+pnl.fills=8494
+pnl.invariant_violations=0
+pnl.total_pnl=-3685.3436229696058
+pnl.total_trades=3740
+report.final_equity=100570.41722767895
+[       OK ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1094 ms)
