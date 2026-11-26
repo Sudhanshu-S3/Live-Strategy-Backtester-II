@@ -7,3 +7,4 @@ cmake-3.25.1-linux-x86_64.sh
 # Raw live captures are large (the 2026-10-19 one is 112 MB, over GitHub's 100 MB file limit).
 # Keep the .xz copy in git and decompress it before running bench/parser_bench (see BENCHMARKS.md).
 data/*.jsonl
+__pycache__/
