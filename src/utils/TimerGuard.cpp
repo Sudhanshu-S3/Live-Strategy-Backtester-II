@@ -1,17 +1,18 @@
 #include "../../include/utils/PerformanceMonitor.h"
-#include "../../include/utils/Timer.h"
 
 namespace hft_system
 {
 
-    TimerGuard::TimerGuard(const std::string &function_name, Timer &t, PerformanceMonitor &pm)
-        : function_name_(function_name), timer_(t), perf_monitor_(pm)
+    TimerGuard::TimerGuard(const std::string &name, PerformanceMonitor &pm)
+        : name_(name), perf_monitor_(pm), start_(std::chrono::steady_clock::now())
     {
     }
 
     TimerGuard::~TimerGuard()
     {
-        perf_monitor_.record_metric(function_name_, timer_.elapsed_nanoseconds());
+        perf_monitor_.record_metric(name_, std::chrono::duration_cast<std::chrono::nanoseconds>(
+                                               std::chrono::steady_clock::now() - start_)
+                                               .count());
     }
 
 } // namespace hft_system

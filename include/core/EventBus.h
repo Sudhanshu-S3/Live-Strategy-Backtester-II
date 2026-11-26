@@ -1,9 +1,10 @@
 #ifndef HFT_SYSTEM_EVENTBUS_H
 #define HFT_SYSTEM_EVENTBUS_H
 
+#include <array>
+#include <cstddef>
 #include <functional>
 #include <vector>
-#include <map>
 #include <memory>
 #include <thread>
 #include <mutex>
@@ -13,6 +14,9 @@
 #include "../events/Event.h"
 
 namespace hft_system {
+
+// Number of EventType values (SYSTEM is the last one); the subscriber table is indexed by type.
+inline constexpr std::size_t kEventTypeCount = static_cast<std::size_t>(EventType::SYSTEM) + 1;
 
 class EventBus {
 public:
@@ -29,6 +33,9 @@ public:
 
     /**
      * @brief Subscribes a callback to a specific event type.
+     * Must be called before start(): the subscriber table is frozen while the bus runs, so the
+     * dispatch thread can read it without a lock or a copy. Throws std::logic_error if running.
+     * (Every component subscribes in its constructor, before Application starts the bus.)
      * @param type The EventType to subscribe to.
      * @param subscriber The callback function to be invoked.
      */
@@ -60,9 +67,10 @@ private:
      */
     void dispatch_loop();
 
-    // A map where keys are event types and values are lists of subscribers.
-    std::map<EventType, std::vector<Subscriber>> subscribers_;
-    std::mutex subscribers_mutex_; // Mutex to protect access to the subscribers map.
+    // Subscribers per event type, indexed by static_cast<size_t>(EventType). Written only while the
+    // bus is stopped (under subscribers_mutex_), read without a lock by the dispatch thread.
+    std::array<std::vector<Subscriber>, kEventTypeCount> subscribers_;
+    std::mutex subscribers_mutex_; // serialises subscribe() and start(); never taken while dispatching
 
     // Thread-safe queue for incoming events.
     std::queue<std::shared_ptr<Event>> event_queue_;

@@ -85,17 +85,20 @@ namespace hft_system
         std::map<std::string, std::vector<int64_t>> metrics_;
     };
 
-    // TimerGuard class to automatically record elapsed time when it goes out of scope
+    // TimerGuard records the time from its construction to its destruction under `name`.
+    // Optimization: it keeps a reference to the name instead of copying it, and TIME_FUNCTION passes
+    // a function-local static, so timing a call allocates nothing (the old macro built the name
+    // string up to 3 times per call: Timer's name, a temporary, and TimerGuard's copy).
     class TimerGuard
     {
     public:
-        TimerGuard(const std::string &function_name, Timer &t, PerformanceMonitor &pm);
+        TimerGuard(const std::string &name, PerformanceMonitor &pm);
         ~TimerGuard();
 
     private:
-        std::string function_name_;
-        Timer &timer_;
+        const std::string &name_; // must outlive the guard
         PerformanceMonitor &perf_monitor_;
+        std::chrono::steady_clock::time_point start_;
     };
 
 } // namespace hft_system
@@ -109,7 +112,10 @@ namespace hft_system
 
 // Helper macro for timing functions and recording metrics
 #if HFT_ENABLE_INSTRUMENTATION
-#define TIME_FUNCTION(name_str) hft_system::Timer timer(name_str); auto &perf_monitor = hft_system::PerformanceMonitor::get_instance(); hft_system::TimerGuard timer_guard(name_str, timer, perf_monitor)
+#define TIME_FUNCTION(name_str)                                          \
+    static const std::string hft_time_function_name_(name_str);          \
+    hft_system::TimerGuard hft_time_function_guard_(hft_time_function_name_, \
+                                                    hft_system::PerformanceMonitor::get_instance())
 #else
 #define TIME_FUNCTION(name_str) ((void)0)
 #endif

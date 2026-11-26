@@ -11,6 +11,7 @@ add_executable(run_tests
     event_bus_test.cpp
     csv_missing_file_test.cpp
     order_book_test.cpp
+    performance_monitor_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

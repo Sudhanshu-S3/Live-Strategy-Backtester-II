@@ -59,6 +59,7 @@ namespace
 
     Counts measure(long long n)
     {
+        PerformanceMonitor::get_instance().reset(); // with instrumentation on, count its vector growth too
         EventBus bus;
         Counter c;
         c.target = n;

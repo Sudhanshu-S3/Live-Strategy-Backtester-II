@@ -7,6 +7,26 @@
 namespace hft_system
 {
 
+#if HFT_ENABLE_INSTRUMENTATION
+    namespace
+    {
+        // "EventBus_dispatch_<TYPE>" for every EventType, built once on first use.
+        const std::string &dispatch_metric_name(EventType type)
+        {
+            static const std::array<std::string, kEventTypeCount> names = []
+            {
+                const char *types[kEventTypeCount] = {"MARKET", "ORDER_BOOK", "SIGNAL", "ORDER", "FILL",
+                                                      "PORTFOLIO_UPDATE", "NEWS", "MARKET_REGIME_CHANGED", "SYSTEM"};
+                std::array<std::string, kEventTypeCount> out;
+                for (size_t i = 0; i < kEventTypeCount; ++i)
+                    out[i] = std::string("EventBus_dispatch_") + types[i];
+                return out;
+            }();
+            return names[static_cast<size_t>(type)];
+        }
+    } // namespace
+#endif
+
     EventBus::EventBus() : is_running_(false) {}
 
     EventBus::~EventBus()
@@ -20,7 +40,11 @@ namespace hft_system
     void EventBus::subscribe(EventType type, Subscriber subscriber)
     {
         std::lock_guard<std::mutex> lock(subscribers_mutex_);
-        subscribers_[type].push_back(std::move(subscriber));
+        // Optimization: the table is frozen while the bus runs, which is what lets dispatch_loop
+        // read it with no lock and no copy. Subscribing to a running bus is a programming error.
+        if (is_running_.load())
+            throw std::logic_error("EventBus::subscribe() after start(): subscribe before starting the bus");
+        subscribers_[static_cast<size_t>(type)].push_back(std::move(subscriber));
         Log::get_logger()->info("New subscriber for event type {}", static_cast<int>(type));
     }
 
@@ -35,9 +59,15 @@ namespace hft_system
 
     void EventBus::start(int dispatch_cpu)
     {
-        if (is_running_.load())
-            return;
-        is_running_.store(true);
+        {
+            // Under subscribers_mutex_ so that a concurrent subscribe() either completes before the
+            // table freezes or sees is_running_ and throws. Creating the thread afterwards makes every
+            // completed subscribe() visible to it.
+            std::lock_guard<std::mutex> lock(subscribers_mutex_);
+            if (is_running_.load())
+                return;
+            is_running_.store(true);
+        }
         dispatch_thread_ = std::thread([this, dispatch_cpu]
                                        {
             // Fix: pin the dispatch (consumer) thread explicitly. Without this it inherits the
@@ -101,53 +131,14 @@ namespace hft_system
             // Dispatch the event outside the lock.
             if (event)
             {
-                std::vector<Subscriber> subscribers_to_notify;
-                {
-                    std::lock_guard<std::mutex> lock(subscribers_mutex_);
-                    if (subscribers_.count(event->type))
-                    {
-                        subscribers_to_notify = subscribers_.at(event->type);
-                    }
-                }
+                // Optimization: no per-event copy of the subscriber vector (1 allocation, plus 1 per
+                // std::function whose callable is larger than its inline buffer, e.g. std::bind of a
+                // member function) and no subscriber mutex. subscribe() is rejected while running,
+                // so the table cannot change under us and a const reference is safe.
+                const std::vector<Subscriber> &subscribers_to_notify = subscribers_[static_cast<size_t>(event->type)];
 
 #if HFT_ENABLE_INSTRUMENTATION
-                // Add timing for event handling
-                std::string event_type_str;
-                switch (event->type)
-                {
-                case EventType::MARKET:
-                    event_type_str = "MARKET";
-                    break;
-                case EventType::ORDER_BOOK:
-                    event_type_str = "ORDER_BOOK";
-                    break;
-                case EventType::SIGNAL:
-                    event_type_str = "SIGNAL";
-                    break;
-                case EventType::ORDER:
-                    event_type_str = "ORDER";
-                    break;
-                case EventType::FILL:
-                    event_type_str = "FILL";
-                    break;
-                case EventType::PORTFOLIO_UPDATE:
-                    event_type_str = "PORTFOLIO_UPDATE";
-                    break;
-                case EventType::NEWS:
-                    event_type_str = "NEWS";
-                    break;
-                case EventType::MARKET_REGIME_CHANGED:
-                    event_type_str = "MARKET_REGIME_CHANGED";
-                    break;
-                case EventType::SYSTEM:
-                    event_type_str = "SYSTEM";
-                    break;
-                default:
-                    event_type_str = "UNKNOWN";
-                    break;
-                }
-
-                Timer event_timer("EventBus_dispatch_" + event_type_str);
+                Timer event_timer; // unnamed: no string is built per event
 #endif
 
                 for (const auto &subscriber : subscribers_to_notify)
@@ -163,9 +154,10 @@ namespace hft_system
                 }
 
 #if HFT_ENABLE_INSTRUMENTATION
-                // Record the timing metric
+                // Record the timing metric under a name built once (was: "EventBus_dispatch_" + type
+                // concatenated twice per event, 2 allocations).
                 PerformanceMonitor::get_instance().record_metric(
-                    "EventBus_dispatch_" + event_type_str, event_timer.elapsed_nanoseconds());
+                    dispatch_metric_name(event->type), event_timer.elapsed_nanoseconds());
 #endif
             }
         }

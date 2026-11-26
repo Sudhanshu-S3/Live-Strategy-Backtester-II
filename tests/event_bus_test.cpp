@@ -108,3 +108,18 @@ TEST_F(EventBusTest, StopWhilePublishingDrainsEverythingPublishedBeforeStop)
     EXPECT_GE(delivered.load(), published_before_stop);
     EXPECT_LE(delivered.load(), published.load());
 }
+
+// The subscriber table is frozen while the bus runs (what lets dispatch skip the lock and the copy).
+TEST_F(EventBusTest, SubscribeAfterStartIsRejectedAndDispatchStillWorks)
+{
+    auto bus = std::make_shared<EventBus>();
+    std::promise<void> seen;
+    bus->subscribe(EventType::SIGNAL, [&](const Event &)
+                   { seen.set_value(); });
+    bus->start();
+    EXPECT_THROW(bus->subscribe(EventType::SIGNAL, [](const Event &) {}), std::logic_error);
+    bus->publish(std::make_shared<SignalEvent>("SYM", OrderDirection::BUY));
+    EXPECT_EQ(seen.get_future().wait_for(2s), std::future_status::ready);
+    bus->stop();
+    EXPECT_NO_THROW(bus->subscribe(EventType::SIGNAL, [](const Event &) {})); // allowed again once stopped
+}
