@@ -93,12 +93,22 @@ namespace hft_system
             is_running_.store(false);
         }
         queue_cond_.notify_all();
+        idle_cond_.notify_all(); // release wait_until_idle() callers
 
         if (dispatch_thread_.joinable())
         {
             dispatch_thread_.join();
         }
         Log::get_logger()->info("EventBus stopped.");
+    }
+
+    void EventBus::wait_until_idle()
+    {
+        std::unique_lock<std::mutex> lock(queue_mutex_);
+        ++idle_waiters_;
+        idle_cond_.wait(lock, [this]
+                        { return !is_running_.load() || (event_queue_.empty() && dispatcher_idle_); });
+        --idle_waiters_;
     }
 
     void EventBus::dispatch_loop()
@@ -114,6 +124,13 @@ namespace hft_system
             std::shared_ptr<Event> event;
             {
                 std::unique_lock<std::mutex> lock(queue_mutex_);
+                if (event_queue_.empty())
+                {
+                    // About to sleep with nothing queued and no handler running: the bus is idle.
+                    dispatcher_idle_ = true;
+                    if (idle_waiters_ > 0)
+                        idle_cond_.notify_all();
+                }
                 queue_cond_.wait(lock, [this]
                                  { return !is_running_.load() || !event_queue_.empty(); });
 
@@ -122,6 +139,7 @@ namespace hft_system
                 {
                     break;
                 }
+                dispatcher_idle_ = false; // busy until it comes back here with an empty queue
 
                 // Move the event out of the queue while under the lock.
                 event = std::move(event_queue_.front());

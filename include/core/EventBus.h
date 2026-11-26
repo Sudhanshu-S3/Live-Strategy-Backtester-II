@@ -60,6 +60,16 @@ public:
      */
     void stop();
 
+    /**
+     * @brief Blocks until the bus is idle: the queue is empty and the dispatch thread is not inside a
+     * handler. Because handlers publish their follow-up events (SIGNAL -> ORDER -> FILL -> ...)
+     * before they return, "idle" means every consequence of everything published so far has been
+     * processed. Returns immediately if the bus is not running. Must not be called from a handler.
+     * A backtest data handler calls this after each bar, so every run processes events in the same
+     * order (see HistoricCSVDataHandler).
+     */
+    void wait_until_idle();
+
 private:
     /**
      * @brief The main loop that runs on a dedicated thread.
@@ -76,6 +86,12 @@ private:
     std::queue<std::shared_ptr<Event>> event_queue_;
     std::mutex queue_mutex_;
     std::condition_variable queue_cond_;
+
+    // Idle tracking for wait_until_idle(), all guarded by queue_mutex_ (no extra work per event: the
+    // dispatch thread updates the flag at points where it already holds the lock).
+    bool dispatcher_idle_ = false; // true while the dispatch thread waits on an empty queue
+    int idle_waiters_ = 0;
+    std::condition_variable idle_cond_;
 
     // The dedicated thread for running the dispatch_loop.
     std::thread dispatch_thread_;

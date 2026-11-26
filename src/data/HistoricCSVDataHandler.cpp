@@ -10,11 +10,12 @@
 
 namespace hft_system
 {
-    HistoricCSVDataHandler::HistoricCSVDataHandler(std::shared_ptr<EventBus> event_bus, std::string symbol, std::string file_path)
+    HistoricCSVDataHandler::HistoricCSVDataHandler(std::shared_ptr<EventBus> event_bus, std::string symbol, std::string file_path, bool lockstep)
         : DataHandler(event_bus, "HistoricCSVDataHandler"),
           symbol_(std::move(symbol)),
           file_path_(std::move(file_path)),
-          is_running_(false) {}
+          is_running_(false),
+          lockstep_(lockstep) {}
 
     HistoricCSVDataHandler::~HistoricCSVDataHandler()
     {
@@ -137,6 +138,8 @@ namespace hft_system
                 auto market_event = std::make_shared<MarketEvent>(symbol_, open, high, low, close, volume);
 
                 event_bus_->publish(market_event);
+                if (lockstep_)
+                    event_bus_->wait_until_idle(); // deterministic backtests: finish this bar first
             }
             catch (const std::exception &e)
             {

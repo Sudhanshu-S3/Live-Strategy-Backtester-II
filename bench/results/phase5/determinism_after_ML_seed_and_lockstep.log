@@ -1,0 +1,84 @@
+# Phase 5: after seeding ML AND lockstep bars (old portfolio accounting still in place). 2026-10-19T22:43:44+05:30
+Running main() from /home/sudhanshu/Projects/Live-Strategy-Backtester-II/build/_deps/googletest-src/googletest/src/gtest_main.cc
+Note: Google Test filter = BacktestGoldenTest.*
+[==========] Running 1 test from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 1 test from BacktestGoldenTest
+[ RUN      ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+run 1:
+pnl.total_pnl=-189774653.14379844
+pnl.total_trades=3740
+report.final_equity=110222118386.7204
+report.initial_equity=100000
+report.max_drawdown_pct=32.617500551903291
+report.profit_factor=0.56604424465528314
+report.sharpe_ratio=36.25359537778656
+report.sortino_ratio=54.121796000991289
+report.total_return_pct=110222018.3867204
+report.total_trades=3740
+report.win_rate_pct=28.716577540106954
+run 2:
+pnl.total_pnl=-189774653.14379844
+pnl.total_trades=3740
+report.final_equity=110222118386.7204
+report.initial_equity=100000
+report.max_drawdown_pct=32.617500551903291
+report.profit_factor=0.56604424465528314
+report.sharpe_ratio=36.25359537778656
+report.sortino_ratio=54.121796000991289
+report.total_return_pct=110222018.3867204
+report.total_trades=3740
+report.win_rate_pct=28.716577540106954
+run 3:
+pnl.total_pnl=-189774653.14379844
+pnl.total_trades=3740
+report.final_equity=110222118386.7204
+report.initial_equity=100000
+report.max_drawdown_pct=32.617500551903291
+report.profit_factor=0.56604424465528314
+report.sharpe_ratio=36.25359537778656
+report.sortino_ratio=54.121796000991289
+report.total_return_pct=110222018.3867204
+report.total_trades=3740
+report.win_rate_pct=28.716577540106954
+run 4:
+pnl.total_pnl=-189774653.14379844
+pnl.total_trades=3740
+report.final_equity=110222118386.7204
+report.initial_equity=100000
+report.max_drawdown_pct=32.617500551903291
+report.profit_factor=0.56604424465528314
+report.sharpe_ratio=36.25359537778656
+report.sortino_ratio=54.121796000991289
+report.total_return_pct=110222018.3867204
+report.total_trades=3740
+report.win_rate_pct=28.716577540106954
+run 5:
+pnl.total_pnl=-189774653.14379844
+pnl.total_trades=3740
+report.final_equity=110222118386.7204
+report.initial_equity=100000
+report.max_drawdown_pct=32.617500551903291
+report.profit_factor=0.56604424465528314
+report.sharpe_ratio=36.25359537778656
+report.sortino_ratio=54.121796000991289
+report.total_return_pct=110222018.3867204
+report.total_trades=3740
+report.win_rate_pct=28.716577540106954
+/home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/backtest_golden_test.cpp:109: Failure
+Value of: golden
+  Actual: false
+Expected: true
+missing /home/sudhanshu/Projects/Live-Strategy-Backtester-II-resume-hardening/tests/data/golden_backtest.txt (create it with HFT_WRITE_GOLDEN=1)
+
+[  FAILED  ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues (1094 ms)
+[----------] 1 test from BacktestGoldenTest (1094 ms total)
+
+[----------] Global test environment tear-down
+[==========] 1 test from 1 test suite ran. (1095 ms total)
+[  PASSED  ] 0 tests.
+[  FAILED  ] 1 test, listed below:
+[  FAILED  ] BacktestGoldenTest.FiveRunsAreIdenticalAndMatchGoldenValues
+
+ 1 FAILED TEST
+exit=1

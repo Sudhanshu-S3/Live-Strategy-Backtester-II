@@ -10,7 +10,11 @@ namespace hft_system {
 
 class HistoricCSVDataHandler : public DataHandler {
 public:
-    HistoricCSVDataHandler(std::shared_ptr<EventBus> event_bus, std::string symbol, std::string file_path);
+    // lockstep: after publishing each bar, wait until the bus is idle (EventBus::wait_until_idle), so
+    // the bar's whole SIGNAL -> ORDER -> FILL -> PORTFOLIO_UPDATE cascade is processed before the next
+    // bar. Without it this thread runs ahead of the dispatch thread and how many bars a risk check has
+    // already seen depends on thread timing, so results change from run to run. Backtests use it.
+    HistoricCSVDataHandler(std::shared_ptr<EventBus> event_bus, std::string symbol, std::string file_path, bool lockstep = false);
     ~HistoricCSVDataHandler();
 
     // Overrides from the Component base class
@@ -25,6 +29,7 @@ private:
     std::string file_path_;
     std::thread data_thread_;
     std::atomic<bool> is_running_;
+    bool lockstep_;
 };
 
 } // namespace hft_system
