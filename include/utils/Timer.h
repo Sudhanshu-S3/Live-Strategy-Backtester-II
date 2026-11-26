@@ -1,8 +1,8 @@
 #pragma once
 
 #include <chrono>
-#include <string>
 #include <iostream>
+#include <string>
 #include <utility>
 
 namespace hft_system
@@ -14,8 +14,8 @@ namespace hft_system
     {
     public:
         Timer(std::string name = "")
-            : name_(std::move(name)),
-              start_time_(std::chrono::steady_clock::now())
+            : name_(std::move(name))
+            , start_time_(std::chrono::steady_clock::now())
         {
         }
 
@@ -79,8 +79,8 @@ namespace hft_system
         }
 
     private:
-        std::string name_;
+        std::string                                        name_;
         std::chrono::time_point<std::chrono::steady_clock> start_time_;
     };
 
-} // namespace hft_system
+}  // namespace hft_system

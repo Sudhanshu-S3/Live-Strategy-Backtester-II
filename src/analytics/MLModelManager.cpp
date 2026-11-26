@@ -1,12 +1,21 @@
 #include "../../include/analytics/MLModelManager.h"
-#include "../../include/core/Log.h"
+
 #include <random>
+
+#include "../../include/core/Log.h"
 
 namespace hft_system
 {
 
-    MLModelManager::MLModelManager(std::shared_ptr<EventBus> event_bus, std::string name, const MLConfig &config)
-        : Component(event_bus, std::move(name)), config_(config), rng_(config.seed) {}
+    MLModelManager::MLModelManager(std::shared_ptr<EventBus> event_bus,
+                                   std::string               name,
+                                   const MLConfig&           config)
+        : Component(event_bus,
+                    std::move(name))
+        , config_(config)
+        , rng_(config.seed)
+    {
+    }
 
     void MLModelManager::start()
     {
@@ -25,11 +34,11 @@ namespace hft_system
     }
 
     // This is a placeholder for a real model inference call.
-    double MLModelManager::get_trade_confidence(const std::string &symbol)
+    double MLModelManager::get_trade_confidence(const std::string& symbol)
     {
         if (!config_.enabled || !model_loaded_)
         {
-            return 1.0; // Default confidence if no model is loaded
+            return 1.0;  // Default confidence if no model is loaded
         }
         // Simulate a model prediction: a confidence between 0.5 and 1.0.
         // Fix: draw from one generator seeded from the config. The old code seeded a new generator
@@ -38,4 +47,4 @@ namespace hft_system
         return confidence_(rng_);
     }
 
-} // namespace hft_system
+}  // namespace hft_system

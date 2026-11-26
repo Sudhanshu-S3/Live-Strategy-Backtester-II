@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+
 #include <chrono>
 #include <future>
 #include <memory>
@@ -14,18 +15,25 @@ using namespace std::chrono_literals;
 class CsvMissingFileTest : public ::testing::Test
 {
 protected:
-    void SetUp() override { Log::init(); }
-    void TearDown() override { Log::shutdown(); }
+    void SetUp() override
+    {
+        Log::init();
+    }
+
+    void TearDown() override
+    {
+        Log::shutdown();
+    }
 };
 
 // Application::main_loop blocks until it sees a SYSTEM event. If the data handler gives up on a
 // file it cannot open without publishing SYSTEM, a backtest with a bad path hangs forever.
-TEST_F(CsvMissingFileTest, PublishesSystemEventWhenFileCannotBeOpened)
+TEST_F(CsvMissingFileTest,
+       PublishesSystemEventWhenFileCannotBeOpened)
 {
-    auto bus = std::make_shared<EventBus>();
+    auto               bus = std::make_shared<EventBus>();
     std::promise<void> system_seen;
-    bus->subscribe(EventType::SYSTEM, [&](const Event &)
-                   { system_seen.set_value(); });
+    bus->subscribe(EventType::SYSTEM, [&](const Event&) { system_seen.set_value(); });
 
     HistoricCSVDataHandler data(bus, "TEST", "/nonexistent/definitely_missing.csv");
     bus->start();
@@ -34,5 +42,6 @@ TEST_F(CsvMissingFileTest, PublishesSystemEventWhenFileCannotBeOpened)
     data.stop();
     bus->stop();
 
-    ASSERT_EQ(status, std::future_status::ready) << "no SYSTEM event: Application would wait forever";
+    ASSERT_EQ(status, std::future_status::ready)
+        << "no SYSTEM event: Application would wait forever";
 }

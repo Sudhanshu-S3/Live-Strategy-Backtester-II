@@ -1,23 +1,24 @@
 #include "../../include/core/Application.h"
-#include "../../include/core/Log.h"
+
 #include <future>
 
+#include "../../include/core/Log.h"
+
 // Include full definitions of all components
-#include "../../include/data/HistoricCSVDataHandler.h"
-#include "../../include/data/WebSocketDataHandler.h"
-#include "../../include/strategy/StrategyManager.h"
-#include "../../include/strategy/OrderBookImbalanceStrategy.h"
-#include "../../include/core/PortfolioManager.h"
-#include "../../include/risk/RiskManager.h"
-#include "../../include/execution/ExecutionHandler.h"
 #include "../../include/analytics/Analytics.h"
 #include "../../include/analytics/MLModelManager.h"
+#include "../../include/core/PortfolioManager.h"
+#include "../../include/data/HistoricCSVDataHandler.h"
+#include "../../include/data/WebSocketDataHandler.h"
+#include "../../include/execution/ExecutionHandler.h"
+#include "../../include/risk/RiskManager.h"
+#include "../../include/strategy/OrderBookImbalanceStrategy.h"
+#include "../../include/strategy/StrategyManager.h"
 
 namespace hft_system
 {
 
-    Application::Application(Config config)
-        : config_(std::move(config))
+    Application::Application(Config config) : config_(std::move(config))
     {
         event_bus_ = std::make_shared<EventBus>();
 
@@ -30,7 +31,8 @@ namespace hft_system
         {
             // lockstep = true: each bar is fully processed before the next one, so a backtest gives
             // the same result on every run.
-            data_handler_ = std::make_shared<HistoricCSVDataHandler>(event_bus_, config_.data.symbol, config_.data.file_path, /*lockstep=*/true);
+            data_handler_ = std::make_shared<HistoricCSVDataHandler>(
+                event_bus_, config_.data.symbol, config_.data.file_path, /*lockstep=*/true);
         }
     }
 
@@ -60,7 +62,9 @@ namespace hft_system
         }
     }
 
-    std::map<std::string, double> Application::get_analytics_report()
+    std::map<std::string,
+             double>
+    Application::get_analytics_report()
     {
         if (analytics_ && portfolio_manager_)
         {
@@ -69,12 +73,17 @@ namespace hft_system
         return {};
     }
 
-    std::map<std::string, double> Application::run_backtest()
+    std::map<std::string,
+             double>
+    Application::run_backtest()
     {
         main_loop();
         return get_analytics_report();
     }
-    std::map<std::string, double> Application::get_pnl_snapshot()
+
+    std::map<std::string,
+             double>
+    Application::get_pnl_snapshot()
     {
         if (portfolio_manager_)
         {
@@ -88,26 +97,39 @@ namespace hft_system
         try
         {
             // Create all other components
-            strategy_manager_ = std::make_shared<StrategyManager>(event_bus_, "StrategyManager");
-            portfolio_manager_ = std::make_shared<PortfolioManager>(event_bus_, "PortfolioManager", config_.initial_capital);
-            ml_manager_ = std::make_shared<MLModelManager>(event_bus_, "MLModelManager", config_.machine_learning);
-            risk_manager_ = std::make_shared<RiskManager>(event_bus_, "RiskManager", config_, ml_manager_);
-            execution_handler_ = std::make_shared<ExecutionHandler>(event_bus_, "ExecutionHandler", config_.execution);
+            strategy_manager_  = std::make_shared<StrategyManager>(event_bus_, "StrategyManager");
+            portfolio_manager_ = std::make_shared<PortfolioManager>(
+                event_bus_, "PortfolioManager", config_.initial_capital);
+            ml_manager_ = std::make_shared<MLModelManager>(
+                event_bus_, "MLModelManager", config_.machine_learning);
+            risk_manager_ =
+                std::make_shared<RiskManager>(event_bus_, "RiskManager", config_, ml_manager_);
+            execution_handler_ = std::make_shared<ExecutionHandler>(
+                event_bus_, "ExecutionHandler", config_.execution);
             analytics_ = std::make_shared<Analytics>(event_bus_, "Analytics", config_.analytics);
 
-            for (const auto &sc : config_.strategies)
+            for (const auto& sc : config_.strategies)
             {
                 if (sc.name == "ORDER_BOOK_IMBALANCE")
                 {
-                    strategy_manager_->add_strategy(std::make_unique<OrderBookImbalanceStrategy>(sc.symbol, sc.params.lookback_levels, sc.params.imbalance_threshold));
+                    strategy_manager_->add_strategy(std::make_unique<OrderBookImbalanceStrategy>(
+                        sc.symbol, sc.params.lookback_levels, sc.params.imbalance_threshold));
                 }
             }
 
             std::promise<void> promise;
-            auto future = promise.get_future();
-            event_bus_->subscribe(EventType::SYSTEM, [&](const Event &e)
+            auto               future = promise.get_future();
+            event_bus_->subscribe(EventType::SYSTEM,
+                                  [&](const Event& e)
                                   {
-            try { promise.set_value(); } catch (const std::future_error& e) {} });
+                                      try
+                                      {
+                                          promise.set_value();
+                                      }
+                                      catch (const std::future_error& e)
+                                      {
+                                      }
+                                  });
 
             event_bus_->start();
             portfolio_manager_->start();
@@ -143,11 +165,11 @@ namespace hft_system
             portfolio_manager_->stop();
             event_bus_->stop();
         }
-        catch (const std::exception &e)
+        catch (const std::exception& e)
         {
             Log::get_logger()->critical("Exception in application main loop: {}", e.what());
         }
         is_running_.store(false);
     }
 
-} // namespace hft_system
+}  // namespace hft_system

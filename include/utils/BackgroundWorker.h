@@ -13,18 +13,24 @@ namespace hft_system
     class BackgroundWorker
     {
     public:
-        BackgroundWorker() : thread_([this]
-                                     { run(); }) {}
-        ~BackgroundWorker() { stop(); }
-        BackgroundWorker(const BackgroundWorker &) = delete;
-        BackgroundWorker &operator=(const BackgroundWorker &) = delete;
+        BackgroundWorker() : thread_([this] { run(); }) {}
+
+        ~BackgroundWorker()
+        {
+            stop();
+        }
+
+        BackgroundWorker(const BackgroundWorker&)            = delete;
+        BackgroundWorker& operator=(const BackgroundWorker&) = delete;
 
         void post(std::function<void()> job)
         {
             {
                 std::lock_guard<std::mutex> lock(mutex_);
                 if (stopping_)
+                {
                     return;
+                }
                 jobs_.push_back(std::move(job));
             }
             cv_.notify_one();
@@ -38,9 +44,11 @@ namespace hft_system
                 stopping_ = true;
                 jobs_.clear();
             }
-            cv_.notify_all(); // wakes the idle loop or a job in sleep_unless_stopped()
+            cv_.notify_all();  // wakes the idle loop or a job in sleep_unless_stopped()
             if (thread_.joinable())
+            {
                 thread_.join();
+            }
         }
 
         bool stopping() const
@@ -49,13 +57,13 @@ namespace hft_system
             return stopping_;
         }
 
-        // For jobs that wait between retries: sleeps up to `d`, returns early (true) if stop() is called.
+        // For jobs that wait between retries: sleeps up to `d`, returns early (true) if stop() is
+        // called.
         template <class Duration>
         bool sleep_unless_stopped(Duration d)
         {
             std::unique_lock<std::mutex> lock(mutex_);
-            return cv_.wait_for(lock, d, [this]
-                                { return stopping_; });
+            return cv_.wait_for(lock, d, [this] { return stopping_; });
         }
 
     private:
@@ -66,10 +74,11 @@ namespace hft_system
                 std::function<void()> job;
                 {
                     std::unique_lock<std::mutex> lock(mutex_);
-                    cv_.wait(lock, [this]
-                             { return stopping_ || !jobs_.empty(); });
+                    cv_.wait(lock, [this] { return stopping_ || !jobs_.empty(); });
                     if (stopping_)
+                    {
                         return;
+                    }
                     job = std::move(jobs_.front());
                     jobs_.pop_front();
                 }
@@ -77,11 +86,11 @@ namespace hft_system
             }
         }
 
-        mutable std::mutex mutex_;
-        std::condition_variable cv_;
+        mutable std::mutex                mutex_;
+        std::condition_variable           cv_;
         std::deque<std::function<void()>> jobs_;
-        bool stopping_ = false;
-        std::thread thread_; // declared last: started after the other members exist
+        bool                              stopping_ = false;
+        std::thread thread_;  // declared last: started after the other members exist
     };
 
-} // namespace hft_system
+}  // namespace hft_system

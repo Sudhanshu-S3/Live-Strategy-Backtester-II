@@ -1,28 +1,32 @@
 #ifndef HFT_SYSTEM_OPTIMIZER_H
 #define HFT_SYSTEM_OPTIMIZER_H
 
-#include "../config/Config.h"
 #include <map>
 #include <string>
 #include <vector>
 
-namespace hft_system {
+#include "../config/Config.h"
 
-class Optimizer {
-public:
-    Optimizer(Config config);
+namespace hft_system
+{
 
-    void run();
-    void print_results() const;
+    class Optimizer
+    {
+    public:
+        Optimizer(Config config);
 
-private:
-    Config base_config_;
-    std::vector<Config> test_configs_;
-    std::map<std::string, double> results_; // Stores results as {param_set_string -> sharpe_ratio}
+        void run();
+        void print_results() const;
 
-    void generate_test_configs();
-};
+    private:
+        Config              base_config_;
+        std::vector<Config> test_configs_;
+        std::map<std::string, double>
+            results_;  // Stores results as {param_set_string -> sharpe_ratio}
 
-} // namespace hft_system
+        void generate_test_configs();
+    };
 
-#endif // HFT_SYSTEM_OPTIMIZER_H
+}  // namespace hft_system
+
+#endif  // HFT_SYSTEM_OPTIMIZER_H

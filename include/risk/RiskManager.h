@@ -1,34 +1,40 @@
 #ifndef HFT_SYSTEM_RISKMANAGER_H
 #define HFT_SYSTEM_RISKMANAGER_H
 
-#include "../core/Component.h"
-#include "../config/Config.h"
-#include "../analytics/MLModelManager.h"
 #include <map>
 #include <memory>
 
-namespace hft_system {
+#include "../analytics/MLModelManager.h"
+#include "../config/Config.h"
+#include "../core/Component.h"
 
-class RiskManager : public Component {
-public:
-    RiskManager(std::shared_ptr<EventBus> event_bus, std::string name, const Config& config, std::shared_ptr<MLModelManager> ml_manager);
+namespace hft_system
+{
 
-    void start() override;
-    void stop() override;
+    class RiskManager : public Component
+    {
+    public:
+        RiskManager(std::shared_ptr<EventBus>       event_bus,
+                    std::string                     name,
+                    const Config&                   config,
+                    std::shared_ptr<MLModelManager> ml_manager);
 
-private:
-    void on_signal(const Event& event);
-    void on_market(const Event& event);
-    void on_portfolio_update(const Event& event);
-    // Add a handler for order book events
-    void on_order_book(const Event& event);
+        void start() override;
+        void stop() override;
 
-    RiskConfig risk_config_;
-    std::shared_ptr<MLModelManager> ml_manager_;
-    double latest_equity_ = 0.0;
-    double latest_cash_ = 0.0;
-    std::map<std::string, double> latest_prices_;
-};
+    private:
+        void on_signal(const Event& event);
+        void on_market(const Event& event);
+        void on_portfolio_update(const Event& event);
+        // Add a handler for order book events
+        void on_order_book(const Event& event);
 
-} // namespace hft_system
-#endif // HFT_SYSTEM_RISKMANAGER_H
+        RiskConfig                      risk_config_;
+        std::shared_ptr<MLModelManager> ml_manager_;
+        double                          latest_equity_ = 0.0;
+        double                          latest_cash_   = 0.0;
+        std::map<std::string, double>   latest_prices_;
+    };
+
+}  // namespace hft_system
+#endif  // HFT_SYSTEM_RISKMANAGER_H

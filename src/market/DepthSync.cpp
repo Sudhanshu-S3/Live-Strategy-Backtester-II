@@ -1,4 +1,5 @@
 #include "../../include/market/DepthSync.h"
+
 #include <algorithm>
 #include <sstream>
 #include <vector>
@@ -6,14 +7,22 @@
 namespace hft_system
 {
 
-    DepthSync::DepthSync(std::string symbol, size_t history_limit, size_t buffer_limit)
-        : symbol_(std::move(symbol)), buffer_limit_(buffer_limit), history_limit_(history_limit) {}
+    DepthSync::DepthSync(std::string symbol,
+                         size_t      history_limit,
+                         size_t      buffer_limit)
+        : symbol_(std::move(symbol))
+        , buffer_limit_(buffer_limit)
+        , history_limit_(history_limit)
+    {
+    }
 
-    bool DepthSync::on_update(const DepthUpdate &update)
+    bool DepthSync::on_update(const DepthUpdate& update)
     {
         ++stats_.updates_received;
         if (state_ == State::Synced)
+        {
             return apply_live(update);
+        }
 
         // Waiting for a snapshot: buffer (docs step 2).
         if (buffer_.size() >= buffer_limit_)
@@ -23,15 +32,19 @@ namespace hft_system
         }
         buffer_.push_back(update);
         if (pending_snapshot_)
+        {
             try_sync();
+        }
         return state_ == State::Synced;
     }
 
-    void DepthSync::on_snapshot(const DepthSnapshot &snapshot)
+    void DepthSync::on_snapshot(const DepthSnapshot& snapshot)
     {
         ++stats_.snapshots_received;
         if (state_ == State::Synced)
-            return; // not waiting for one (e.g. a duplicate that arrived late)
+        {
+            return;  // not waiting for one (e.g. a duplicate that arrived late)
+        }
         pending_snapshot_ = snapshot;
         try_sync();
     }
@@ -40,7 +53,9 @@ namespace hft_system
     {
         // The docs fetch the snapshot only after the first stream event has been buffered.
         if (!snapshot_requested_ || state_ == State::Synced || buffer_.empty())
+        {
             return false;
+        }
         snapshot_requested_ = false;
         return true;
     }
@@ -53,7 +68,9 @@ namespace hft_system
         pending_snapshot_.reset();
         history_.clear();
         if (checkpoint_)
+        {
             skip_checkpoint("book reset");
+        }
         snapshot_requested_ = true;
     }
 
@@ -78,7 +95,9 @@ namespace hft_system
             ++stats_.buffered_dropped;
         }
         if (buffer_.empty())
-            return; // the snapshot is ahead of the stream: wait for the event containing id+1
+        {
+            return;  // the snapshot is ahead of the stream: wait for the event containing id+1
+        }
 
         // The first event left must contain lastUpdateId + 1 (U <= id+1 <= u; u > id holds here).
         if (buffer_.front().first_update_id > snapshot_id + 1)
@@ -104,30 +123,35 @@ namespace hft_system
             apply_live(pending[i]);
             if (state_ != State::Synced)
             {
-                // A gap inside the buffer: restart_after_gap() re-buffered pending[i]; keep the rest.
+                // A gap inside the buffer: restart_after_gap() re-buffered pending[i]; keep the
+                // rest.
                 for (size_t j = i + 1; j < pending.size(); ++j)
+                {
                     buffer_.push_back(pending[j]);
+                }
                 return;
             }
         }
     }
 
     // The update procedure for a synced book.
-    bool DepthSync::apply_live(const DepthUpdate &update)
+    bool DepthSync::apply_live(const DepthUpdate& update)
     {
         const uint64_t book_id = book_.last_update_id();
         if (update.last_update_id <= book_id)
         {
-            ++stats_.stale_dropped; // everything in it is already in the book
+            ++stats_.stale_dropped;  // everything in it is already in the book
             return false;
         }
         if (update.first_update_id > book_id + 1)
         {
-            restart_after_gap(update); // we missed the events between book_id and U
+            restart_after_gap(update);  // we missed the events between book_id and U
             return false;
         }
         if (update.first_update_id != book_id + 1 && !first_event_after_sync_)
+        {
             ++stats_.overlaps_applied;
+        }
         first_event_after_sync_ = false;
 
         book_.apply(update);
@@ -136,38 +160,49 @@ namespace hft_system
         const auto bid = book_.best_bid();
         const auto ask = book_.best_ask();
         if (bid && ask && bid->price >= ask->price)
+        {
             ++stats_.crossed_books;
+        }
 
         if (history_limit_ > 0)
         {
             history_.push_back(update);
             if (history_.size() > history_limit_)
+            {
                 history_.pop_front();
+            }
         }
         if (checkpoint_)
+        {
             feed_checkpoint(update);
+        }
         return true;
     }
 
-    void DepthSync::restart_after_gap(const DepthUpdate &update)
+    void DepthSync::restart_after_gap(const DepthUpdate& update)
     {
         ++stats_.gaps;
         book_.clear();
         history_.clear();
         if (checkpoint_)
+        {
             skip_checkpoint("sequence gap during checkpoint");
+        }
         state_ = State::AwaitingSnapshot;
         pending_snapshot_.reset();
         buffer_.clear();
-        buffer_.push_back(update); // the first event of the new buffer (docs step 2)
+        buffer_.push_back(update);  // the first event of the new buffer (docs step 2)
         snapshot_requested_ = true;
     }
 
-    void DepthSync::begin_checkpoint(const DepthSnapshot &snapshot, size_t depth)
+    void DepthSync::begin_checkpoint(const DepthSnapshot& snapshot,
+                                     size_t               depth)
     {
         ++stats_.checkpoints_requested;
         if (checkpoint_)
+        {
             skip_checkpoint("replaced by a newer checkpoint");
+        }
         if (state_ != State::Synced)
         {
             skip_checkpoint("book not synced");
@@ -176,8 +211,8 @@ namespace hft_system
 
         Checkpoint cp;
         cp.book.load_snapshot(snapshot);
-        cp.snapshot_id = snapshot.last_update_id;
-        cp.depth = depth;
+        cp.snapshot_id         = snapshot.last_update_id;
+        cp.depth               = depth;
         const uint64_t live_id = book_.last_update_id();
 
         if (cp.snapshot_id >= live_id)
@@ -186,13 +221,17 @@ namespace hft_system
             // applies the event that contains snapshot_id + 1 (feed_checkpoint).
             checkpoint_ = std::move(cp);
             if (checkpoint_->snapshot_id == live_id)
+            {
                 compare_checkpoint();
+            }
             return;
         }
 
         // The snapshot is behind the live book: replay the diffs the live book applied after it.
-        auto it = std::find_if(history_.begin(), history_.end(), [&](const DepthUpdate &u)
-                               { return u.last_update_id > cp.snapshot_id; });
+        auto it =
+            std::find_if(history_.begin(),
+                         history_.end(),
+                         [&](const DepthUpdate& u) { return u.last_update_id > cp.snapshot_id; });
         if (it == history_.end() || it->first_update_id > cp.snapshot_id + 1)
         {
             skip_checkpoint("snapshot is older than the kept history");
@@ -200,27 +239,33 @@ namespace hft_system
         }
         checkpoint_ = std::move(cp);
         for (; it != history_.end(); ++it)
+        {
             checkpoint_->book.apply(*it);
+        }
         compare_checkpoint();
     }
 
-    void DepthSync::feed_checkpoint(const DepthUpdate &update)
+    void DepthSync::feed_checkpoint(const DepthUpdate& update)
     {
         // Called right after the live book applied `update`.
         if (update.last_update_id <= checkpoint_->snapshot_id)
-            return; // already contained in the snapshot
+        {
+            return;  // already contained in the snapshot
+        }
         if (update.first_update_id > checkpoint_->snapshot_id + 1)
         {
             skip_checkpoint("snapshot id not covered by the next event");
             return;
         }
-        checkpoint_->book.apply(update); // both books are now at update.last_update_id
+        checkpoint_->book.apply(update);  // both books are now at update.last_update_id
         compare_checkpoint();
     }
 
     namespace
     {
-        std::string first_difference(const char *side, const std::vector<PriceLevel> &live, const std::vector<PriceLevel> &snap)
+        std::string first_difference(const char*                    side,
+                                     const std::vector<PriceLevel>& live,
+                                     const std::vector<PriceLevel>& snap)
         {
             std::ostringstream out;
             out.precision(12);
@@ -228,23 +273,37 @@ namespace hft_system
             for (size_t i = 0; i < n; ++i)
             {
                 const bool has_live = i < live.size(), has_snap = i < snap.size();
-                if (has_live && has_snap && live[i].price == snap[i].price && live[i].quantity == snap[i].quantity)
+                if (has_live &&
+                    has_snap &&
+                    live[i].price ==
+                    snap[i].price &&
+                    live[i].quantity == snap[i].quantity)
+                {
                     continue;
+                }
                 out << side << "[" << i << "]: live ";
                 if (has_live)
+                {
                     out << live[i].price << " x " << live[i].quantity;
+                }
                 else
+                {
                     out << "(none)";
+                }
                 out << " vs snapshot ";
                 if (has_snap)
+                {
                     out << snap[i].price << " x " << snap[i].quantity;
+                }
                 else
+                {
                     out << "(none)";
+                }
                 return out.str();
             }
             return {};
         }
-    } // namespace
+    }  // namespace
 
     void DepthSync::compare_checkpoint()
     {
@@ -255,7 +314,9 @@ namespace hft_system
 
         std::string diff = first_difference("bid", live_bids, snap_bids);
         if (diff.empty())
+        {
             diff = first_difference("ask", live_asks, snap_asks);
+        }
         if (diff.empty())
         {
             ++stats_.checkpoints_matched;
@@ -263,17 +324,22 @@ namespace hft_system
         else
         {
             ++stats_.checkpoints_mismatched;
-            stats_.last_mismatch = symbol_ + " at u=" + std::to_string(book_.last_update_id()) +
-                                   " (snapshot lastUpdateId=" + std::to_string(checkpoint_->snapshot_id) + "): " + diff;
+            stats_.last_mismatch = symbol_ +
+                                   " at u=" +
+                                   std::to_string(book_.last_update_id()) +
+                                   " (snapshot lastUpdateId=" +
+                                   std::to_string(checkpoint_->snapshot_id) +
+                                   "): " +
+                                   diff;
         }
         checkpoint_.reset();
     }
 
-    void DepthSync::skip_checkpoint(const char *reason)
+    void DepthSync::skip_checkpoint(const char* reason)
     {
         ++stats_.checkpoints_skipped;
         stats_.last_skip_reason = reason;
         checkpoint_.reset();
     }
 
-} // namespace hft_system
+}  // namespace hft_system

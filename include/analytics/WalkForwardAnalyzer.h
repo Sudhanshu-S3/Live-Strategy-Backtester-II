@@ -1,9 +1,10 @@
 #ifndef HFT_SYSTEM_WALKFORWARDANALYZER_H
 #define HFT_SYSTEM_WALKFORWARDANALYZER_H
 
-#include "../config/Config.h"
-#include <vector>
 #include <string>
+#include <vector>
+
+#include "../config/Config.h"
 
 namespace hft_system
 {
@@ -15,9 +16,9 @@ namespace hft_system
         void run();
 
     private:
-        Config base_config_;
+        Config              base_config_;
         std::vector<double> out_of_sample_returns_;
     };
 
-} // namespace hft_system
-#endif // HFT_SYSTEM_WALKFORWARDANALYZER_H
+}  // namespace hft_system
+#endif  // HFT_SYSTEM_WALKFORWARDANALYZER_H
