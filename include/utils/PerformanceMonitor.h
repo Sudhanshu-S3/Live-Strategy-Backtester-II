@@ -7,6 +7,7 @@
 #include <chrono>
 #include <memory>
 #include <numeric>
+#include <algorithm>
 
 namespace hft_system
 {
@@ -99,5 +100,16 @@ namespace hft_system
 
 } // namespace hft_system
 
+// Instrumentation can be compiled out (CMake option HFT_INSTRUMENTATION=OFF), so a benchmark can
+// measure the code without the measuring code: TIME_FUNCTION and the EventBus per-dispatch metric
+// then expand to nothing.
+#ifndef HFT_ENABLE_INSTRUMENTATION
+#define HFT_ENABLE_INSTRUMENTATION 1
+#endif
+
 // Helper macro for timing functions and recording metrics
+#if HFT_ENABLE_INSTRUMENTATION
 #define TIME_FUNCTION(name_str) hft_system::Timer timer(name_str); auto &perf_monitor = hft_system::PerformanceMonitor::get_instance(); hft_system::TimerGuard timer_guard(name_str, timer, perf_monitor)
+#else
+#define TIME_FUNCTION(name_str) ((void)0)
+#endif

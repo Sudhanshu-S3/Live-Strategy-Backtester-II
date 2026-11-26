@@ -16,6 +16,10 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -DNDEBUG")
+
+# Timing instrumentation (TIME_FUNCTION, EventBus per-dispatch metrics). Benchmarks build with it OFF
+# so that they measure the code, not the measuring code.
+option(HFT_INSTRUMENTATION "Compile PerformanceMonitor instrumentation into the hot paths" ON)
 set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -march=native -g -DNDEBUG")
 
 # --- Set Output Directories ---

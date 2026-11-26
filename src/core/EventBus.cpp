@@ -110,6 +110,7 @@ namespace hft_system
                     }
                 }
 
+#if HFT_ENABLE_INSTRUMENTATION
                 // Add timing for event handling
                 std::string event_type_str;
                 switch (event->type)
@@ -147,6 +148,7 @@ namespace hft_system
                 }
 
                 Timer event_timer("EventBus_dispatch_" + event_type_str);
+#endif
 
                 for (const auto &subscriber : subscribers_to_notify)
                 {
@@ -160,9 +162,11 @@ namespace hft_system
                     }
                 }
 
+#if HFT_ENABLE_INSTRUMENTATION
                 // Record the timing metric
                 PerformanceMonitor::get_instance().record_metric(
                     "EventBus_dispatch_" + event_type_str, event_timer.elapsed_nanoseconds());
+#endif
             }
         }
         Log::get_logger()->info("EventBus dispatch loop finished.");

@@ -40,3 +40,9 @@ target_link_libraries(hft_system_core PUBLIC
     OpenSSL::Crypto
     cpr::cpr
 )
+
+if(HFT_INSTRUMENTATION)
+    target_compile_definitions(hft_system_core PUBLIC HFT_ENABLE_INSTRUMENTATION=1)
+else()
+    target_compile_definitions(hft_system_core PUBLIC HFT_ENABLE_INSTRUMENTATION=0)
+endif()
