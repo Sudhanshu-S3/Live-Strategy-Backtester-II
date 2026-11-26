@@ -6,6 +6,7 @@ add_library(hft_system_core
     config/ConfigParser.cpp
     data/HistoricCSVDataHandler.cpp
     data/WebSocketDataHandler.cpp
+    market/DepthParser.cpp
     strategy/Strategy.cpp
     strategy/BuyEveryTickStrategy.cpp
     strategy/OrderBookImbalanceStrategy.cpp

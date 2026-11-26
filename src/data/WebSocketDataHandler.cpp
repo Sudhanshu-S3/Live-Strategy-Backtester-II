@@ -1,6 +1,6 @@
 #include "../../include/data/WebSocketDataHandler.h"
 #include "../../include/core/Log.h"
-#include "simdjson.h"
+#include "../../include/market/DepthParser.h"
 #include <algorithm>
 #include "../../include/core/Utils.h"
 #include <string>
@@ -133,61 +133,36 @@ namespace hft_system
 
     void WebSocketDataHandler::process_message(const std::string &message)
     {
-        try
+        DepthUpdate update;
+        std::string error;
+        switch (parse_depth_update_naive(message, update, &error))
         {
-            simdjson::padded_string padded_message(message);
-            simdjson::ondemand::parser parser;
-            simdjson::ondemand::document doc = parser.iterate(padded_message);
-
-            // Check for subscription confirmation first
-            if (doc.find_field("result").error() == simdjson::SUCCESS)
-            {
-                Log::get_logger()->info("Subscription confirmed.");
-                return;
-            }
-
-            // --- THE FIX IS HERE ---
-            // We now parse the data from the top level of the document, not a nested "data" object.
-            std::string_view event_type;
-            if (doc["e"].get_string().get(event_type) != simdjson::SUCCESS || event_type != "depthUpdate")
-            {
-                return; // Not an order book message, ignore it.
-            }
-
-            OrderBook book;
-            std::string_view symbol_sv;
-            doc["s"].get_string().get(symbol_sv);
-            book.symbol = symbol_sv;
-            book.timestamp = doc["E"].get_int64();
-
-            for (auto bid_level : doc["b"].get_array())
-            {
-                auto level_array = bid_level.get_array();
-                double price = std::stod(std::string(level_array.at(0).get_string().value()));
-                double qty = std::stod(std::string(level_array.at(1).get_string().value()));
-                if (qty > 1e-9)
-                    book.bids.push_back({price, qty});
-            }
-
-            for (auto ask_level : doc["a"].get_array())
-            {
-                auto level_array = ask_level.get_array();
-                double price = std::stod(std::string(level_array.at(0).get_string().value()));
-                double qty = std::stod(std::string(level_array.at(1).get_string().value()));
-                if (qty > 1e-9)
-                    book.asks.push_back({price, qty});
-            }
-            // --- END OF FIX ---
-
-            if (!book.bids.empty() || !book.asks.empty())
-            {
-                auto ob_event = std::make_shared<OrderBookEvent>(book);
-                event_bus_->publish(ob_event);
-            }
+        case ParseResult::Ack:
+            Log::get_logger()->info("Subscription confirmed.");
+            return;
+        case ParseResult::Other:
+            return; // Not an order book message, ignore it.
+        case ParseResult::Error:
+            Log::get_logger()->error("Error parsing WebSocket message: {}", error);
+            return;
+        case ParseResult::Update:
+            break;
         }
-        catch (const std::exception &e)
+
+        OrderBook book;
+        book.symbol = update.symbol;
+        book.timestamp = update.event_time_ms;
+        for (const auto &level : update.bids)
+            if (level.quantity > 1e-9)
+                book.bids.push_back({level.price, level.quantity});
+        for (const auto &level : update.asks)
+            if (level.quantity > 1e-9)
+                book.asks.push_back({level.price, level.quantity});
+
+        if (!book.bids.empty() || !book.asks.empty())
         {
-            Log::get_logger()->error("Error parsing WebSocket message: {}", e.what());
+            auto ob_event = std::make_shared<OrderBookEvent>(book);
+            event_bus_->publish(ob_event);
         }
     }
 
