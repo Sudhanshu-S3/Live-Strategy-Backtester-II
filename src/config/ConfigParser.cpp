@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <string_view>
 #include <map>
+#include <filesystem>
 
 namespace hft_system
 {
@@ -41,9 +42,15 @@ namespace hft_system
         {
             std::string_view symbol, file_path;
             data_obj["symbol"].get_string().get(symbol);
-            data_obj["data_file"].get_string().get(file_path);
+            // Fix: config.json names this key "file_path"; the parser only read "data_file", so the
+            // shipped config produced an empty path. Accept both.
+            if (data_obj["file_path"].get_string().get(file_path) != simdjson::SUCCESS)
+                data_obj["data_file"].get_string().get(file_path);
             config.data.symbol = symbol;
             config.data.file_path = file_path;
+            // A relative data path is relative to the config file, not to the current directory.
+            if (!config.data.file_path.empty() && std::filesystem::path(config.data.file_path).is_relative())
+                config.data.file_path = (std::filesystem::path(filename).parent_path() / config.data.file_path).string();
         }
 
         simdjson::ondemand::object exec_obj;

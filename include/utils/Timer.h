@@ -8,39 +8,41 @@
 namespace hft_system
 {
 
+    // Fix: measures with steady_clock. high_resolution_clock is an alias of system_clock in
+    // libstdc++, which can jump (NTP, manual changes), so intervals measured with it can be wrong.
     class Timer
     {
     public:
         Timer(std::string name = "")
             : name_(std::move(name)),
-              start_time_(std::chrono::high_resolution_clock::now())
+              start_time_(std::chrono::steady_clock::now())
         {
         }
 
         void restart()
         {
-            start_time_ = std::chrono::high_resolution_clock::now();
+            start_time_ = std::chrono::steady_clock::now();
         }
 
         // Get elapsed time in various units
         int64_t elapsed_nanoseconds() const
         {
             return std::chrono::duration_cast<std::chrono::nanoseconds>(
-                       std::chrono::high_resolution_clock::now() - start_time_)
+                       std::chrono::steady_clock::now() - start_time_)
                 .count();
         }
 
         int64_t elapsed_microseconds() const
         {
             return std::chrono::duration_cast<std::chrono::microseconds>(
-                       std::chrono::high_resolution_clock::now() - start_time_)
+                       std::chrono::steady_clock::now() - start_time_)
                 .count();
         }
 
         int64_t elapsed_milliseconds() const
         {
             return std::chrono::duration_cast<std::chrono::milliseconds>(
-                       std::chrono::high_resolution_clock::now() - start_time_)
+                       std::chrono::steady_clock::now() - start_time_)
                 .count();
         }
 
@@ -78,7 +80,7 @@ namespace hft_system
 
     private:
         std::string name_;
-        std::chrono::time_point<std::chrono::high_resolution_clock> start_time_;
+        std::chrono::time_point<std::chrono::steady_clock> start_time_;
     };
 
 } // namespace hft_system

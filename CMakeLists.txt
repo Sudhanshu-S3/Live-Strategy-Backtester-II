@@ -20,6 +20,14 @@ set(CMAKE_CXX_FLAGS_RELEASE "-O3 -march=native -DNDEBUG")
 # Timing instrumentation (TIME_FUNCTION, EventBus per-dispatch metrics). Benchmarks build with it OFF
 # so that they measure the code, not the measuring code.
 option(HFT_INSTRUMENTATION "Compile PerformanceMonitor instrumentation into the hot paths" ON)
+
+# Optional sanitizer for every target, dependencies included (e.g. -DHFT_SANITIZER=thread for TSan,
+# or address,undefined). Set before the dependencies are added so they are instrumented too.
+set(HFT_SANITIZER "" CACHE STRING "Sanitizer(s) passed to -fsanitize= (empty = none)")
+if(HFT_SANITIZER)
+    add_compile_options(-fsanitize=${HFT_SANITIZER} -fno-omit-frame-pointer -g)
+    add_link_options(-fsanitize=${HFT_SANITIZER})
+endif()
 set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O3 -march=native -g -DNDEBUG")
 
 # --- Set Output Directories ---
